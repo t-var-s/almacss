@@ -30,6 +30,15 @@ The core stylesheet names Allo at the head of the sans-serif stack and loads no 
 - Map Allo’s drawn obliques to font-style: italic so browsers do not synthesise a slant, and check this in all three engines.
 - Set font-display so text stays readable while the font loads, and tune the fallback stack so the swap shifts the layout as little as possible.
 
+## Cross-browser normalisation
+
+Alma normalises browser differences itself, so authors still link a single stylesheet. Rather than depending on a separate normaliser, copy [modern-normalize](https://github.com/sindresorhus/modern-normalize) into the alma.reset layer. It targets only current Chromium, Firefox and WebKit, which fits the browser support rule, and documents each fix with the browser bug behind it. The [upstream record](../UPSTREAMS.yaml) pins the examined commit. normalize.css targets long-gone browsers, and sanitize.css adds opinions of its own, so neither fits as well.
+
+- Keep the MIT licence notice with the copied rules and list them under imported in the upstream record.
+- Drop rules that Alma’s base layer replaces anyway, such as the html font stack, which gives way to Allo and Alma’s code stack, and line-height: 1.15, which gives way to Alma’s own line height.
+- Use the styleguide’s section of unclassed elements in all three browsers to check each remaining rule. Drop a rule if removing it changes nothing.
+- Compare upstream changes by hand when updating and bring over only what still applies.
+
 ## Styleguide tooling
 
 The styleguide can be plain HTML files or the output of a static site generator such as Astro. Either way, the published pages must link Alma’s source stylesheet unchanged and keep the styleguide’s own layout styles from affecting Alma’s components.

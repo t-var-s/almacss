@@ -32,3 +32,16 @@ sources:
     update_policy: manual
     relationship: preferred-typeface
     imported: []
+
+  modern-normalize:
+    repository: https://github.com/sindresorhus/modern-normalize
+    commit: 076c61bd806ba4770a8d766d8e63903e4fb0dfa6
+    tag: null  # The examined commit is 4 commits past v3.0.1, all comments and metadata.
+    license: MIT
+    copyright: "Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)"
+    examined_at: 2026-12-17
+    update_policy: manual
+    relationship: planned-import
+    informed:
+      - Cross-browser normalisation for the alma.reset layer
+    imported: []  # To be copied into the alma.reset layer with its licence notice once Alma has CSS.
