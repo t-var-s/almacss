@@ -9,32 +9,47 @@ All of Alma lives in cascade layers, declared once at the top of the stylesheet 
 ```
 
 - Author CSS outside any layer beats every Alma rule, whatever its specificity and wherever it is linked. This is what lets a single class in the author’s stylesheet override a component.
-- Component, component part and modifier selectors are wrapped in :where(), so they have zero specificity. A single class still wins when authors put their own CSS in a layer, or import Alma into a layer of theirs, where specificity decides again.
-- Alma uses no !important. The one allowed exception keeps elements with the hidden attribute hidden, because component display values would otherwise override the browser’s default. Important declarations in a layer beat unlayered ones, so authors reveal such an element by removing the attribute rather than overriding the rule.
+- Component, component part and modifier selectors are wrapped in :where(), so they have zero specificity. Specificity only decides between selectors in the same layer. Authors who layer their CSS should give their own layer higher priority than Alma.
+- Alma uses no !important. The one allowed exception keeps ordinarily hidden elements hidden, because component display values would otherwise override the browser’s default. Important declarations in a layer beat unlayered ones, so authors reveal such an element by removing the attribute rather than overriding the rule. The rule leaves hidden="until-found" to the browser.
 
 Colours and other tokens are changed through public custom properties instead, as described under custom property names.
 
 ## Column tracks
 
-The [specification](specifications.md) asks for two things that pull in different directions. Unsized columns should share their row equally, as in Bulma, and items on the same tracks should line up across rows. A fixed track grid such as repeat(12, 1fr) with grid-column: span var(--span) keeps rows aligned, but it cannot split a row equally among an unknown number of unsized columns. Doing that would need counting selectors (for example :has() quantity queries on the number of children) or tracks generated per row, which gives up cross-row alignment.
+The [column examples](../styleguide.html#columns) use two Grid arrangements. Below a viewport width of 769px both use one track. Above it, the choice depends on what the author wants to align.
 
-The first version of the styleguide settles how many tracks the grid uses and how unsized columns are sized on it. Its multi-row column example should cover rows of only unsized columns, rows that mix sized and unsized columns, and rows that wrap. If both goals cannot hold together, bring the trade-off back to the specification.
+- A plain columns row flows into equal implicit tracks. Five and seven columns fill the width as easily as three. Use one is-half column anywhere among up to twelve visible columns. It spans as many tracks as its neighbours combined. For width W and gap G, its visible width is (W − G) / 2. This keeps its edge aligned with two equal columns, even with three or more neighbours. The other columns divide the remaining space after all gaps.
+- A columns container with is-multiline has four equal tracks. A column takes one track and is-half takes two. This preserves alignment across rows with different content. An incomplete row leaves its unused tracks empty. Choose plain columns for a single row that must fill the width.
+
+The first case uses :has() to count visible column children. In Chromium 160, toggling hidden could leave the old count in effect when the attribute only appeared inside the nth-child filter. A separate selector observes the attribute directly. Keep the live hide test.
+
+Four shared tracks and one fraction are prototype choices. The [specification](specifications.md#layout) leaves the treatment of incomplete rows open. Confirm whether authors want empty tracks or stretched items before adding more fractions. The breakpoint is viewport-based, so a narrow container in a wide viewport still needs evaluation.
 
 ## Browser support
 
 The specification limits the core to features that are Baseline widely available when a version is released. Derive the minimum Chromium, Firefox and Safari versions from that rule at each release and record them alongside the browser tests, rather than fixing them in advance. Any feature outside the rule needs a fallback that keeps the page usable and readable.
 
-Relative colour syntax needs checking before the first release, because every derived hover and active shade depends on it. It became Baseline newly available in late 2024, so it may not be widely available until around early 2027. @scope, anchor positioning, contrast-color(), @function and if() remain enhancements.
+States use color-mix() and light-dark(). Separate @supports checks guard contrast-color() and relative colours with round(). Running current browser builds exercises all three CSS paths but does not establish a minimum supported browser version.
 
 ## Custom property names
 
-Public custom properties use the --alma- prefix and are documented. Internal properties use the --_ prefix, for example --_c for the colour a component works from, and carry no stability promise. The colour model sketch in the [exploration notes](plans/exploration.md) still uses unprefixed names such as --color and --primary, which become --alma-color and --alma-primary. The full list of public tokens is still to be drawn up, aiming for a few dozen plus a few per component.
+The [styleguide reference](../styleguide.html#properties) lists the public --alma- properties. Internal properties start with --_. Each component resets --_variant to its surface colour, then a modifier such as is-primary supplies a variant. A local or inherited --alma-color wins over the variant. Setting --alma-color directly in modifiers would mask the value inherited from a section.
+
+The optional --alma-color-text takes precedence over automatic text selection. Both local properties are deliberately unset by default. Keep the token list in the guide in sync with the stylesheet.
 
 ## Text colour on custom backgrounds
 
-Each component derives its text colour from the same local colour as its background, and an optional public property overrides it. Its name is still to be chosen, following the --alma- convention. The result must reach 4.5:1 at rest, on hover and while active, because hover and active darken the background.
+The button palette covers Primary, Info, Success, Warning and Danger. Primary uses azure blue, oklch(68% 0.17 248), and renders as #259DFB with #011021 text at rest in sRGB. Info uses a lighter cyan. Ordinary hyperlinks use --alma-focus independently of the button palette.
 
-The derivation is not proven yet. The clamp() threshold in the exploration notes produces almost identical text and background colours around 0.7 lightness. contrast-color() would solve this but can only be an enhancement under the browser support rule. Prototype a derivation that works in all three engines and test it on the built-in palette and on a spread of custom colours before relying on it.
+A button or input mixes its local colour with 6% black on hover and 12% while active in the light scheme. The dark scheme mixes toward white instead. The mix uses OKLab. This direction avoids making already dark surfaces disappear against a dark page. A global rule requiring every interaction to darken would reject the intended dark scheme.
+
+- Button labels take a tint from their actual background in each state. Where contrast allows, the tint is 25% of the background mixed with 75% black in OKLab. This is equivalent to multiplying each linear sRGB channel by 0.25 cubed, or 1/64.
+- To keep custom colours readable, the relative colour expression uses the background’s relative luminance Y. Below 0.179 the label is white. From 0.179 through 0.182 it is black. Above 0.182 the multiplier rises from zero to 1/64 at Y = 0.1898125. Applying the full tint immediately at the black-to-white crossover would drop below 4.5:1.
+- Where relative colour calculations are unavailable, contrast-color() chooses black or white. Inputs and cards use that choice directly.
+- Without contrast-color(), the fallback mixes 20% white into the background in linear sRGB. The resulting luminance is at least 0.20, enough for the full button tint and plain black input and card text. This lightens surfaces even in dark mode. These calculations assume opaque sRGB colours. Translucent backgrounds, compositing over images and wide-gamut inputs remain outside the evidence.
+- Authors overriding the text colour own the contrast of that pairing. The first example with forced white text on purple fell to 3.54:1 in the fallback. The guide now uses dark purple on lavender, which passes both paths.
+
+The [contrast checks](../tests/colour.spec.cjs) cover the palette and 232 custom samples per state and scheme. They include the failed clamp() example, five greys around the black-to-white decision and a red close to the full tint threshold. For the sweep, a test-only copy of the CSS substitutes classes for the two pointer pseudo-classes. Browser canvas pixels provide sRGB channels for the ratio calculation. Separate pointer tests use the linked stylesheet unchanged. This is a sample, not proof for every colour.
 
 ## Allo font delivery
 
@@ -46,21 +61,49 @@ The core stylesheet names Allo at the head of the sans-serif stack and loads no 
 
 ## Cross-browser normalisation
 
-Alma normalises browser differences itself, so authors still link a single stylesheet. Rather than depending on a separate normaliser, copy [modern-normalize](https://github.com/sindresorhus/modern-normalize) into the alma.reset layer. It targets only current Chromium, Firefox and WebKit, which fits the browser support rule, and documents each fix with the browser bug behind it. The [upstream record](../UPSTREAMS.yaml) pins the examined commit. normalize.css targets long-gone browsers, and sanitize.css adds opinions of its own, so neither fits as well.
+The reset includes the box model, body margin and selected form rules from [modern-normalize](https://github.com/sindresorhus/modern-normalize), with its MIT notice and an [upstream record](../UPSTREAMS.yaml). Alma supplies the font stack and line height.
 
-- Keep the MIT licence notice with the copied rules and list them under imported in the upstream record.
-- Drop rules that Alma’s base layer replaces anyway, such as the html font stack, which gives way to Allo and Alma’s code stack, and line-height: 1.15, which gives way to Alma’s own line height.
-- Use the styleguide’s section of unclassed elements in all three browsers to check each remaining rule. Drop a rule if removing it changes nothing.
-- Compare upstream changes by hand when updating and bring over only what still applies.
+All three engines gave the unclassed text input a 16px font and 24px line height on the test machine. Native padding was 1px by 2px in Chromium and Firefox and 4px by 8px in WebKit. Their borders also differed. Test the properties Alma sets on plain elements. Reserve strict control geometry for the input and button classes. Revisit individual normalisation rules when the guide covers more native controls.
 
 ## Styleguide tooling
 
-The styleguide can be plain HTML files or the output of a static site generator such as Astro. Either way, the published pages must link Alma’s source stylesheet unchanged and keep the styleguide’s own layout styles from affecting Alma’s components.
+[styleguide.html](../styleguide.html) and [alma.css](../alma.css) form the portable prototype. Open the HTML directly or copy both files together. There are no other required assets. The examples are ordinary HTML inside preview containers. The guide’s inline script displays their markup, handles copying, tracks navigation and changes the scheme or example colour. The stylesheet and examples render with scripting disabled.
 
-- Plain HTML shows the no-build approach directly and needs no dependencies. However, each example’s markup has to be written twice, once to render and once to display, unless a small script displays it. Navigation is repeated by hand once there are several pages.
-- A generator can render each example and its displayed markup from one source, and share navigation across pages. It adds a build step and dependencies to the documentation, though not to Alma itself.
+A browser test disables the guide’s inline styles and checks that typography, colours, box model and display stay the same inside each example. A layout needed by an example belongs in the copied markup. For example, the buttons class supplies Flexbox wrapping and gaps.
 
-The agent skill settles most of this. Authors’ agents copy the styleguide into their projects and edit it directly, so its source must be standalone HTML that can be changed without a generator. The styleguide is therefore plain HTML, and the browser tests use those files directly. A generator remains possible for other documentation later, as long as the styleguide itself stays plain.
+### Iterating in the browser
+
+Start a framework change by writing the example HTML in styleguide.html. Open the complete guide in Playwright and inspect it with the current alma.css. Any of Chromium, Firefox or WebKit can be the working browser. Keep that page open while refining the CSS. Playwright is a development tool and adds no dependency to the shipped files.
+
+Keep the full source text in the Playwright process, starting from the file on disk. Pass each revision to the same page. This example replaces only the Alma link on the first call and reuses its position on subsequent calls.
+
+```js
+async function previewCSS(page, source) {
+  await page.evaluate(css => {
+    let style = document.querySelector('style[data-alma-preview]')
+    if (!style) {
+      const link = document.querySelector('link[rel="stylesheet"][href="alma.css"]')
+      if (!link) throw new Error('Cannot locate the Alma stylesheet')
+      style = document.createElement('style')
+      style.dataset.almaPreview = ''
+      link.replaceWith(style)
+    }
+    style.textContent = css
+  }, source)
+}
+```
+
+Editing the original source preserves comments, layer declarations and rule order. An extra unlayered rule could win in the preview and lose once placed in Alma’s component layer. Inspect the rendered examples, computed styles and dimensions as needed. Exercise relevant interaction states, both schemes and affected layouts. The current guide and stylesheet share a directory, so relative URLs resolve from the same location.
+
+Save the exact source string that produced the chosen result. Reload the guide from disk with no injection, restore the same viewport, scheme and interaction state, and compare with the preview. Then check the saved files in the other two engines. In this repository, npm test exercises all three. Rerun the affected checks after any fixes. The author reviews the complete saved guide before a consumer project uses the change on the page that prompted it.
+
+## Visual comparison
+
+[The comparison page](../comparison.html) is for Alma developers. Run npm run compare to rebuild its snapshot from the current stylesheet and styleguide. The [setup](../tests/comparison-setup.cjs) verifies and caches Bulma 1.0.4, Allo Friendly and their licences in dist. A clean checkout needs the first run. The portable styleguide has no dependency on this page or its data.
+
+Two isolated frames render the same examples with the same font. The examples omit the local card and column overrides to show each framework’s defaults. The width control can render 390px or 900px viewports, scaled down to fit. The button state control replays each framework’s hover and active selectors in place. Button transitions are disabled so that the displayed sRGB values and ratios refer to the final state. The geometry test still uses the original stylesheets.
+
+Tinted darks displays Alma’s source colours. Black or white previews the former label treatment, and the primary checkbox temporarily substitutes Bulma’s turquoise. These controls affect only the comparison page.
 
 ## Agent skill
 
@@ -75,18 +118,22 @@ The [specification](specifications.md#building-your-own-alma-with-an-agent) call
 
 ## Local testing and continuous integration
 
-The [specification](specifications.md) calls for checks in Chromium, Firefox and WebKit. When the first CSS fixtures are ready, use Playwright Test to run the same checks in all three browsers. Pin the test dependency in the project lockfile and use its matching browser builds. The global Playwright CLI remains optional for interactive inspection.
+Playwright Test runs the [browser suite](../tests) against the file on disk. The first run used Chromium 160.0.8195.19, Firefox 162.0 and WebKit 27.2 on macOS. The [lockfile](../package-lock.json) pins the Playwright build available with those browsers. Use the same version locally or through the managed CLI. The framework has no runtime dependency on the runner.
 
-Keep linting and browser tests in project scripts that contributors can run locally. Revisit continuous integration once those checks are useful on every change. Any future CI service should run the same scripts. No provider has been chosen.
+- Run npm test on each change. Keep checks for overrides, colour scope, text contrast in all three paths, keyboard operation, control sizing, column widths and alignment, source portability and guide isolation. Check that equal columns fill the row. Equality alone would pass a row of five tiny tracks with most of the container empty.
+- Run npm run compare for release work and geometry changes. The [comparison test](../tests/geometry.spec.cjs) uses the same pinned Bulma 1.0.4 and Allo Friendly as the visual comparison. It reuses the guide’s button, input and two rows of cards. Compare visible card edges, spacing and control dimensions within 1px. Bulma uses padded column wrappers and negative margins where Alma uses Grid gaps. Requiring identical wrapper padding would reject the same visible result. All three engines passed this comparison.
+- Review the full guide for visual quality. Check minimum browser versions, stylesheet size and optional font delivery before release. Validate the agent skill separately in a consumer project. These are separate from routine component checks.
+
+Continuous integration can run these same scripts when a provider is chosen.
 
 ## Firefox startup on macOS
 
 On 17 December 2026, Playwright CLI 0.1.26 launched Chromium and WebKit on macOS 27.2.1, but its managed Firefox 162 build exited with “Could not find profile folder.” Supplying an explicit Firefox profile directory still failed. Pointing CFFIXED_USER_HOME at a fresh temporary directory for the Firefox CLI invocation allowed Firefox to launch and run a CSS Grid check. See [Playwright issue 42768](https://github.com/microsoft/playwright/issues/42768) for a related macOS report.
 
-When adding Playwright Test, first try the project’s pinned Firefox build with its default settings. If the same failure occurs on macOS, apply the workaround only to Alma’s Firefox launches.
+The pinned build reproduced the failure. The [fixture](../tests/fixture.cjs) applies this workaround only to Firefox on macOS.
 
 1. Create a fresh temporary directory for the test run.
 2. Pass its path as CFFIXED_USER_HOME in the Firefox launch environment, preserving other inherited variables. Leave the parent process, global CLI configuration and other browsers unchanged.
-3. Clean up the temporary directory after Firefox exits, including when tests fail.
+3. Validate the directory and move it to Trash after Firefox exits, including when tests fail. macOS protects some subdirectories against direct removal.
 
 Recheck the default launch after Playwright upgrades. Remove the workaround once Firefox starts and runs the checks without it on affected Macs.

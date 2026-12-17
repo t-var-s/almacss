@@ -1,0 +1,196 @@
+if (window.comparison) start(window.comparison).catch(error => {
+  document.getElementById('status').textContent = 'Could not render the comparison. ' + error.message
+})
+
+async function start({ examples, font, bulma, alma }) {
+  const byId = id => document.getElementById(id)
+  const ink = byId('text')
+  const match = byId('match')
+  const width = byId('width')
+  const fontCSS = `@font-face { font-family: Allo; font-weight: 100 900; src: url(data:font/woff2;base64,${font}) }`
+  const style = document.createElement('style')
+  style.textContent = fontCSS
+  document.head.append(style)
+
+  const headings = '<div class="readout"><span>Button</span><span>Background</span><span>Text</span><span>Contrast</span></div>'
+  const palette = headings + examples.palette.map(button =>
+    `<div class="readout">${button}<span class="metric"></span><span class="metric"></span><span class="ratio"></span></div>`
+  ).join('')
+  const sections = [
+    ['', [palette]],
+    ['Button groups', examples.buttons],
+    ['Inputs', examples.inputs],
+    ['Cards', examples.cards],
+    ['Columns', examples.columns],
+    ['HTML elements', examples.html],
+  ]
+  const markup = sections.map(([title, samples]) =>
+    `<div class="sample">${title ? `<div class="caption">${title}</div>` : ''}
+      ${samples.map(html => `<div class="space">${html}</div>`).join('')}
+    </div>`
+  ).join('')
+
+  const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  function colour(css) {
+    canvas.fillStyle = css
+    canvas.fillRect(0, 0, 1, 1)
+    const rgb = [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3)
+    const hex = '#' + rgb.map(c => c.toString(16).padStart(2, '0')).join('').toUpperCase()
+    const [r, g, b] = rgb.map(c => c / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    return { hex, luminance: 0.2126*r + 0.7152*g + 0.0722*b }
+  }
+
+  let scheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  let state = 'rest'
+  async function frame(name, css) {
+    const holder = document.createElement('div')
+    holder.className = 'frame'
+    const view = document.createElement('iframe')
+    view.title = name
+    holder.append(view)
+    const loaded = new Promise(resolve => view.onload = resolve)
+    view.srcdoc = '<!doctype html><html><head><meta charset="utf-8"></head><body></body></html>'
+    byId('panes').append(holder)
+    await loaded
+    const doc = view.contentDocument
+    // Keep source specificity and order. The state buttons replay both
+    // frameworks' own button selectors, including nested layer rules.
+    const sheet = doc.createElement('style')
+    sheet.textContent = css
+    doc.head.append(sheet)
+    function addStates(group) {
+      for (const rule of group.cssRules) {
+        if (rule.selectorText?.includes('.button') && /:hover|:active/.test(rule.selectorText)) {
+          rule.selectorText = rule.selectorText.replaceAll(':hover', '.demo-hover').replaceAll(':active', '.demo-active')
+        } else if (rule.cssRules?.length) addStates(rule)
+      }
+    }
+    addStates(sheet.sheet)
+    const shared = doc.createElement('style')
+    shared.textContent = fontCSS + byId('frame-css').content.textContent
+    doc.head.append(shared)
+    doc.body.innerHTML = markup
+    for (const link of doc.querySelectorAll('a[href="#colours"]')) {
+      link.onclick = event => {
+        event.preventDefault()
+        byId('panes').scrollIntoView()
+      }
+    }
+    const faces = await doc.fonts.load('500 16px Allo')
+    if (!faces.length) throw Error('Allo Friendly failed to load.')
+    const buttons = [...doc.querySelectorAll('.button')]
+    const rows = [...doc.querySelectorAll('.readout')].slice(1)
+    const variants = buttons.filter(button => rows.some(row =>
+      row.firstElementChild.className === button.className))
+    return { doc, holder, view, buttons, rows, variants }
+  }
+  const frames = await Promise.all([frame('Bulma 1.0.4', bulma), frame('Alma', alma)])
+  const [reference, prototype] = frames
+
+  function measure({ rows, doc }) {
+    for (const row of rows) {
+      const [button, bg, fg, badge] = row.children
+      const computed = doc.defaultView.getComputedStyle(button)
+      const background = colour(computed.backgroundColor)
+      const text = colour(computed.color)
+      const a = background.luminance + 0.05
+      const b = text.luminance + 0.05
+      const ratio = Math.max(a, b) / Math.min(a, b)
+      for (const [cell, swatch] of [[bg, background], [fg, text]]) {
+        cell.style.setProperty('--swatch', swatch.hex)
+        cell.innerHTML = '<i class="chip"></i>' + swatch.hex
+      }
+      badge.textContent = ratio.toFixed(2) + ':1'
+      badge.classList.toggle('low', ratio < 4.5)
+      badge.title = ratio < 4.5 ? 'Below 4.5:1' : 'Meets 4.5:1'
+    }
+  }
+
+  function align() {
+    // Match each section's starting edge without changing the examples.
+    const available = reference.holder.clientWidth
+    const target = Number(width.value) || available
+    const scale = Math.min(1, available / target)
+    for (const { view, doc } of frames) {
+      view.style.width = target + 'px'
+      view.style.transform = `scale(${scale})`
+      view.style.marginLeft = Math.max(0, (available - target) / 2) + 'px'
+      for (const sample of doc.body.children) sample.style.minHeight = ''
+    }
+    for (let i = 0; i < sections.length; i++) {
+      const pair = frames.map(({ doc }) => doc.body.children[i])
+      const height = Math.max(...pair.map(sample => sample.offsetHeight))
+      for (const sample of pair) sample.style.minHeight = height + 'px'
+    }
+    for (const { view, holder, doc } of frames) {
+      const height = doc.body.offsetHeight
+      view.style.height = height + 'px'
+      holder.style.height = Math.ceil(height * scale) + 2 + 'px'
+    }
+  }
+
+  function paint(hovered = -1, pressed = false) {
+    document.documentElement.style.colorScheme = scheme
+    for (const button of document.querySelectorAll('[data-theme]')) {
+      button.setAttribute('aria-pressed', button.dataset.theme === scheme)
+    }
+    for (const button of document.querySelectorAll('[data-state]')) {
+      button.setAttribute('aria-pressed', button.dataset.state === state)
+    }
+    for (const { doc, buttons } of frames) {
+      doc.documentElement.dataset.theme = scheme
+      doc.documentElement.style.colorScheme = scheme
+      buttons.forEach((button, index) => {
+        const live = state === 'rest' && hovered === index
+        button.classList.toggle('demo-hover', !button.disabled && (live || state !== 'rest'))
+        button.classList.toggle('demo-active', !button.disabled && ((live && pressed) || state === 'active'))
+      })
+    }
+    const root = prototype.doc.documentElement
+    root.style.removeProperty('--alma-primary')
+    if (match.checked) {
+      const primary = reference.doc.querySelector('.readout .is-primary')
+      // Use the resting swatch even when previewing hover or pressed.
+      const copy = primary.cloneNode(true)
+      copy.classList.remove('demo-active', 'demo-hover')
+      reference.doc.body.append(copy)
+      root.style.setProperty('--alma-primary', reference.doc.defaultView.getComputedStyle(copy).backgroundColor)
+      copy.remove()
+    }
+    for (const button of prototype.variants) {
+      button.style.removeProperty('--alma-color-text')
+      if (ink.value === 'auto') continue
+      const text = ink.value === 'plain'
+        ? (colour(prototype.doc.defaultView.getComputedStyle(button).color).hex === '#FFFFFF' ? 'white' : 'black')
+        : ink.value
+      button.style.setProperty('--alma-color-text', text)
+    }
+    for (const f of frames) measure(f)
+    byId('mode').textContent = ink.value === 'auto' && !match.checked ? 'Source' : 'Preview'
+  }
+  for (const { doc, buttons } of frames) {
+    const other = frames.find(frame => frame.doc !== doc)
+    const inputs = other.doc.querySelectorAll('input')
+    doc.querySelectorAll('input').forEach((input, i) => {
+      input.oninput = () => { inputs[i].value = input.value }
+    })
+    buttons.forEach((button, index) => {
+      button.onpointerenter = event => paint(index, event.buttons === 1)
+      button.onpointerdown = () => paint(index, true)
+      button.onpointerup = () => paint(index)
+      button.onpointerleave = button.onpointercancel = () => paint()
+    })
+  }
+  for (const button of document.querySelectorAll('[data-theme]')) {
+    button.onclick = () => { scheme = button.dataset.theme; paint() }
+  }
+  for (const button of document.querySelectorAll('[data-state]')) {
+    button.onclick = () => { state = button.dataset.state; paint() }
+  }
+  ink.onchange = match.onchange = () => paint()
+  width.onchange = align
+  addEventListener('resize', align)
+  paint()
+  align()
+  byId('status').hidden = true
+}

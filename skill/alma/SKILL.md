@@ -38,10 +38,12 @@ Go down this list and stop at the first step that covers the request.
 
 1. **Name the general need.** Ask what this would be called if any page could use it. Prefer a modifier on an existing component to a new component, and a new component to a rule for one page.
 2. **Propose it first.** Before writing CSS, tell the author in a sentence or two what you will add or change, what it will be called and what else it may affect.
-3. **Change the project's alma.css,** following the conventions below.
-4. **Update the styleguide.** Add or update the entry with every variant and state, the markup shown next to the rendered result, and both colour schemes.
-5. **Ask for a review of the whole styleguide,** not just the new entry. A framework change can affect other components, so say which ones might look different.
-6. **Only then apply it** to the page that prompted it.
+3. **Write the HTML first.** Add or update the example in styleguide.html, covering its variants and states. Put the markup once inside .example > .preview. The guide displays the source automatically.
+4. **Start in one browser.** Open the complete styleguide through Playwright in whichever of Chromium, Firefox or WebKit you prefer. Inspect the example with the current stylesheet to establish a baseline.
+5. **Iterate in memory.** Read the project's alma.css as text. In the open page, replace its link in place with a style element containing the full stylesheet. Edit that source string and update the same element’s textContent for each trial, preserving Alma’s layers and rule order. Appending unlayered overrides would give the trial rules unintended priority. Check the result in both colour schemes, including affected states and neighbouring examples.
+6. **Verify the saved CSS.** Save the chosen source text to alma.css. Reload the guide without injection and confirm that the linked file reproduces the result. Check the saved guide in the other two engines. If a browser needs a fix, repeat the checks with the revised file.
+7. **Ask for a review of the whole styleguide.** Point out any effects on other components and any browser checks you could not run.
+8. **Only then apply it** to the page that prompted it.
 
 ## Conventions when changing Alma
 
@@ -54,8 +56,8 @@ Go down this list and stop at the first step that covers the request.
 - Wrap component, component part and modifier selectors in :where() so they have zero specificity.
 - Do not use !important. The only exception is Alma's existing rule that keeps elements with the hidden attribute hidden.
 - Public custom properties start with --alma- and internal ones with --_.
-- Modifier classes set custom properties instead of repeating rules. For example, a colour modifier sets --alma-color and nothing else.
-- Derive hover, active and text colours from the component's colour instead of hard-coding them.
+- Modifier classes set custom properties instead of repeating rules. Follow the existing button modifiers. Set --_variant for a built-in colour so a section’s --alma-color still takes precedence.
+- Derive hover, active and text colours from the component's colour. Use Alma’s automatic tinted labels for buttons. Preserve the contrast safeguards for custom colours and the fallback for browsers without contrast-color(). If you set --alma-color-text, check that pairing in every state and fallback.
 - Keep normal text at a contrast ratio of at least 4.5:1 at rest, on hover and while active, in both colour schemes.
 - Preserve native behaviour, keyboard operation and visible focus, and stop nonessential motion under prefers-reduced-motion.
 - Keep Alma usable by linking the stylesheet alone, with no build step or JavaScript.

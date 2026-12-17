@@ -41,7 +41,10 @@ sources:
     copyright: "Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)"
     examined_at: 2026-12-17
     update_policy: manual
-    relationship: planned-import
+    relationship: partial-import
     informed:
       - Cross-browser normalisation for the alma.reset layer
-    imported: []  # To be copied into the alma.reset layer with its licence notice once Alma has CSS.
+    imported:
+      - "alma.css, alma.reset: border-box sizing and body margin"
+      - "alma.css, alma.reset: button and input typography and margin, adapted for Alma's line height"
+      - "alma.css, alma.reset: MIT licence and copyright notices"

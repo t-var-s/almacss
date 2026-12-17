@@ -1,0 +1,11 @@
+{
+  "name": "alma",
+  "private": true,
+  "scripts": {
+    "test": "node tests/run.cjs",
+    "compare": "ALMA_COMPARE=1 node tests/run.cjs geometry"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0-alpha-2026-12-10"
+  }
+}

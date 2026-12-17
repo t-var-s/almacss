@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alma · Styleguide</title>
+  <link rel="stylesheet" href="alma.css">
+  <style>
+    /* Documentation chrome. Leave the contents of each example to Alma. */
+    :root {
+      --paper: light-dark(#fffefa, #191917);
+      --ink: light-dark(#21211f, #f8f6ef);
+      --muted: light-dark(#686863, #b5b4ac);
+      --line: light-dark(#e5e4dd, #3e3e39);
+      --wash: light-dark(#f7f7f3, #232320);
+      --hot: light-dark(#b43d18, #ff9673);
+      --tint: light-dark(#ffede4, #43291f);
+      --accent: #ff6133;
+      --top: 76px;
+      scroll-padding-top: calc(var(--top) + 32px);
+    }
+    body { background: var(--paper); color: var(--ink) }
+    .wrap { width: min(91%, 1336px); margin-inline: auto }
+    .bar {
+      position: sticky; top: 0; z-index: 3;
+      background: var(--paper); border-bottom: 1px solid var(--line);
+    }
+    .bar > div, .brand, .actions, .switch, .source-link, .intro, .nav a, .copy, .picker {
+      display: flex; align-items: center;
+    }
+    .bar > div { height: var(--top); justify-content: space-between }
+    .brand, .nav a, .source-link { text-decoration: none; color: inherit }
+    .brand { gap: 10px; font-size: 30px; letter-spacing: -0.04em; font-weight: 750 }
+    .actions { gap: 22px }
+    .switch { background: var(--wash); border: 1px solid var(--line); border-radius: 24px; padding: 3px }
+    .switch button, .copy {
+      display: grid; place-items: center; padding: 0; border: 0; color: var(--muted);
+      background: transparent; cursor: pointer; border-radius: 50%; width: 32px; height: 32px;
+    }
+    .switch [aria-pressed=true] {
+      background: var(--alma-page); color: var(--ink); box-shadow: 0 1px 5px #0002;
+    }
+    .switch button:hover, .copy:hover { color: var(--hot) }
+    .icon {
+      width: 18px; height: 18px; flex: none; stroke: currentColor;
+      fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .source-link { gap: 9px; font-size: 14px; font-weight: 550; border-left: 1px solid var(--line); padding-left: 22px }
+    .source-link:hover { color: var(--hot) }
+    .shell { display: grid; grid-template-columns: clamp(180px, 16vw, 226px) minmax(0, 1fr); gap: clamp(36px, 5vw, 88px) }
+    .nav {
+      position: sticky; top: var(--top); align-self: start;
+      padding: 56px 0 24px; max-height: calc(100dvh - var(--top)); overflow: auto;
+    }
+    .nav b, .kicker {
+      display: block; font-size: 11px; font-weight: 650; letter-spacing: 0.12em;
+      color: var(--muted); text-transform: uppercase;
+    }
+    .nav b { margin: 0 0 10px 14px }
+    .nav b:not(:first-child) { margin-top: 32px }
+    .nav a {
+      gap: 13px; padding: 10px 14px; margin-block: 2px; border-radius: 8px;
+      font-size: 15px; font-weight: 480; color: var(--muted);
+    }
+    .nav a:hover { background: var(--wash); color: var(--ink) }
+    .nav a[aria-current] { color: var(--hot); background: var(--tint); font-weight: 600 }
+    main { min-width: 0; padding-bottom: 15vh }
+    .intro {
+      min-height: 214px; justify-content: space-between; gap: 24px;
+      padding-block: 48px; border-bottom: 1px solid var(--line);
+    }
+    .intro h1 { font-size: clamp(48px, 5vw, 76px); letter-spacing: -0.04em; line-height: 1; margin: 0 0 16px; font-weight: 680 }
+    .intro p, .note { color: var(--muted); margin: 0; text-wrap: pretty }
+    .intro p { font-size: 17px }
+    .art { width: 37%; max-width: 380px; flex: none; color: var(--ink) }
+    .chapter { margin-top: 46px; min-width: 0 }
+    .chapter + .chapter { margin-top: 64px }
+    .chapter > h2 { font-size: 30px; letter-spacing: -0.04em; margin: 0 0 10px }
+    .note { max-width: 72ch; font-size: 15px }
+    .chapter > details, .example + .note { margin-top: 20px }
+    .chapter > details > summary { cursor: pointer; color: var(--muted); font-weight: 500; font-size: 15px }
+    .example {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      border: 1px solid var(--line); border-radius: 14px; margin-top: 22px;
+      background: var(--alma-page);
+    }
+    .preview {
+      min-width: 0; padding: clamp(22px, 2.45vw, 38px); align-self: center;
+      color: var(--alma-text);
+    }
+    .source {
+      position: relative; min-width: 0; padding: 26px; border-radius: 0 14px 14px 0;
+      background: var(--wash); border-left: 1px solid var(--line);
+    }
+    .source .kicker { margin-bottom: 15px; font: 600 11px/1.5 var(--alma-mono) }
+    .source pre { margin: 0; font-size: 13px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere }
+    .tag { color: light-dark(#ac411d, #ffa484) }
+    .value { color: light-dark(#245d63, #88d9d4) }
+    .copy { position: absolute; right: 15px; top: 17px; border-radius: 6px }
+    .copy:hover { background: var(--line) }
+    .copy span {
+      position: absolute; right: 100%; font-size: 12px; color: var(--muted); white-space: nowrap;
+    }
+    .wide { grid-template-columns: 1fr }
+    .wide .source { border: 0; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px }
+    .picker { margin-top: 18px; gap: 12px; font-size: 14px }
+    .picker input { cursor: pointer; width: 42px; height: 32px; padding: 1px 3px; border: 1px solid var(--line); border-radius: 6px; background: var(--alma-page) }
+    .picker output { font: 13px var(--alma-mono); color: var(--muted) }
+    .tokens { display: grid; grid-template-columns: max-content 1fr; margin-top: 24px; font-size: 15px }
+    .tokens > * { margin: 0; padding: 12px 12px 12px 0; border-top: 1px solid var(--line) }
+    .tokens dt { font: 14px/1.65 var(--alma-mono); color: var(--hot) }
+    .tokens dd { color: var(--muted) }
+    @media (max-width: 1030px) {
+    .chapter > details, .example + .note { margin-top: 20px }
+    .chapter > details > summary { cursor: pointer; color: var(--muted); font-weight: 500; font-size: 15px }
+      .example { grid-template-columns: 1fr }
+      .source { border: 0; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px }
+      .art { width: 32% }
+    }
+    @media (max-width: 800px) {
+      :root { --top: 62px; scroll-padding-top: 136px }
+      .shell { display: block }
+      .nav {
+        display: flex; gap: 4px; background: var(--paper); z-index: 2; padding: 9px 0;
+        border-bottom: 1px solid var(--line); scrollbar-width: none;
+      }
+      .nav a { flex: none; gap: 7px; padding: 7px 10px; font-size: 14px }
+      .nav b { display: none }
+      .brand { font-size: 26px; gap: 6px }
+      .brand svg { width: 32px }
+      .intro { min-height: 0; padding-block: 36px }
+      .intro p { font-size: 15px }
+      .actions { gap: 12px }
+      .source-link { padding-left: 12px }
+      .chapter, .chapter + .chapter { margin-top: 36px }
+      .chapter > h2 { font-size: 26px }
+      .source { padding: 20px }
+      .copy { top: 12px }
+      .tokens { grid-template-columns: 1fr }
+      .tokens dd { border: none; padding-top: 0 }
+    }
+    @media (max-width: 540px) {
+      .source-link span { display: none }
+      .intro { display: block; position: relative }
+      .intro h1 { font-size: clamp(35px, 9.5vw, 48px) }
+      .art { width: 34%; position: absolute; right: 0; top: 36px }
+    }
+  </style>
+</head>
+<body id="top">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <g id="petal"><rect x="-7" y="-48" width="14" height="36" rx="7"/></g>
+      <g id="bloom">
+        <use href="#petal"/><use href="#petal" transform="rotate(30)"/><use href="#petal" transform="rotate(60)"/>
+        <use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(120)"/><use href="#petal" transform="rotate(150)"/>
+        <use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(210)"/><use href="#petal" transform="rotate(240)"/>
+        <use href="#petal" transform="rotate(270)"/><use href="#petal" transform="rotate(300)"/><use href="#petal" transform="rotate(330)"/>
+      </g>
+      <symbol id="duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+    </defs>
+  </svg>
+  <header class="bar">
+    <div class="wrap">
+      <a class="brand" href="#top">
+        <svg width="40" height="40" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#bloom" fill="var(--accent)"/></svg>Alma
+      </a>
+      <div class="actions">
+        <div class="switch" role="group" aria-label="Colour scheme">
+          <button type="button" title="Light" aria-label="Light" data-scheme="light" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+          <button type="button" title="Follow system" aria-label="Follow system" data-scheme="light dark" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></button>
+          <button type="button" title="Dark" aria-label="Dark" data-scheme="dark" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button>
+        </div>
+        <a class="source-link" href="alma.css" aria-label="View CSS"><svg class="icon" viewBox="0 0 24 24"><path d="M7 6l-5 6 5 6m10-12 5 6-5 6M14 4l-4 16"/></svg><span>View CSS</span></a>
+      </div>
+    </div>
+  </header>
+  <div class="wrap shell">
+    <nav class="nav" aria-label="Styleguide sections">
+      <b>Foundations</b>
+      <a href="#html" aria-current="location"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8V4h16v4M12 4v16m-4 0h8"/></svg>HTML elements</a>
+      <a href="#colours"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><circle cx="8" cy="15" r="6"/><circle cx="16" cy="15" r="6"/></svg>Colours</a>
+      <b>Components</b>
+      <a href="#buttons"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M9 12h6"/></svg>Buttons</a>
+      <a href="#inputs"><svg class="icon" viewBox="0 0 24 24"><path d="M13 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9m6 0h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1M16 3v18m-2-18h4m-4 18h4M6 12h4"/></svg>Inputs</a>
+      <a href="#cards"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 10h18M7 15h5"/></svg>Cards</a>
+      <b>Layout</b>
+      <a href="#columns"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M10 3v18m5-18v18"/></svg>Columns</a>
+      <b>Reference</b>
+      <a href="#properties"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>CSS properties</a>
+    </nav>
+    <main>
+      <div class="intro">
+        <div>
+          <h1>Styleguide</h1>
+          <p>Explore Alma’s styles and copy the HTML.</p>
+        </div>
+        <svg class="art" viewBox="0 0 408 112" aria-hidden="true">
+          <use href="#bloom" transform="translate(52 56) scale(1.07)" fill="var(--accent)"/>
+          <path fill="#f6be38" d="M106 6h96a48 48 0 0 1-96 0m0 50h96a48 48 0 0 1-96 0"/>
+          <path fill="#a69af9" d="M206 106V54a48 48 0 0 1 96 0v52h-32V54a16 16 0 0 0-32 0v52Z"/>
+          <path fill="currentColor" d="M306 6h20v100h-20zm25 0h20v100h-20zm25 0a50 50 0 0 1 0 100Z"/>
+        </svg>
+      </div>
+      <section class="chapter" id="html">
+        <h2>HTML elements</h2>
+        <p class="note">Start with ordinary HTML. No classes needed.</p>
+        <div class="example">
+          <div class="preview">
+            <h3>Hello, Alma.</h3>
+            <p>Try <strong>bold text</strong>, <em>emphasis</em>, a <a href="#colours">link</a> and <code>code</code>.</p>
+          </div>
+        </div>
+        <div class="example">
+          <div class="preview">
+            <label for="name">Your name</label><br>
+            <input id="name" placeholder="Ada">
+            <button type="button">Button</button>
+          </div>
+        </div>
+        <details>
+          <summary>Heading scale and preformatted text</summary>
+          <div class="example">
+            <div class="preview">
+              <h1>Heading 1</h1>
+              <h2>Heading 2</h2>
+              <h3>Heading 3</h3>
+              <h4>Heading 4</h4>
+              <h5>Heading 5</h5>
+              <h6>Heading 6</h6>
+              <pre><code>body { margin: 0 }</code></pre>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section class="chapter" id="colours">
+        <h2>Colours</h2>
+        <p class="note">Pick a colour, then hover and press the button. Dark labels take a tint from the background. Darker buttons use white text.</p>
+        <label class="picker">Custom colour <input type="color" value="#ff7346"><output>#ff7346</output></label>
+        <div class="example">
+          <div class="preview">
+            <div class="buttons">
+              <button class="button" style="--alma-color: #ff7346">Custom</button>
+              <button class="button">Default</button>
+            </div>
+          </div>
+        </div>
+        <p class="note">Set the colour on a parent to theme a whole section. You can also choose the text colour yourself.</p>
+        <div class="example">
+          <div class="preview">
+            <div class="buttons" style="--alma-color: #e7dffc; --alma-color-text: #29184b">
+              <button class="button">Back</button>
+              <button class="button is-primary">Continue</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="chapter" id="buttons">
+        <h2>Buttons</h2>
+        <p class="note">Use a colour modifier for the button’s role. Tab to focus, then press Space to try the active state.</p>
+        <div class="example">
+          <div class="preview">
+            <div class="buttons">
+              <button class="button is-primary">Primary</button>
+              <button class="button is-info">Info</button>
+              <button class="button is-success">Success</button>
+              <button class="button is-warning">Warning</button>
+              <button class="button is-danger">Danger</button>
+            </div>
+          </div>
+        </div>
+        <div class="example">
+          <div class="preview">
+            <div class="buttons">
+              <button class="button is-small">Small</button>
+              <button class="button">Normal</button>
+              <button class="button is-medium">Medium</button>
+              <button class="button is-large">Large</button>
+              <button class="button" disabled>Disabled</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="chapter" id="inputs">
+        <h2>Inputs</h2>
+        <p class="note">Text fields share the button’s height and type scale. Try typing, selecting text and moving between the fields.</p>
+        <div class="example">
+          <div class="preview">
+            <label for="email">Email address</label>
+            <input class="input" id="email" type="email" placeholder="you@example.com">
+          </div>
+        </div>
+        <div class="example">
+          <div class="preview">
+            <p><input class="input is-small" aria-label="Small" value="Small"></p>
+            <p><input class="input is-medium" aria-label="Medium" value="Medium"></p>
+            <p><input class="input is-large" aria-label="Large" value="Large"></p>
+            <p><input class="input" aria-label="Disabled" value="Disabled" disabled></p>
+          </div>
+        </div>
+      </section>
+      <section class="chapter" id="cards">
+        <h2>Cards</h2>
+        <p class="note">Set properties on one card to change its colour and corners. The next card keeps the defaults.</p>
+        <div class="example">
+          <div class="preview">
+            <article class="card" style="--alma-color: #e2dbff; --alma-radius: 0.75rem">
+              <div class="card-content">
+                <h5>Lisbon</h5>
+                <p>Take the ferry across the Tagus.</p>
+              </div>
+            </article>
+            <article class="card">
+              <div class="card-content">
+                <h5>Porto</h5>
+                <p>Follow the river to the sea.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="chapter" id="columns">
+        <h2>Columns</h2>
+        <p class="note">A row divides its width equally. Give one column half the row and its neighbours share the rest. Below 769px the columns stack in reading order.</p>
+        <div class="example wide">
+          <div class="preview">
+            <div class="columns">
+              <div class="column"><div class="card card-content">One</div></div>
+              <div class="column"><div class="card card-content">Two</div></div>
+              <div class="column"><div class="card card-content">Three</div></div>
+            </div>
+            <div class="columns">
+              <div class="column is-half"><div class="card card-content">Half</div></div>
+              <div class="column"><div class="card card-content">Auto</div></div>
+              <div class="column"><div class="card card-content">Auto</div></div>
+            </div>
+          </div>
+        </div>
+        <p class="note">Use <code>is-multiline</code> for four shared tracks. Each column takes one track and a half takes two. Long content wraps inside its track.</p>
+        <div class="example wide">
+          <div class="preview">
+            <div class="columns is-multiline" style="--alma-color: #ffe4cf">
+              <div class="column is-half"><div class="card card-content">Half</div></div>
+              <div class="column"><div class="card card-content">Three</div></div>
+              <div class="column"><div class="card card-content">Four</div></div>
+              <div class="column is-half"><div class="card card-content">A longer line of text in the same two tracks.</div></div>
+              <div class="column"><div class="card card-content">Three</div></div>
+              <div class="column"><div class="card card-content">Four</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="chapter" id="properties">
+        <h2>CSS properties</h2>
+        <p class="note">Set these on <code>:root</code> to customise your site. Set a component property closer to the element for a local change.</p>
+        <dl class="tokens">
+          <dt>--alma-color</dt><dd>Local background for buttons, inputs and cards. Takes precedence over colour modifiers. Use an opaque colour.</dd>
+          <dt>--alma-color-text</dt><dd>Optional text colour for all states. Check its contrast after overriding the automatic choice.</dd>
+          <dt>--alma-primary</dt><dd>Primary button, azure blue by default</dd>
+          <dt>--alma-info</dt><dd>Information button</dd>
+          <dt>--alma-success</dt><dd>Success button</dd>
+          <dt>--alma-warning</dt><dd>Warning button</dd>
+          <dt>--alma-danger</dt><dd>Danger button</dd>
+          <dt>--alma-font</dt><dd>Body and control typeface</dd>
+          <dt>--alma-mono</dt><dd>Code and preformatted text</dd>
+          <dt>--alma-page</dt><dd>Page background</dd>
+          <dt>--alma-text</dt><dd>Body text</dd>
+          <dt>--alma-surface</dt><dd>Default control and card background</dd>
+          <dt>--alma-border</dt><dd>Control border</dd>
+          <dt>--alma-focus</dt><dd>Focus ring and inline links</dd>
+          <dt>--alma-radius</dt><dd>Corner radius of controls. Cards use twice this value.</dd>
+          <dt>--alma-space</dt><dd>Block spacing, column gaps and card padding</dd>
+        </dl>
+      </section>
+    </main>
+  </div>
+  <script>
+    const schemes = document.querySelectorAll('[data-scheme]')
+    for (const button of schemes) {
+      button.onclick = () => {
+        document.documentElement.style.colorScheme = button.dataset.scheme
+        for (const option of schemes) option.setAttribute('aria-pressed', option === button)
+      }
+    }
+
+    // Keep author markup in one place. Only remove the guide's indentation.
+    function showSource(preview) {
+      const code = preview.nextElementSibling.querySelector('code')
+      const indent = preview.innerHTML.match(/^\n( *)/)?.[1] ?? ''
+      const html = preview.innerHTML.trim().replaceAll('\n' + indent, '\n')
+      code.replaceChildren()
+      for (const part of html.split(/(<\/?[\w-]+|>|"[^"]*")/g)) {
+        if (!/^[<>"]/.test(part)) { code.append(part); continue }
+        const span = document.createElement('span')
+        span.className = part[0] === '"' ? 'value' : 'tag'
+        span.textContent = part
+        code.append(span)
+      }
+    }
+
+    for (const preview of document.querySelectorAll('.example > .preview')) {
+      const source = document.createElement('div')
+      source.className = 'source'
+      source.innerHTML = '<div class="kicker">HTML</div><button class="copy" aria-label="Copy HTML" title="Copy HTML"><svg class="icon"><use href="#duplicate"/></svg><span role="status"></span></button><pre><code></code></pre>'
+      preview.after(source)
+      showSource(preview)
+      const code = source.querySelector('code')
+      const status = source.querySelector('[role=status]')
+      source.querySelector('button').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(code.textContent)
+          status.textContent = 'Copied'
+        } catch {
+          getSelection().selectAllChildren(code)
+          status.textContent = document.execCommand('copy') ? 'Copied' : 'Copy selection'
+        }
+        setTimeout(() => { status.textContent = '' }, 2000)
+      }
+    }
+
+    const picker = document.querySelector('.picker input')
+    picker.oninput = () => {
+      picker.nextElementSibling.value = picker.value
+      const preview = document.querySelector('#colours .preview')
+      preview.querySelector('button').style.setProperty('--alma-color', picker.value)
+      showSource(preview)
+    }
+
+    const links = [...document.querySelectorAll('.nav a')]
+    function markSection() {
+      const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+      const current = end ? links.at(-1) : links.filter(link => document.querySelector(link.hash).getBoundingClientRect().top <= 155).pop() || links[0]
+      if (current.hasAttribute('aria-current')) return
+      for (const link of links) link.removeAttribute('aria-current')
+      current.setAttribute('aria-current', 'location')
+      const nav = current.parentNode
+      if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = current.offsetLeft - 16
+    }
+    addEventListener('resize', markSection)
+    addEventListener('scroll', markSection, {passive: true})
+    markSection()
+  </script>
+</body>
+</html>

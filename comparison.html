@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bulma and Alma · Side by side</title>
+  <style>
+    * { box-sizing: border-box }
+    :root {
+      color-scheme: light dark;
+      --paper: light-dark(#fffefa, #191917);
+      --ink: light-dark(#21211f, #f8f6ef);
+      --muted: light-dark(#65655f, #bbb9b0);
+      --line: light-dark(#e2e2da, #41413b);
+      --wash: light-dark(#f5f5f0, #282824);
+      --pane: light-dark(white, #222220);
+      --accent: light-dark(#b43d18, #ff9673);
+    }
+    body { font: 16px/1.5 Allo, system-ui, sans-serif; background: var(--paper); color: var(--ink); margin: 0 }
+    .wrap { width: min(92%, 1400px); margin-inline: auto }
+    header { border-bottom: 1px solid var(--line) }
+    header .wrap, .intro, .controls, .brand, .tool, .label, .scheme, .tabs, .tweaks {
+      display: flex; align-items: center;
+    }
+    header .wrap, .intro, .controls { justify-content: space-between; gap: 20px; flex-wrap: wrap }
+    header .wrap { height: 72px }
+    .brand { gap: 9px; font-size: 29px; font-weight: 750; letter-spacing: -0.025em }
+    .flower { color: #ff6133; width: 1.28em; height: 1.28em }
+    a { color: var(--ink); font-size: 14px; font-weight: 550; text-decoration: none }
+    a:hover { color: var(--accent) }
+    .intro { padding-block: 34px 28px }
+    h1 { font-size: clamp(36px, 4vw, 56px); line-height: 1.1; letter-spacing: -0.025em; margin: 0; font-weight: 680 }
+    p { margin: 9px 0 0; color: var(--muted); font-size: 15px }
+    .scheme, .tabs { padding: 3px; border: 1px solid var(--line); background: var(--wash); border-radius: 10px }
+    button, select { font: 550 14px/1.4 Allo, system-ui, sans-serif; color: inherit; cursor: pointer }
+    button { border: 0; background: transparent; padding: 7px 13px; border-radius: 7px; color: var(--muted) }
+    button[aria-pressed=true] { background: var(--pane); color: var(--ink); box-shadow: 0 1px 4px #0002 }
+    button:hover { color: var(--accent) }
+    select { padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--pane) }
+    input { accent-color: var(--accent); margin: 0; width: 16px; height: 16px }
+    .tool, .tweaks { gap: 10px; font-size: 14px; font-weight: 500 }
+    .controls { padding-block: 18px; border-block: 1px solid var(--line) }
+    .tweaks { gap: 22px; flex-wrap: wrap }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2vw, 28px) }
+    .names { position: sticky; top: 0; z-index: 1; background: var(--paper); padding: 22px 0 14px }
+    .label { font-size: 22px; font-weight: 650; letter-spacing: -0.015em; gap: 9px }
+    .label small { color: var(--muted); font-weight: 450; font-size: 14px; letter-spacing: 0 }
+    .label .flower { font-size: 18px }
+    .diamond { width: 17px; height: 17px; transform: rotate(45deg); background: #00cfae; margin: 0 4px }
+    #panes { scroll-margin-top: 70px }
+    .frame { background: var(--wash); overflow: hidden; border: 1px solid var(--line); border-radius: 14px }
+    iframe { display: block; border: 0; width: 100%; transform-origin: top left }
+    footer { padding-block: 18px 48px; color: var(--muted); font-size: 14px }
+    #status { color: var(--accent); padding-bottom: 20px }
+    @media (max-width: 860px) {
+      .wrap { width: 94% }
+      .controls, .tweaks { gap: 12px; justify-content: flex-start }
+      .intro { padding-block: 24px }
+      .label { font-size: 19px }
+      .label small { font-size: 12px }
+      .frame { border-radius: 9px }
+      .names { padding: 12px 0 }
+      .tool { font-size: 13px; gap: 6px }
+      button, select { font-size: 13px; padding: 6px 8px }
+    }
+    @media (max-width: 540px) {
+      header .wrap { height: 60px }
+      .brand { font-size: 24px }
+      .intro { gap: 14px }
+      .controls, .tweaks { gap: 10px 14px }
+      .tweaks label:nth-child(2) { order: 1 }
+      .intro p { font-size: 14px }
+      .intro { padding: 16px 0 }
+      .controls { padding: 12px 0 }
+      .pair { gap: 6px }
+      .label { gap: 5px }
+      .label small { font-size: 11px }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <g id="flower" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round">
+      <path id="petal" d="M0 -41V-19M0 19V41"/>
+      <use href="#petal" transform="rotate(30)"/><use href="#petal" transform="rotate(60)"/>
+      <use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(120)"/>
+      <use href="#petal" transform="rotate(150)"/>
+    </g>
+  </svg>
+  <header>
+    <div class="wrap">
+      <div class="brand"><svg class="flower" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#flower"/></svg>Alma</div>
+      <a href="styleguide.html">Styleguide ↗</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Side by side</h1>
+        <p>Same HTML, set in Allo Friendly. Aim for at least 4.5:1 contrast for button text.</p>
+      </div>
+      <div class="scheme" role="group" aria-label="Colour scheme">
+        <button data-theme="light">Light</button>
+        <button data-theme="dark">Dark</button>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="tool">
+        Button state
+        <div class="tabs" role="group" aria-label="Button state">
+          <button data-state="rest" aria-pressed="true">Rest</button>
+          <button data-state="hover" aria-pressed="false">Hover</button>
+          <button data-state="active" aria-pressed="false">Pressed</button>
+        </div>
+      </div>
+      <div class="tweaks">
+        <label class="tool">Alma text
+          <select id="text">
+            <option value="auto">Tinted darks</option>
+            <option value="plain">Black or white</option>
+            <option value="black">Black</option>
+            <option value="white">White</option>
+          </select>
+        </label>
+        <label class="tool"><input type="checkbox" id="match">Try Bulma’s primary</label>
+        <label class="tool">Width
+          <select id="width">
+            <option value="0">Fit</option>
+            <option value="900">900 px</option>
+            <option value="390">390 px</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="pair names">
+      <div class="label"><span class="diamond"></span>Bulma <small>1.0.4</small></div>
+      <div class="label"><svg class="flower" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#flower"/></svg>Alma <small id="mode">Source</small></div>
+    </div>
+    <div id="status" role="status">Run npm run compare to prepare the examples, then reopen this page.</div>
+    <div class="pair" id="panes"></div>
+    <footer>Colour previews affect only the button variants shown above. Choose 900 px for desktop columns. Run npm run compare after editing Alma or the styleguide.</footer>
+  </main>
+
+  <!-- Shared fixture styles inside the two isolated frames. -->
+  <template id="frame-css">
+    html { overflow: hidden }
+    body, input, button { font-family: Allo, sans-serif }
+    body { margin: 0 }
+    /* Always read the final state, even in frameworks with transitions. */
+    .button { transition: none }
+    .sample { display: flow-root; padding: 22px clamp(14px, 4vw, 32px) }
+    .sample + .sample { border-top: 1px solid light-dark(#e7e7e1, #414147) }
+    .caption, .readout {
+      color: light-dark(#64645e, #c0c0ba); font: 550 13px/1.5 Allo, sans-serif;
+    }
+    .caption { margin: 0 0 16px; font-size: 15px; color: light-dark(#292924, #f7f6f1) }
+    .readout { display: grid; grid-template-columns: 1.15fr 1fr 1fr 0.8fr; align-items: center; gap: 8px }
+    .readout:first-child { margin-bottom: 8px; font-size: 12px }
+    .readout > :last-child { justify-self: end }
+    .readout + .readout { min-height: 58px }
+    .readout button { justify-self: start }
+    .metric { font: 13px/1.4 ui-monospace, monospace; font-variant-numeric: tabular-nums }
+    .chip { display: inline-block; vertical-align: -2px; width: 13px; height: 13px; margin-right: 7px;
+      border-radius: 50%; border: 1px solid #80808050; background: var(--swatch) }
+    .ratio { font-variant-numeric: tabular-nums; color: light-dark(#17654b, #97e7c4); background: light-dark(#eaf6f0, #183d33); padding: 4px 8px; border-radius: 6px }
+    .ratio.low { color: light-dark(#a02e13, #ffab96); background: light-dark(#feece6, #51251d) }
+    .space + .space { margin-top: 24px }
+    @media (max-width: 520px) {
+      .metric { font-size: 11px }
+      .chip { display: none }
+      .readout { grid-template-columns: 1.25fr 1fr 0.9fr auto; gap: 4px }
+      .ratio { padding: 3px 4px }
+    }
+    @media (max-width: 356px) {
+      .readout { grid-template-columns: 1fr auto }
+      .readout > :nth-child(2), .readout > :nth-child(3) { display: none }
+      .sample { padding: 16px 10px }
+    }
+    @media (max-width: 220px) {
+      .readout { grid-template-columns: 1fr }
+      .readout:first-child { display: none }
+      .readout + .readout { height: 94px; align-content: center }
+      .readout > :last-child { justify-self: start }
+      .sample { overflow-wrap: anywhere }
+      .space { overflow-x: auto }
+      .sample { padding: 14px 8px }
+    }
+  </template>
+  <script src="dist/comparison-data.js"></script>
+  <script src="tests/comparison.js"></script>
+</body>
+</html>

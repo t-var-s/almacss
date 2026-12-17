@@ -4,6 +4,10 @@
 # status:
 #   ready: the expectation is fully defined and can be checked once the code exists.
 #   provisional: the expectation depends on a threshold that is chosen but open to revision.
+# status describes the expectation, independently of automation coverage.
+# Run the offline suite on changes. Compare Bulma geometry for releases and
+# geometry changes. Check release browser floors, size and optional fonts at
+# release time. Exercise the skill separately in a consumer project.
 # candidate: the matching E-number in plans/exploration.md, where one exists.
 
 version: 1
@@ -23,7 +27,7 @@ expectations:
     candidate: E3
     status: ready
     expectation: >-
-      For every property Alma sets on an element or component, a rule with a single
+      For ordinary declarations other than the hidden safeguard, a rule with a single
       class selector in an unlayered author stylesheet takes effect without
       !important, whether that stylesheet is linked before or after Alma.
 
@@ -34,7 +38,7 @@ expectations:
     status: ready
     expectation: >-
       Alma's stylesheets contain no !important declarations, except a single rule
-      that keeps elements with the hidden attribute hidden.
+      that keeps hidden elements out of layout and leaves hidden="until-found" alone.
 
   - id: override-layers
     title: Every Alma rule sits in an Alma layer
@@ -82,7 +86,8 @@ expectations:
     status: ready
     expectation: >-
       Setting --alma-color on a component changes its rest, hover and active colours.
-      Setting it on a section does the same for every component inside that section.
+      Setting it on a section reaches even buttons with a built-in colour modifier.
+      A component can replace the inherited colour. Static cards change at rest.
       Computed colours of elements outside that scope stay unchanged.
 
   - id: contrast-built-in
@@ -104,17 +109,29 @@ expectations:
       contrast ratio of at least 4.5:1 against its background at rest, on hover and
       while active, in both the light and dark schemes.
     threshold: >-
-      Sample set of OKLCH colours with lightness from 0.30 to 0.90 in steps of 0.05,
-      chroma 0.05 and 0.15, and hue every 30 degrees, skipping colours outside sRGB.
+      Test tinted labels, plain contrast-color() and the fallback. Sample OKLCH lightness
+      from 0.30 to 0.90 in steps of 0.05, chroma 0.05 and 0.15, and hue every
+      30 degrees, skipping colours outside sRGB. Include black, white, greys
+      from #747474 to #787878, #ee1b0e and oklch(0.6993 0.02 266).
+
+  - id: button-tinted-labels
+    title: The blue primary button uses a dark blue label
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#text-colour-on-custom-backgrounds]
+    status: ready
+    expectation: >-
+      With relative colours and contrast-color() supported, the primary button
+      has a blue background. Its label matches 25% of the current background
+      mixed with 75% black in OKLab at rest, on hover and while pressed in both
+      schemes. Light custom colours also tint the label. Reduce the tint near
+      the contrast threshold and use white on dark backgrounds.
 
   - id: contrast-text-override
     title: Authors can set the text colour themselves
     grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#text-colour-on-custom-backgrounds]
     status: ready
     expectation: >-
-      Setting the optional public text colour property on a component replaces the
-      derived text colour at rest, on hover and while active. Its name is still to be
-      chosen.
+      Setting --alma-color-text on a component or section replaces the derived
+      text colour at rest, on hover and while active in both schemes.
 
   # Layout
 
@@ -139,24 +156,34 @@ expectations:
     grounded_in: [specifications.md#layout, implementations.md#column-tracks]
     status: ready
     expectation: >-
-      In a row of one to twelve columns without a specified width, every column has
-      the same width, within 1px.
+      At desktop width, one to twelve unsized columns in a single row have
+      equal widths and fill the container including the gaps, within 1px.
 
   - id: columns-sized-fraction
     title: Sized columns take a fraction of the row
     grounded_in: [specifications.md#layout, implementations.md#column-tracks]
     status: ready
     expectation: >-
-      A column sized to a fraction of the row takes that fraction of the row's width,
-      after gaps, within 1px. Unsized columns in the same row share the remaining
-      width equally.
+      In a single row of two to twelve visible columns with one is-half,
+      its width is half the container width after subtracting one gap, within
+      1px. Unsized neighbours divide the rest equally after the remaining gaps.
+      Hiding a neighbour changes the calculation immediately.
+
+  - id: columns-multiline
+    title: Wrapped rows keep shared tracks
+    grounded_in: [specifications.md#layout, implementations.md#column-tracks]
+    status: provisional
+    expectation: >-
+      In is-multiline, items occupy shared tracks in document order. A half
+      spans two tracks. Incomplete rows leave unused tracks empty.
+    threshold: Four equal tracks at desktop widths.
 
   - id: columns-stack-narrow
     title: Columns stack on narrow screens
     grounded_in: [specifications.md#layout]
     status: provisional
     expectation: >-
-      When the available width is below the narrow-screen threshold, columns stack
+      When the viewport width is below the narrow-screen threshold, columns stack
       vertically in document order and each takes the full width of the container.
     threshold: Bulma's tablet breakpoint, 769px.
 
@@ -176,9 +203,10 @@ expectations:
     grounded_in: [specifications.md#accessibility-and-appearance]
     status: ready
     expectation: >-
-      Every interactive element on the styleguide pages can be reached with the Tab
-      key in document order and operated with the keyboard in the same way as the
-      unstyled native element.
+      Enabled controls follow native keyboard navigation in document order.
+      Use the platform’s full keyboard navigation keys, including Option+Tab
+      in macOS WebKit when Tab skips native buttons. Buttons activate with
+      Space and text inputs accept keyboard edits.
 
   - id: focus-visible
     title: Focus is visible
@@ -210,15 +238,14 @@ expectations:
       enhancement leaves every styleguide page usable and readable.
 
   - id: normalisation-consistent
-    title: Unclassed elements look the same in every browser
+    title: Plain elements share the properties Alma normalises
     grounded_in: [implementations.md#cross-browser-normalisation]
     status: provisional
     expectation: >-
-      For every unclassed element on the styleguide's main page, the listed computed
-      properties match across Chromium, Firefox and WebKit.
-    threshold: >-
-      Properties font-family, font-size, font-weight, line-height, margin, padding,
-      box-sizing, border-color and vertical-align. Lengths match within 0.5px.
+      Plain elements use border-box sizing. Plain buttons and text inputs
+      inherit the body font family, size and line height and have zero margin.
+      Browser-provided control padding and borders may differ.
+    threshold: Computed lengths match within 0.5px using the same font.
 
   # Proportions and size
 
@@ -228,8 +255,8 @@ expectations:
     status: ready
     expectation: >-
       The first version's components use Bulma's class names button, input, card,
-      columns and column, and Bulma's is- names for colour modifiers. Alma defines no
-      Bulma helper classes.
+      columns and column. The button colour modifiers are is-primary, is-info,
+      is-success, is-warning and is-danger. Alma defines no Bulma helper classes.
 
   - id: bulma-geometry
     title: Proportions match Bulma
@@ -238,11 +265,23 @@ expectations:
     status: provisional
     expectation: >-
       With the same HTML and the same pinned font, the button, text input, card and
-      columns match Bulma 1.0.4 in box size, padding, corner radius, font size, line
-      height and spacing between blocks. Colour and typeface are excluded. This
+      columns match Bulma 1.0.4 in visible box size, control and card padding,
+      corner radius, font size, line height and spacing between blocks. Compare
+      the content edges of columns, independent of how gutters are made. This
       applies to Alma's own releases only. An author's customised Alma is not
       expected to match Bulma.
     threshold: Within 1px, measured with getBoundingClientRect and computed styles.
+
+  - id: bulma-side-by-side
+    title: The comparison isolates the frameworks and shares the font
+    grounded_in: [specifications.md#styleguide, implementations.md#visual-comparison]
+    status: ready
+    expectation: >-
+      The comparison renders the same uncustomised examples in two isolated
+      viewports with Allo Friendly loaded. Scheme, width and button state
+      controls apply to both sides. Contrast readings follow each button’s
+      text and background. Previewing a different Alma text or primary colour
+      leaves Bulma unchanged. Tinted darks with the primary override off restores the source.
 
   - id: size-budget
     title: The framework stays small
@@ -289,6 +328,7 @@ expectations:
     expectation: >-
       The styleguide's main page shows every unclassed element Alma styles and every
       public class, with each colour, size and state the class supports.
+      Hover, active and focus can be exercised on the live examples.
 
   - id: styleguide-markup
     title: Each example shows its markup
