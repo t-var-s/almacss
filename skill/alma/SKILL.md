@@ -1,0 +1,76 @@
+---
+name: alma
+description: Customise and extend the Alma CSS framework inside a website project. Use when a project uses Alma, or the author wants to start one with it, and asks to change how pages look, add a component or variant, or set up Alma's styleguide. Not for developing Alma itself in its own repository.
+license: MIT
+metadata:
+  alma-version: unreleased
+---
+
+# Alma
+
+## Check your role first
+
+This skill is for projects that use Alma. If the working directory is the Alma repository itself, stop following this skill and work from that repository's README.md instead. You can recognise the Alma repository by a README.md that introduces Alma as a CSS framework in development, alongside references/specifications.md.
+
+## What Alma is
+
+Alma is a CSS framework meant to become the author's own. The project holds its own copy of Alma's stylesheet and styleguide, and you change that copy directly. The styleguide shows the complete framework on one page, so the author can judge every change against everything else.
+
+Your job is to keep the project's look in one coherent framework. Do not let it turn into Alma plus a growing pile of page-specific exceptions.
+
+## Set up Alma in a project
+
+1. Look for the project's Alma: an alma folder, or the place recorded by the author, with alma.css, styleguide.html and VERSION. If they exist, use them and go to the next section.
+2. Otherwise, get the stylesheet and styleguide for the Alma version named in this skill's metadata. Alma is not published yet, so ask the author where to get the files.
+3. Copy alma.css and styleguide.html into an alma folder in the project, unless the author prefers another place.
+4. Write the Alma version into alma/VERSION.
+5. Link alma.css from the site's pages and check that styleguide.html renders.
+
+## Decide how to make a change
+
+Go down this list and stop at the first step that covers the request.
+
+1. **What Alma already has.** Check the styleguide for an existing class, modifier or plain HTML element that already does it.
+2. **Custom properties.** If public --alma- custom properties can express the change, such as a colour, spacing, radius or typeface, set them. Site-wide values go in the tokens of the project's alma.css so the styleguide shows them. Values for one section or component go on that element, for example a class that sets --alma-color. Alma is designed for this, and it does not count as an exception.
+3. **A change to the framework.** If custom properties cannot express it, such as a new component, a new variant, a different structure or a different behaviour, change the project's Alma through the styleguide process below.
+
+## The styleguide process
+
+1. **Name the general need.** Ask what this would be called if any page could use it. Prefer a modifier on an existing component to a new component, and a new component to a rule for one page.
+2. **Propose it first.** Before writing CSS, tell the author in a sentence or two what you will add or change, what it will be called and what else it may affect.
+3. **Change the project's alma.css,** following the conventions below.
+4. **Update the styleguide.** Add or update the entry with every variant and state, the markup shown next to the rendered result, and both colour schemes.
+5. **Ask for a review of the whole styleguide,** not just the new entry. A framework change can affect other components, so say which ones might look different.
+6. **Only then apply it** to the page that prompted it.
+
+## Conventions when changing Alma
+
+- Keep every rule inside Alma's layers, declared in this order:
+
+  ```css
+  @layer alma.reset, alma.tokens, alma.base, alma.components, alma.utilities;
+  ```
+
+- Wrap component, component part and modifier selectors in :where() so they have zero specificity.
+- Do not use !important. The only exception is Alma's existing rule that keeps elements with the hidden attribute hidden.
+- Public custom properties start with --alma- and internal ones with --_.
+- Modifier classes set custom properties instead of repeating rules. For example, a colour modifier sets --alma-color and nothing else.
+- Derive hover, active and text colours from the component's colour instead of hard-coding them.
+- Keep normal text at a contrast ratio of at least 4.5:1 at rest, on hover and while active, in both colour schemes.
+- Preserve native behaviour, keyboard operation and visible focus, and stop nonessential motion under prefers-reduced-motion.
+- Keep Alma usable by linking the stylesheet alone, with no build step or JavaScript.
+
+## What to avoid
+
+- Page CSS that restyles Alma components, such as .pricing .button or id selectors.
+- Inline styles, except to set custom properties.
+- Utility classes created for a single use.
+- Copies of a component adjusted for one page.
+
+If the author explicitly asks for a one-off, put it in the page's own stylesheet, tell them it bypasses the styleguide, and offer to turn it into a framework change later.
+
+When you find existing page-level overrides of Alma in the project, suggest folding them into the framework through the styleguide process.
+
+## Updating Alma
+
+Alma has no releases yet, so updating a project's Alma is not supported. If the author asks, explain this and leave their copy unchanged.
