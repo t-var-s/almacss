@@ -84,15 +84,7 @@ What it costs or leaves open:
 
 ## How overriding works
 
-All of Alma lives in cascade layers:
-
-```css
-@layer alma.reset, alma.tokens, alma.base, alma.components, alma.utilities;
-```
-
-- Any CSS the user writes outside a layer beats all of Alma, with no specificity contest.
-- Component selectors are wrapped in `:where()`, so they have zero specificity even inside their layer.
-- No `!important` anywhere, except perhaps `[hidden]`.
+Moved to the [implementation notes](../implementations.md#overriding) on 2026-12-17, with the [hidden] exception settled.
 
 ## Grid and Flexbox
 
@@ -161,7 +153,7 @@ Each component works out its own shades from one local colour:
 
 ## Candidate expectations for tests.yaml
 
-These candidates can move into tests.yaml once the specification defines the expected behaviour.
+These candidates can move into tests.yaml once the specification defines the expected behaviour. On 2026-12-17, every candidate except E8 moved into [tests.yaml](../tests.yaml), with E12 becoming a rule that applies to every expectation. E8 waits for a decision on how hover and active shades behave in the dark scheme.
 
 - **E1** No `!important` in Alma's source, except where explicitly allowed.
 - **E2** Every Alma rule sits inside an `alma.*` layer.

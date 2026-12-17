@@ -1,5 +1,19 @@
 # Alma implementation notes
 
+## Overriding
+
+All of Alma lives in cascade layers, declared once at the top of the stylesheet in this order:
+
+```css
+@layer alma.reset, alma.tokens, alma.base, alma.components, alma.utilities;
+```
+
+- Author CSS outside any layer beats every Alma rule, whatever its specificity and wherever it is linked. This is what lets a single class in the author’s stylesheet override a component.
+- Component, component part and modifier selectors are wrapped in :where(), so they have zero specificity. A single class still wins when authors put their own CSS in a layer, or import Alma into a layer of theirs, where specificity decides again.
+- Alma uses no !important. The one allowed exception keeps elements with the hidden attribute hidden, because component display values would otherwise override the browser’s default. Important declarations in a layer beat unlayered ones, so authors reveal such an element by removing the attribute rather than overriding the rule.
+
+Colours and other tokens are changed through public custom properties instead, as described under custom property names.
+
 ## Column tracks
 
 The [specification](specifications.md) asks for two things that pull in different directions. Unsized columns should share their row equally, as in Bulma, and items on the same tracks should line up across rows. A fixed track grid such as repeat(12, 1fr) with grid-column: span var(--span) keeps rows aligned, but it cannot split a row equally among an unknown number of unsized columns. Doing that would need counting selectors (for example :has() quantity queries on the number of children) or tracks generated per row, which gives up cross-row alignment.

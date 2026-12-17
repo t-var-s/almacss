@@ -1,0 +1,314 @@
+# Verifiable expectations for Alma, grounded in specifications.md and implementations.md.
+# They describe what must hold, independently of the tools that check them.
+#
+# status:
+#   ready: the expectation is fully defined and can be checked once the code exists.
+#   provisional: the expectation depends on a threshold that is chosen but open to revision.
+# candidate: the matching E-number in plans/exploration.md, where one exists.
+
+version: 1
+
+applies_to_all:
+  browsers: [chromium, firefox, webkit]
+  expectation: >-
+    Every expectation below holds in Chromium, Firefox and WebKit, at the minimum
+    versions derived for each release from the browser support rule.
+
+expectations:
+  # Overriding
+
+  - id: override-single-class
+    title: A single class in author CSS overrides Alma
+    grounded_in: [specifications.md#using-and-customising-alma, implementations.md#overriding]
+    candidate: E3
+    status: ready
+    expectation: >-
+      For every property Alma sets on an element or component, a rule with a single
+      class selector in an unlayered author stylesheet takes effect without
+      !important, whether that stylesheet is linked before or after Alma.
+
+  - id: override-no-important
+    title: Alma uses no !important
+    grounded_in: [implementations.md#overriding]
+    candidate: E1
+    status: ready
+    expectation: >-
+      Alma's stylesheets contain no !important declarations, except a single rule
+      that keeps elements with the hidden attribute hidden.
+
+  - id: override-layers
+    title: Every Alma rule sits in an Alma layer
+    grounded_in: [implementations.md#overriding]
+    candidate: E2
+    status: ready
+    expectation: >-
+      Every rule in Alma's stylesheets sits inside one of the layers alma.reset,
+      alma.tokens, alma.base, alma.components or alma.utilities, and the layers are
+      declared in that order before any rule.
+
+  - id: override-zero-specificity
+    title: Component selectors have zero specificity
+    grounded_in: [implementations.md#overriding]
+    candidate: E4
+    status: ready
+    expectation: >-
+      Every selector that targets a component, a component part or a modifier class
+      has a specificity of 0,0,0, through :where().
+
+  # Customisation and colour
+
+  - id: no-build-step
+    title: The source works without a build
+    grounded_in: [specifications.md#using-and-customising-alma]
+    candidate: E5
+    status: ready
+    expectation: >-
+      Linking Alma's source stylesheet from an HTML page, with no compiler, build step
+      or JavaScript, gives the full result. Any distributed bundle renders every
+      styleguide page identically to the source.
+
+  - id: public-property-prefix
+    title: Custom properties follow the naming convention
+    grounded_in: [specifications.md#using-and-customising-alma, implementations.md#custom-property-names]
+    status: ready
+    expectation: >-
+      Every custom property Alma defines starts with --alma- (public and documented)
+      or --_ (internal). Every public property appears in the documentation.
+
+  - id: colour-local-scope
+    title: A local colour changes only its scope
+    grounded_in: [specifications.md#using-and-customising-alma, implementations.md#custom-property-names]
+    candidate: E9
+    status: ready
+    expectation: >-
+      Setting --alma-color on a component changes its rest, hover and active colours.
+      Setting it on a section does the same for every component inside that section.
+      Computed colours of elements outside that scope stay unchanged.
+
+  - id: contrast-built-in
+    title: Built-in colours keep readable text
+    grounded_in: [specifications.md#accessibility-and-appearance]
+    candidate: E7, E10
+    status: ready
+    expectation: >-
+      For every built-in colour, normal text has a contrast ratio of at least 4.5:1
+      against its background at rest, on hover and while active, in both the light
+      and dark schemes.
+
+  - id: contrast-custom
+    title: Custom colours keep readable text
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#text-colour-on-custom-backgrounds]
+    status: provisional
+    expectation: >-
+      For every custom colour in the sample set, the derived text colour has a
+      contrast ratio of at least 4.5:1 against its background at rest, on hover and
+      while active, in both the light and dark schemes.
+    threshold: >-
+      Sample set of OKLCH colours with lightness from 0.30 to 0.90 in steps of 0.05,
+      chroma 0.05 and 0.15, and hue every 30 degrees, skipping colours outside sRGB.
+
+  - id: contrast-text-override
+    title: Authors can set the text colour themselves
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#text-colour-on-custom-backgrounds]
+    status: ready
+    expectation: >-
+      Setting the optional public text colour property on a component replaces the
+      derived text colour at rest, on hover and while active. Its name is still to be
+      chosen.
+
+  # Layout
+
+  - id: columns-grid
+    title: Columns use CSS Grid
+    grounded_in: [specifications.md#layout]
+    candidate: E13
+    status: ready
+    expectation: The columns container has a computed display value of grid.
+
+  - id: columns-aligned-rows
+    title: Columns line up across rows
+    grounded_in: [specifications.md#layout]
+    candidate: E13
+    status: ready
+    expectation: >-
+      In a columns container with several rows, items that occupy the same tracks
+      have the same left and right edges, even when their content differs in length.
+
+  - id: columns-unsized-equal
+    title: Unsized columns share their row equally
+    grounded_in: [specifications.md#layout, implementations.md#column-tracks]
+    status: ready
+    expectation: >-
+      In a row of one to twelve columns without a specified width, every column has
+      the same width, within 1px.
+
+  - id: columns-sized-fraction
+    title: Sized columns take a fraction of the row
+    grounded_in: [specifications.md#layout, implementations.md#column-tracks]
+    status: ready
+    expectation: >-
+      A column sized to a fraction of the row takes that fraction of the row's width,
+      after gaps, within 1px. Unsized columns in the same row share the remaining
+      width equally.
+
+  - id: columns-stack-narrow
+    title: Columns stack on narrow screens
+    grounded_in: [specifications.md#layout]
+    status: provisional
+    expectation: >-
+      When the available width is below the narrow-screen threshold, columns stack
+      vertically in document order and each takes the full width of the container.
+    threshold: Bulma's tablet breakpoint, 769px.
+
+  # Accessibility and appearance
+
+  - id: colour-schemes
+    title: Light and dark schemes
+    grounded_in: [specifications.md#accessibility-and-appearance]
+    status: ready
+    expectation: >-
+      With no explicit choice, Alma follows the prefers-color-scheme setting. Page and
+      component colours differ between the light and dark schemes, and both schemes
+      meet the contrast expectations.
+
+  - id: keyboard-operation
+    title: Keyboard operation is preserved
+    grounded_in: [specifications.md#accessibility-and-appearance]
+    status: ready
+    expectation: >-
+      Every interactive element on the styleguide pages can be reached with the Tab
+      key in document order and operated with the keyboard in the same way as the
+      unstyled native element.
+
+  - id: focus-visible
+    title: Focus is visible
+    grounded_in: [specifications.md#accessibility-and-appearance]
+    status: provisional
+    expectation: >-
+      An interactive element focused with the keyboard shows a focus indicator that
+      differs visibly from its unfocused state.
+    threshold: >-
+      The indicator has a contrast ratio of at least 3:1 against adjacent colours,
+      following WCAG 1.4.11 non-text contrast.
+
+  - id: reduced-motion
+    title: Reduced motion is respected
+    grounded_in: [specifications.md#accessibility-and-appearance]
+    candidate: E11
+    status: ready
+    expectation: >-
+      Under prefers-reduced-motion reduce, no element on the styleguide pages runs a
+      nonessential transition or animation.
+
+  - id: baseline-core
+    title: The core uses widely available features
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#browser-support]
+    status: ready
+    expectation: >-
+      The core stylesheet uses no CSS feature outside Baseline widely available at
+      the release date, except features listed as enhancements. Disabling each
+      enhancement leaves every styleguide page usable and readable.
+
+  - id: normalisation-consistent
+    title: Unclassed elements look the same in every browser
+    grounded_in: [implementations.md#cross-browser-normalisation]
+    status: provisional
+    expectation: >-
+      For every unclassed element on the styleguide's main page, the listed computed
+      properties match across Chromium, Firefox and WebKit.
+    threshold: >-
+      Properties font-family, font-size, font-weight, line-height, margin, padding,
+      box-sizing, border-color and vertical-align. Lengths match within 0.5px.
+
+  # Proportions and size
+
+  - id: bulma-class-names
+    title: Familiar class names
+    grounded_in: [specifications.md#what-alma-should-feel-like]
+    status: ready
+    expectation: >-
+      The first version's components use Bulma's class names button, input, card,
+      columns and column, and Bulma's is- names for colour modifiers. Alma defines no
+      Bulma helper classes.
+
+  - id: bulma-geometry
+    title: Proportions match Bulma
+    grounded_in: [specifications.md#what-alma-should-feel-like, specifications.md#styleguide]
+    candidate: E6
+    status: provisional
+    expectation: >-
+      With the same HTML and the same pinned font, the button, text input, card and
+      columns match Bulma 1.0.4 in box size, padding, corner radius, font size, line
+      height and spacing between blocks. Colour and typeface are excluded.
+    threshold: Within 1px, measured with getBoundingClientRect and computed styles.
+
+  - id: size-budget
+    title: The framework stays small
+    grounded_in: [specifications.md#using-and-customising-alma]
+    status: provisional
+    expectation: >-
+      The minified core stylesheet stays within the size budget. Font files and the
+      optional font stylesheet are measured separately.
+    threshold: 50 KB minified, before compression.
+
+  # Typeface
+
+  - id: font-core-loads-none
+    title: The core stylesheet loads no fonts
+    grounded_in: [specifications.md#what-alma-should-feel-like, implementations.md#allo-font-delivery]
+    status: ready
+    expectation: >-
+      The core stylesheet names Allo at the head of the sans-serif stack and contains
+      no @font-face rules. A page that links only the core stylesheet requests no
+      font files.
+
+  - id: font-optional-italic
+    title: Italic text uses Allo's drawn obliques
+    grounded_in: [implementations.md#allo-font-delivery]
+    status: ready
+    expectation: >-
+      With the optional font stylesheet linked, em and i elements render with Allo's
+      drawn oblique faces and the browser applies no synthesised slant.
+
+  - id: font-readable-while-loading
+    title: Text stays readable while Allo loads
+    grounded_in: [specifications.md#what-alma-should-feel-like, implementations.md#allo-font-delivery]
+    status: ready
+    expectation: >-
+      With the optional font stylesheet linked and the font files delayed or blocked,
+      text renders immediately in a fallback font and is never invisible.
+
+  # Styleguide
+
+  - id: styleguide-complete
+    title: One page shows every styled element
+    grounded_in: [specifications.md#styleguide]
+    status: ready
+    expectation: >-
+      The styleguide's main page shows every unclassed element Alma styles and every
+      public class, with each colour, size and state the class supports.
+
+  - id: styleguide-markup
+    title: Each example shows its markup
+    grounded_in: [specifications.md#styleguide]
+    status: ready
+    expectation: >-
+      Each example on the styleguide shows its markup next to the rendered result, and
+      the displayed markup is the markup that produces that result.
+
+  - id: styleguide-unchanged-stylesheet
+    title: The styleguide uses Alma as an author would
+    grounded_in: [specifications.md#styleguide, implementations.md#styleguide-tooling]
+    status: ready
+    expectation: >-
+      Styleguide pages link Alma's source stylesheet unchanged. Each example's
+      computed styles match the same markup on a page that links only Alma's
+      stylesheet.
+
+  - id: styleguide-scheme-switch
+    title: Readers can switch colour schemes
+    grounded_in: [specifications.md#styleguide]
+    status: ready
+    expectation: >-
+      The styleguide offers a control that switches every example between the light
+      and dark schemes.
