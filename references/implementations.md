@@ -16,18 +16,35 @@ Colours and other tokens are changed through public custom properties instead, a
 
 ## Column tracks
 
-The [column examples](../styleguide.html#columns) use two Grid arrangements. Below a viewport width of 769px both use one track. Above it, the choice depends on what the author wants to align.
+Each [columns row](../styleguide.html#columns) is a named inline-size container. Its direct children span the full grid by default, stacking in document order. Grid places them side by side only when the row’s content width exceeds max(48em, 48rem). The query uses the larger of the row and root font sizes. With both at 16px, the row stacks through 768px. Increasing either to 20px raises the threshold to 960px. A nested row makes its own decision. Page gutters, sidebars and card padding all reduce the space available to the row. Inline-size containment removes the intrinsic width supplied by the children. A default inline size of 100% gives the row a starting width inside a flex parent, where it can shrink alongside a sibling.
 
-- A plain columns row flows into equal implicit tracks. Five and seven columns fill the width as easily as three. Use one is-half column anywhere among up to twelve visible columns. It spans as many tracks as its neighbours combined. For width W and gap G, its visible width is (W − G) / 2. This keeps its edge aligned with two equal columns, even with three or more neighbours. The other columns divide the remaining space after all gaps.
-- A columns container with is-multiline has four equal tracks. A column takes one track and is-half takes two. This preserves alignment across rows with different content. An incomplete row leaves its unused tracks empty. Choose plain columns for a single row that must fill the width.
+- Plain columns use implicit tracks sized with minmax(auto, 1fr). Each column starts with a zero inline minimum so long text can wrap and equal tracks can fill the row. This works for five or seven columns as easily as three.
+- Give one column is-half anywhere in the row. Its minimum and preferred inline size are (100cqi − gap) / 2. The minimum reserves that space before Grid divides the remainder equally among visible neighbours. The preferred size keeps a lone half from stretching. Hiding or removing neighbours needs no sibling count.
+- Two visible halves use a two-track grid so further items wrap in document order. The :has() selector only detects this case. It does not calculate widths.
+- With is-multiline, four shared tracks take precedence. An is-half item spans two tracks, and an incomplete row leaves its unused tracks empty. This preserves alignment across rows with different content.
 
-The first case uses :has() to count visible column children. In Chromium 160, toggling hidden could leave the old count in effect when the attribute only appeared inside the nth-child filter. A separate selector observes the attribute directly. Keep the live hide test.
+Set --alma-space on the row to a nonnegative CSS length, such as 1.5rem or 1lh. Grid and the half calculation share the private --_alma-column-gap property. Its [@property registration](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@property) uses an inherited length so the row resolves the gap once. A child with a different font size or line height inherits that computed length. Only the gap is typed. The public spacing property can still resolve locally for card padding and block margins. Changing column-gap alone bypasses the half calculation. See the [unit experiments](plans/layout.md#choosing-units).
 
-Four shared tracks and one fraction are prototype choices. The [specification](specifications.md#layout) leaves the treatment of incomplete rows open. Confirm whether authors want empty tracks or stretched items before adding more fractions. The breakpoint is viewport-based, so a narrow container in a wide viewport still needs evaluation.
+## Choosing CSS units
+
+Choose a unit by deciding what should cause the measurement to change. Alma currently uses rem for the shared type and spacing scales, em for control proportions and heading margins, fr for distributing free space and cqi for measuring the row from a child. Keep fine borders, shadows and focus outlines independent of text size.
+
+When revisiting a component, check [MDN’s guide to numeric data types](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Values_and_units/Numeric_data_types) and the [length reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length) for alternatives. For example, try lh for spacing tied to a line of text, cap for an icon aligned with capitals and ch for a field sized around digits. Check the effect of changing the root font, local font, line height and available space independently. For font metrics, compare Allo with the fallback font.
 
 ## Browser support
 
+Review the relevant MDN feature pages when starting a new exploration and before a release. Check the specific syntax and compatibility data, then verify the behaviour in the styleguide. Record findings that affect a decision alongside the example or implementation notes.
+
 The specification limits the core to features that are Baseline widely available when a version is released. Derive the minimum Chromium, Firefox and Safari versions from that rule at each release and record them alongside the browser tests, rather than fixing them in advance. Any feature outside the rule needs a fallback that keeps the page usable and readable.
+
+Run npm run compatibility after changing alma.css and before a release. The [Stylelint configuration](../stylelint.config.mjs) uses [stylelint-plugin-use-baseline](https://github.com/ryo-manba/stylelint-plugin-use-baseline) at the widely available level. The command checks only the distributed stylesheet. The rule reports warnings so an intentional enhancement can stay while its fallback is reviewed.
+
+For each warning, check the exact syntax on MDN. For an enhancement, test the fallback with the feature disabled and document it here. Review any guard flagged as redundant against the release browser targets before removing it. A clean report covers only the syntax recognised by the pinned plugin. Recheck the plugin’s data when preparing a release.
+
+The first audit with stylelint-plugin-use-baseline 1.5.0 on 17 December 2026 produced two warnings. Keep both visible for release review.
+
+- The plugin flags @property. Treat the typed column gap as an enhancement. The [column checks](../tests/layout.spec.cjs) remove the registration and verify that the default 1.5rem gap still gives the correct split and that narrow rows stack. Custom em and lh gaps can resolve differently on a child with its own typography in those browsers.
+- The plugin calls the inner button colour guard unnecessary. In an isolated check it gave that verdict for both ordinary color() and [relative color()](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Colors/Using_relative_colors). Keep the guard until the release targets support the complete expression with relative channels and round(). The [colour checks](../tests/colour.spec.cjs) exercise the black and white fallback with this guard removed from the test stylesheet.
 
 States use color-mix() and light-dark(). Separate @supports checks guard contrast-color() and relative colours with round(). Running current browser builds exercises all three CSS paths but does not establish a minimum supported browser version.
 

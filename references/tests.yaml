@@ -156,7 +156,7 @@ expectations:
     grounded_in: [specifications.md#layout, implementations.md#column-tracks]
     status: ready
     expectation: >-
-      At desktop width, one to twelve unsized columns in a single row have
+      Above the stacking threshold, one to twelve unsized columns have
       equal widths and fill the container including the gaps, within 1px.
 
   - id: columns-sized-fraction
@@ -164,10 +164,33 @@ expectations:
     grounded_in: [specifications.md#layout, implementations.md#column-tracks]
     status: ready
     expectation: >-
-      In a single row of two to twelve visible columns with one is-half,
-      its width is half the container width after subtracting one gap, within
-      1px. Unsized neighbours divide the rest equally after the remaining gaps.
-      Hiding a neighbour changes the calculation immediately.
+      In a plain row above the stacking threshold with one to twelve visible columns
+      and one is-half, the half measures (row width minus one gap) / 2 within
+      1px, including when alone. Unsized neighbours divide the rest equally
+      after the remaining gaps. This holds for different values of --alma-space
+      on the row, any position of the half, and live hiding and restoring of
+      neighbours.
+
+  - id: columns-gap-length
+    title: A half uses the same gap as its row
+    grounded_in: [implementations.md#column-tracks, implementations.md#browser-support]
+    status: ready
+    expectation: >-
+      With property registration, a nonnegative length set through --alma-space
+      on the row resolves there. Changing the half’s font size or line height
+      leaves its width unchanged for em and lh gaps. A 900px row with 16px
+      text, a line height of 1.5 and a 1lh gap gives a 438px half even when
+      the half uses 24px text. Without registration, the default 1.5rem gap
+      still gives the correct split and narrow rows still stack.
+
+  - id: columns-two-halves
+    title: Two halves fill a row
+    grounded_in: [implementations.md#column-tracks]
+    status: ready
+    expectation: >-
+      In plain columns above the stacking threshold, two consecutive halves at the
+      start of a row share it equally. A third item starts below the first
+      and occupies one of two equal tracks.
 
   - id: columns-multiline
     title: Wrapped rows keep shared tracks
@@ -176,16 +199,22 @@ expectations:
     expectation: >-
       In is-multiline, items occupy shared tracks in document order. A half
       spans two tracks. Incomplete rows leave unused tracks empty.
-    threshold: Four equal tracks at desktop widths.
+    threshold: Four equal tracks above the stacking threshold.
 
   - id: columns-stack-narrow
-    title: Columns stack on narrow screens
-    grounded_in: [specifications.md#layout]
-    status: provisional
+    title: Each row stacks according to its own width
+    grounded_in: [specifications.md#layout, implementations.md#column-tracks]
+    status: ready
     expectation: >-
-      When the viewport width is below the narrow-screen threshold, columns stack
-      vertically in document order and each takes the full width of the container.
-    threshold: Bulma's tablet breakpoint, 769px.
+      Plain and multiline rows stack in document order at or below
+      max(48em, 48rem) of content width. Each column takes the full width,
+      including is-half. Above that threshold, columns sit side by side.
+      The threshold is 768px when the row and root both use 16px text.
+      Raising either font to 20px moves it to 960px. Changing the row width
+      or either font size updates the layout without a viewport resize.
+      Nested rows stack independently of their parents. Inside a flex row
+      with a fixed sidebar, columns use the remaining width and respond to
+      changes in the sidebar width.
 
   # Accessibility and appearance
 

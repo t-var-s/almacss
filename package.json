@@ -3,9 +3,12 @@
   "private": true,
   "scripts": {
     "test": "node tests/run.cjs",
+    "compatibility": "stylelint alma.css",
     "compare": "ALMA_COMPARE=1 node tests/run.cjs geometry"
   },
   "devDependencies": {
-    "playwright": "1.66.0-alpha-2026-12-10"
+    "playwright": "1.66.0-alpha-2026-12-10",
+    "stylelint": "18.2.0",
+    "stylelint-plugin-use-baseline": "1.5.0"
   }
 }

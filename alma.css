@@ -28,6 +28,13 @@
 }
 
 @layer alma.tokens {
+  /* Resolve relative lengths on the row before its children inherit the gap. */
+  @property --_alma-column-gap {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0;
+  }
+
   :root {
     color-scheme: light dark;
     --alma-font: Allo, system-ui, sans-serif;
@@ -187,40 +194,37 @@
   :where(.card-content) { padding: var(--alma-space) }
 
   :where(.columns) {
+    --_alma-column-gap: var(--alma-space);
+    container: alma-columns / inline-size;
+    /* A contained row has no intrinsic width to offer a flex parent. */
+    inline-size: 100%;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--alma-space);
+    gap: var(--_alma-column-gap);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(auto, 1fr);
   }
-  :where(.column) { min-width: 0; overflow-wrap: anywhere }
+  :where(.column) { min-inline-size: 0; overflow-wrap: anywhere }
 
-  @media (min-width: 769px) {
-    /* Implicit equal tracks. A half spans as many tracks as all its siblings. */
-    :where(.columns) {
-      grid-template-columns: none;
-      grid-auto-flow: column;
-      grid-auto-columns: minmax(0, 1fr);
+  /* Two halves exhaust the row. Place further items in the next pair of slots. */
+  :where(.columns:has(> .column.is-half:not([hidden]) ~ .column.is-half:not([hidden]))) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :where(.columns.is-multiline) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* Stack by default. Each row positions its own children independently. */
+  :where(.columns > *) { grid-column: 1 / -1 }
+  @container alma-columns (inline-size > max(48em, 48rem)) {
+    :where(.columns > *) { grid-column: auto }
+    :where(.columns:not(.is-multiline) > .column.is-half) {
+      /* Reserve the half before sharing free space. A lone half stays half. */
+      --_half-width: calc((100cqi - var(--_alma-column-gap)) / 2);
+      min-inline-size: var(--_half-width);
+      inline-size: var(--_half-width);
     }
-    /* Explicitly track hidden changes. Chromium can otherwise keep a stale
-       :has() count when [hidden] appears only inside the nth-child filter. */
-    :where(.columns:has(> .column:not([hidden]))) { --_half: 1 }
-    :where(.columns:has(> :nth-child(3 of .column:not([hidden]))))  { --_half: 2 }
-    :where(.columns:has(> :nth-child(4 of .column:not([hidden]))))  { --_half: 3 }
-    :where(.columns:has(> :nth-child(5 of .column:not([hidden]))))  { --_half: 4 }
-    :where(.columns:has(> :nth-child(6 of .column:not([hidden]))))  { --_half: 5 }
-    :where(.columns:has(> :nth-child(7 of .column:not([hidden]))))  { --_half: 6 }
-    :where(.columns:has(> :nth-child(8 of .column:not([hidden]))))  { --_half: 7 }
-    :where(.columns:has(> :nth-child(9 of .column:not([hidden]))))  { --_half: 8 }
-    :where(.columns:has(> :nth-child(10 of .column:not([hidden])))) { --_half: 9 }
-    :where(.columns:has(> :nth-child(11 of .column:not([hidden])))) { --_half: 10 }
-    :where(.columns:has(> :nth-child(12 of .column:not([hidden])))) { --_half: 11 }
-    :where(.columns:has(> .column.is-half:nth-last-child(1 of .column:not([hidden])):nth-child(1 of .column:not([hidden])))) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    :where(.columns.is-multiline) {
-      grid-auto-flow: row;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      --_half: 2;
-    }
-    :where(.columns > .column.is-half) { grid-column: span var(--_half) }
+    :where(.columns.is-multiline > .column.is-half) { grid-column: span 2 }
   }
 }

@@ -17,8 +17,11 @@ Set --alma-color on a component or section to change its colour. The [property r
 
 Alma is developed from three documents in [references](references): the specification, the [implementation notes](references/implementations.md) and the expectations in [tests.yaml](references/tests.yaml). Explorations and plans live in [references/plans](references/plans). [UPSTREAMS.yaml](UPSTREAMS.yaml) records the projects that inform Alma.
 
+Open the [layout study](references/plans/layout.html) to compare eight experimental layouts with the current prototype. Its [findings](references/plans/layout.md) explain which changes look worth adopting. The study has its own stylesheet and runs from disk.
+
 Edit the example in the styleguide and the rule in the stylesheet together. The guide derives copyable HTML from the live examples.
 
+- Run npm run compatibility to check [alma.css](alma.css) against Baseline Widely available. This uses the project-local Stylelint dependencies from [package-lock.json](package-lock.json). Findings are warnings. Review each one against the [browser support policy](references/implementations.md#browser-support).
 - Run npm test for offline Chromium, Firefox and WebKit checks. They use the Playwright version in the lockfile and its matching browser builds. The runner can also use an existing Playwright CLI installation containing that exact version.
 - Run npm run compare to refresh [the side-by-side comparison](comparison.html) and check geometry against Bulma 1.0.4. The first run downloads and verifies Bulma, Allo Friendly and their licences. The page then works from disk. Rerun after changing the stylesheet or examples.
 

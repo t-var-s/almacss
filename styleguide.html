@@ -321,7 +321,7 @@
       </section>
       <section class="chapter" id="columns">
         <h2>Columns</h2>
-        <p class="note">A row divides its width equally. Give one column half the row and its neighbours share the rest. Below 769px the columns stack in reading order.</p>
+        <p class="note">Columns share the available width equally. Give one column <code>is-half</code> and its neighbours share the rest. Columns stack until the row is wider than <code>max(48em, 48rem)</code>. Increasing the row’s or the page’s font size gives the text more room.</p>
         <div class="example wide">
           <div class="preview">
             <div class="columns">
@@ -333,6 +333,20 @@
               <div class="column is-half"><div class="card card-content">Half</div></div>
               <div class="column"><div class="card card-content">Auto</div></div>
               <div class="column"><div class="card card-content">Auto</div></div>
+            </div>
+          </div>
+        </div>
+        <p class="note">Each nested row measures its own space. The name fields can stack while the email field stays alongside them. The outer gap is one line of the row’s text (<code>1lh</code>). The inner gap is <code>1rem</code>.</p>
+        <div class="example wide">
+          <div class="preview">
+            <div class="columns" style="--alma-space: 1lh">
+              <div class="column is-half">
+                <div class="columns" style="--alma-space: 1rem">
+                  <label class="column">First name<input class="input" autocomplete="given-name"></label>
+                  <label class="column">Last name<input class="input" autocomplete="family-name"></label>
+                </div>
+              </div>
+              <label class="column">Email address<input class="input" type="email" autocomplete="email"></label>
             </div>
           </div>
         </div>
@@ -369,7 +383,7 @@
           <dt>--alma-border</dt><dd>Control border</dd>
           <dt>--alma-focus</dt><dd>Focus ring and inline links</dd>
           <dt>--alma-radius</dt><dd>Corner radius of controls. Cards use twice this value.</dd>
-          <dt>--alma-space</dt><dd>Block spacing, column gaps and card padding</dd>
+          <dt>--alma-space</dt><dd>Block spacing, column gaps and card padding. Use a nonnegative length. Column gaps resolve on the row.</dd>
         </dl>
       </section>
     </main>
