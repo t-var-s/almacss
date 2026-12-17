@@ -1,0 +1,34 @@
+version: 1
+
+# Design references for Alma. See references/plans/exploration.md.
+
+sources:
+  bulma:
+    repository: https://github.com/jgthms/bulma
+    commit: c5cd04baf0258cfcc77b4e8610488a0d439effa2
+    tag: null  # The examined commit is 13 commits past 1.0.4.
+    license: MIT
+    copyright: "Copyright (c) 2023 Jeremy Thomas"
+    examined_at: 2026-11-16
+    update_policy: manual
+    relationship: inspiration-only
+    informed:
+      - Control proportions, type scale and spacing
+      - Starting hues for the OKLCH palette
+      - Possible class names and modifiers
+      - Runtime shade calculation
+      - Governance and testing goals
+    imported: []
+
+  allo:
+    repository: https://github.com/joshpuckett/allo
+    commit: 966975b4ea954dcdbb8eabd15e4fbfa313433775
+    tag: v1.2.5
+    license: OFL-1.1
+    copyright: |
+      Copyright 2026 Josh Puckett (https://joshpuckett.me)
+      Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+    examined_at: 2026-12-16
+    update_policy: manual
+    relationship: preferred-typeface
+    imported: []

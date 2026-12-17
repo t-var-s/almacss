@@ -1,0 +1,19 @@
+# Local files
+*.swp
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated output
+node_modules/
+dist/
+.stylelintcache
+npm-debug.log*
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.playwright-cli/
