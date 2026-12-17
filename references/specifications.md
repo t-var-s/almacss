@@ -36,11 +36,19 @@ Use Flexbox for one-dimensional groups that wrap naturally, such as a row of but
 - Respect the preference for reduced motion by disabling nonessential transitions and animations.
 - Check the result in Chromium, Firefox and WebKit. The core relies only on features that are Baseline widely available when a version is released. Newer features may be used as enhancements if the page stays usable and readable without them.
 
-## First prototype
+## Styleguide
 
-Use a button, a text input, a card and a multi-row column layout to test the design. Compare proportions with Bulma 1.0.4 using the same font on both pages. Check whether a local override changes just one card, whether a custom button colour remains readable through interaction, and whether columns stay aligned as the available width changes.
+Alma documents itself with a styleguide, starting with the first prototype. Its main page brings every styled element together in one place. It starts with ordinary HTML elements without classes, then shows each component with its colours, sizes and states. Readers can switch between the light and dark schemes. Each example shows its markup next to the rendered result, ready to copy.
 
-These examples are a proposed starting point. The first release may cover a different set of components.
+The styleguide uses Alma the way an author would. Its pages link the same stylesheet an author would link. Styles for the styleguide’s own layout must not change how Alma’s elements and components look, and that layout uses Alma’s own components where it can. Any scripts or build tools the styleguide needs belong to the documentation and never become a requirement for using Alma.
+
+The styleguide also demonstrates the promises in this specification: a local override that changes just one card, a custom colour that stays readable on hover and when pressed, and columns that stay aligned as the available width changes. The same pages serve as the test pages for the browser checks and for comparing proportions with Bulma 1.0.4, using the same font on both sides.
+
+The styleguide starts as a single page and can grow into several pages as Alma covers more components.
+
+### First version
+
+The first version of the styleguide covers a button, a text input, a card and a multi-row column layout. These examples are a proposed starting point. The first release may cover a different set of components.
 
 ## Background
 

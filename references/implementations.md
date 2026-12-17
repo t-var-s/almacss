@@ -4,7 +4,7 @@
 
 The [specification](specifications.md) asks for two things that pull in different directions. Unsized columns should share their row equally, as in Bulma, and items on the same tracks should line up across rows. A fixed track grid such as repeat(12, 1fr) with grid-column: span var(--span) keeps rows aligned, but it cannot split a row equally among an unknown number of unsized columns. Doing that would need counting selectors (for example :has() quantity queries on the number of children) or tracks generated per row, which gives up cross-row alignment.
 
-The first prototype settles how many tracks the grid uses and how unsized columns are sized on it. Its multi-row fixture should cover rows of only unsized columns, rows that mix sized and unsized columns, and rows that wrap. If both goals cannot hold together, bring the trade-off back to the specification.
+The first version of the styleguide settles how many tracks the grid uses and how unsized columns are sized on it. Its multi-row column example should cover rows of only unsized columns, rows that mix sized and unsized columns, and rows that wrap. If both goals cannot hold together, bring the trade-off back to the specification.
 
 ## Browser support
 
@@ -29,6 +29,15 @@ The core stylesheet names Allo at the head of the sans-serif stack and loads no 
 - Choose between the full variable font, the smaller Friendly build with roundness fixed at 50, and a subset. Measure each download separately from the CSS size budget.
 - Map Allo’s drawn obliques to font-style: italic so browsers do not synthesise a slant, and check this in all three engines.
 - Set font-display so text stays readable while the font loads, and tune the fallback stack so the swap shifts the layout as little as possible.
+
+## Styleguide tooling
+
+The styleguide can be plain HTML files or the output of a static site generator such as Astro. Either way, the published pages must link Alma’s source stylesheet unchanged and keep the styleguide’s own layout styles from affecting Alma’s components.
+
+- Plain HTML shows the no-build approach directly and needs no dependencies. However, each example’s markup has to be written twice, once to render and once to display, unless a small script displays it. Navigation is repeated by hand once there are several pages.
+- A generator can render each example and its displayed markup from one source, and share navigation across pages. It adds a build step and dependencies to the documentation, though not to Alma itself.
+
+Decide before building the first version of the styleguide. The browser tests need stable HTML for the test pages either way: plain files directly, or the generator’s built output.
 
 ## Local testing and continuous integration
 
