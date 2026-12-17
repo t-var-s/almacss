@@ -157,7 +157,7 @@ Each component works out its own shades from one local colour:
 - Drop the helper explosion: spacing × side × breakpoint, and colour × shade.
 - Replace Bulma's 1,608 compiled variables with a few dozen meaningful tokens plus a few per component.
 - Bundle size in the tens of KB, against Bulma's 678 KB minified.
-- Decide how compatible the class names are (see open questions).
+- Reuse Bulma’s class names only where Alma has an equivalent component (resolved, see open questions).
 
 ## Candidate expectations for tests.yaml
 
@@ -191,12 +191,16 @@ These candidates can move into tests.yaml once the specification defines the exp
 
 ## Open questions
 
-1. **Class compatibility with Bulma.** Partial compatibility (`.button`, `.input`, `.card`, `.columns`/`.column`, `is-primary`) gives Bulma users a way to migrate. How far should it go?
-2. **Browser support policy.** Baseline "widely available" only, or "newly available" as well?
-3. **Variable prefix.** `--alma-*` for public tokens, with `--_*` for private ones?
-4. **Custom colours.** Is runtime derivation enough, or do users also set the text colour that goes with a custom colour?
-5. **Where the repository lives**, and who the second maintainer is.
-6. **Font delivery.** Should Alma ship Allo or leave loading it to the site author? If bundled, compare the full variable font, the smaller Friendly build and a subset.
+1. **Where the repository lives**, and who the second maintainer is.
+
+Resolved on 2026-12-17 and recorded in the [specification](../specifications.md), with technical follow-ups in the [implementation notes](../implementations.md):
+
+- **Class compatibility with Bulma.** Reuse Bulma's class names where Alma has an equivalent component that behaves the same way. No drop-in promise and no helper classes.
+- **Column sizing.** Unsized columns share their row equally and sized columns take a fraction, as in Bulma. The track count and the tension with cross-row alignment are left to the prototype.
+- **Browser support policy.** The core uses only Baseline widely available features at each release. Newer features are enhancements.
+- **Variable prefix.** `--alma-*` for public, documented tokens and `--_*` for private ones.
+- **Custom colours.** Runtime derivation by default, with one optional public property to set the text colour.
+- **Font delivery.** Ship Allo as an opt-in. Font files, licence and a separate @font-face stylesheet, with the core naming Allo only.
 
 ## Unverified until code runs
 

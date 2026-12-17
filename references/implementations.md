@@ -1,5 +1,35 @@
 # Alma implementation notes
 
+## Column tracks
+
+The [specification](specifications.md) asks for two things that pull in different directions. Unsized columns should share their row equally, as in Bulma, and items on the same tracks should line up across rows. A fixed track grid such as repeat(12, 1fr) with grid-column: span var(--span) keeps rows aligned, but it cannot split a row equally among an unknown number of unsized columns. Doing that would need counting selectors (for example :has() quantity queries on the number of children) or tracks generated per row, which gives up cross-row alignment.
+
+The first prototype settles how many tracks the grid uses and how unsized columns are sized on it. Its multi-row fixture should cover rows of only unsized columns, rows that mix sized and unsized columns, and rows that wrap. If both goals cannot hold together, bring the trade-off back to the specification.
+
+## Browser support
+
+The specification limits the core to features that are Baseline widely available when a version is released. Derive the minimum Chromium, Firefox and Safari versions from that rule at each release and record them alongside the browser tests, rather than fixing them in advance. Any feature outside the rule needs a fallback that keeps the page usable and readable.
+
+Relative colour syntax needs checking before the first release, because every derived hover and active shade depends on it. It became Baseline newly available in late 2024, so it may not be widely available until around early 2027. @scope, anchor positioning, contrast-color(), @function and if() remain enhancements.
+
+## Custom property names
+
+Public custom properties use the --alma- prefix and are documented. Internal properties use the --_ prefix, for example --_c for the colour a component works from, and carry no stability promise. The colour model sketch in the [exploration notes](plans/exploration.md) still uses unprefixed names such as --color and --primary, which become --alma-color and --alma-primary. The full list of public tokens is still to be drawn up, aiming for a few dozen plus a few per component.
+
+## Text colour on custom backgrounds
+
+Each component derives its text colour from the same local colour as its background, and an optional public property overrides it. Its name is still to be chosen, following the --alma- convention. The result must reach 4.5:1 at rest, on hover and while active, because hover and active darken the background.
+
+The derivation is not proven yet. The clamp() threshold in the exploration notes produces almost identical text and background colours around 0.7 lightness. contrast-color() would solve this but can only be an enhancement under the browser support rule. Prototype a derivation that works in all three engines and test it on the built-in palette and on a spread of custom colours before relying on it.
+
+## Allo font delivery
+
+The core stylesheet names Allo at the head of the sans-serif stack and loads no font files. A separate optional stylesheet contains the @font-face rules and ships with Allo’s WOFF2 files, copyright notices and SIL Open Font License.
+
+- Choose between the full variable font, the smaller Friendly build with roundness fixed at 50, and a subset. Measure each download separately from the CSS size budget.
+- Map Allo’s drawn obliques to font-style: italic so browsers do not synthesise a slant, and check this in all three engines.
+- Set font-display so text stays readable while the font loads, and tune the fallback stack so the swap shifts the layout as little as possible.
+
 ## Local testing and continuous integration
 
 The [specification](specifications.md) calls for checks in Chromium, Firefox and WebKit. When the first CSS fixtures are ready, use Playwright Test to run the same checks in all three browsers. Pin the test dependency in the project lockfile and use its matching browser builds. The global Playwright CLI remains optional for interactive inspection.
