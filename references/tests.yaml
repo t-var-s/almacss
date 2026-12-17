@@ -239,7 +239,9 @@ expectations:
     expectation: >-
       With the same HTML and the same pinned font, the button, text input, card and
       columns match Bulma 1.0.4 in box size, padding, corner radius, font size, line
-      height and spacing between blocks. Colour and typeface are excluded.
+      height and spacing between blocks. Colour and typeface are excluded. This
+      applies to Alma's own releases only. An author's customised Alma is not
+      expected to match Bulma.
     threshold: Within 1px, measured with getBoundingClientRect and computed styles.
 
   - id: size-budget
@@ -312,3 +314,41 @@ expectations:
     expectation: >-
       The styleguide offers a control that switches every example between the light
       and dark schemes.
+
+  - id: styleguide-standalone
+    title: The styleguide works as standalone HTML
+    grounded_in: [implementations.md#styleguide-tooling, implementations.md#agent-skill]
+    status: ready
+    expectation: >-
+      The styleguide renders and can be edited as plain HTML files that link Alma's
+      stylesheet, with no generator or build step, after being copied into another
+      project.
+
+  # Agent skill
+
+  - id: skill-not-discovered
+    title: Alma's developers never load the user skill
+    grounded_in: [implementations.md#agent-skill]
+    status: ready
+    expectation: >-
+      The Alma repository has no SKILL.md under .agents/skills. The user skill lives
+      at skill/alma/SKILL.md, and the README describes skill/ as source shipped to
+      Alma's users.
+
+  - id: skill-role-check
+    title: The skill stops inside Alma's own repository
+    grounded_in: [implementations.md#agent-skill]
+    status: ready
+    expectation: >-
+      SKILL.md begins by telling the agent to stop following the skill when the
+      working directory is the Alma repository itself.
+
+  - id: skill-framework-first
+    title: The skill sends agents through the styleguide
+    grounded_in: [specifications.md#building-your-own-alma-with-an-agent]
+    status: ready
+    expectation: >-
+      Given a request that custom properties cannot express, an agent following the
+      skill in a separate project changes the project's Alma and its styleguide, asks
+      the author to review the whole styleguide, and only then uses the change on the
+      page. It adds no page-specific rule that restyles an Alma component.

@@ -2,7 +2,7 @@
 
 Draft for review · 17 December 2026
 
-Alma is an open-source CSS framework for people who want to start with familiar, well-proportioned controls and layouts, then make the design their own. A developer should be able to link a stylesheet, add classes to ordinary HTML and customise the result in their own CSS.
+Alma is an open-source CSS framework for people who want to start with familiar, well-proportioned controls and layouts, then make the design their own. A developer should be able to link a stylesheet, add classes to ordinary HTML and customise the result in their own CSS. With an LLM agent, Alma also becomes a starting point for building your own CSS framework. The agent changes Alma itself, and a styleguide keeps the whole design in view.
 
 ## What Alma should feel like
 
@@ -40,6 +40,8 @@ Use Flexbox for one-dimensional groups that wrap naturally, such as a row of but
 
 Alma documents itself with a styleguide, starting with the first prototype. Its main page brings every styled element together in one place. It starts with ordinary HTML elements without classes, then shows each component with its colours, sizes and states. Readers can switch between the light and dark schemes. Each example shows its markup next to the rendered result, ready to copy.
 
+The styleguide is how the current look of the framework is validated. Alma’s own releases are compared automatically with Bulma, but once a design moves away from Bulma, the styleguide serves the author’s own judgement of how Alma should look.
+
 The styleguide uses Alma the way an author would. Its pages link the same stylesheet an author would link. Styles for the styleguide’s own layout must not change how Alma’s elements and components look, and that layout uses Alma’s own components where it can. Any scripts or build tools the styleguide needs belong to the documentation and never become a requirement for using Alma.
 
 The styleguide also demonstrates the promises in this specification: a local override that changes just one card, a custom colour that stays readable on hover and when pressed, and columns that stay aligned as the available width changes. The same pages serve as the test pages for the browser checks and for comparing proportions with Bulma 1.0.4, using the same font on both sides.
@@ -49,6 +51,16 @@ The styleguide starts as a single page and can grow into several pages as Alma c
 ### First version
 
 The first version of the styleguide covers a button, a text input, a card and a multi-row column layout. These examples are a proposed starting point. The first release may cover a different set of components.
+
+## Building your own Alma with an agent
+
+Alma is also a framework for building your own CSS framework with an agent. Alma ships an agent skill in the open Agent Skills format that explains how, starting with getting Alma’s stylesheet and styleguide into a project, and following the same process used to develop Alma itself.
+
+- **Use custom properties first.** Colours, spacing, radii, typefaces and other values that public custom properties can express are changed through them, for the whole site or for one section, without touching the framework.
+- **Beyond that, change the framework, not the page.** When a page needs something custom properties cannot express, such as a new component, a new variant or a different structure, the agent does not add a local override. It goes back to the styleguide, decides on a class or change to an existing component that makes sense in general, and only then applies it where it was needed.
+- **Validate in the styleguide.** A change to the framework can affect all of Alma, so the agent shows it in the complete styleguide and the author checks that everything still looks right, not just the page that prompted it.
+- **One framework, not a pile of exceptions.** As customisations accumulate, the styleguide remains the single place that shows the framework as it is.
+- **Alma follows the same process.** Alma’s own development puts every change through the styleguide first. The skill is tested in a separate project, so agents developing Alma never mistake themselves for Alma’s users.
 
 ## Background
 

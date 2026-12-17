@@ -60,7 +60,18 @@ The styleguide can be plain HTML files or the output of a static site generator 
 - Plain HTML shows the no-build approach directly and needs no dependencies. However, each example’s markup has to be written twice, once to render and once to display, unless a small script displays it. Navigation is repeated by hand once there are several pages.
 - A generator can render each example and its displayed markup from one source, and share navigation across pages. It adds a build step and dependencies to the documentation, though not to Alma itself.
 
-Decide before building the first version of the styleguide. The browser tests need stable HTML for the test pages either way: plain files directly, or the generator’s built output.
+The agent skill settles most of this. Authors’ agents copy the styleguide into their projects and edit it directly, so its source must be standalone HTML that can be changed without a generator. The styleguide is therefore plain HTML, and the browser tests use those files directly. A generator remains possible for other documentation later, as long as the styleguide itself stays plain.
+
+## Agent skill
+
+The [specification](specifications.md#building-your-own-alma-with-an-agent) calls for an agent skill in the open Agent Skills format. It lives at skill/alma/SKILL.md.
+
+- The skill contains only instructions. It explains how to get the stylesheet and styleguide of a pinned Alma version and copy them into the author’s project. Alma’s source stays at the repository root as the one editable copy, and nothing is copied into the skill at release time.
+- The project records the Alma version it was copied from in alma/VERSION. To bring in a later release, the agent can fetch both that version and the new one, apply the differences to the author’s Alma and show the result in the styleguide for review. Whether Alma promises this kind of update is still open.
+- The download location depends on where Alma is published, which is still open. Until then, the skill leaves that step as a placeholder and asks the author for the files.
+- In this repository, the skill stays outside .agents/skills, so agents developing Alma never load it as their own instructions. The README tells them that skill/ is source shipped to Alma’s users.
+- SKILL.md starts with a role check. If the working directory is the Alma repository itself, the agent stops following the skill and works from the README instead.
+- Test the skill by installing it in a separate project outside this repository, where none of Alma’s development context applies.
 
 ## Local testing and continuous integration
 
