@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" data-local-layouts>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Requesting space in tracks · Alma studies</title>
+<link rel="stylesheet" href="../../alma.css">
+<link rel="stylesheet" href="scope.css">
+<style>
+  body { padding: 1.5rem min(4%, 2rem); font: medium/1.5 system-ui, sans-serif }
+  main { max-inline-size: 968px; margin-inline: auto; --minimum: 14rem; --space: 1.5rem }
+  form, header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5em 1em }
+  h1 { font-size: 1.3em }
+  label, h2 { font-size: 1em; font-weight: 600; min-inline-size: 0 }
+  input, select { font: inherit; max-inline-size: 100% }
+  input { inline-size: 6em }
+  header { margin-block: 1.25em .5em }
+  header h2 { margin: 0 }
+  output { font-size: .9em; overflow-wrap: anywhere }
+  .viewport { overflow-x: auto }
+  .sample { --alma-column-min: var(--minimum); --alma-gap: var(--space) }
+  .sample article {
+    padding: .8rem; min-inline-size: 0; overflow-wrap: anywhere;
+    border-radius: .4rem; background: light-dark(#dce8fa, #243c59);
+  }
+  .sample .feature { background: light-dark(#bceadd, #17483e) }
+  .sample small { display: block; margin-block-end: .25em; font-variant-numeric: tabular-nums }
+
+  /* Trial only. A span belongs to the item in this grid. */
+  :where(.sample > article, .tracks > article) {
+    --alma-span: initial;
+    grid-column: span var(--alma-span, 1);
+  }
+  .tracks {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    row-gap: var(--space);
+  }
+
+  /* Alternative for known sizing and a maximum request of three. */
+  .limited { container: collection / inline-size }
+  .limited > article { grid-column: auto }
+  @container collection (inline-size >= 29.5rem) {
+    .limited > article { grid-column: span min(2, var(--alma-span, 1)) }
+  }
+  @container collection (inline-size >= 45rem) {
+    .limited > article { grid-column: span min(3, var(--alma-span, 1)) }
+  }
+
+  /* Experimental enhancements. Ordinary equal cards are the fallback. */
+  .arithmetic > article { grid-column: auto }
+  @supports (grid-column: span round(down, 10px / 1px, 1)) {
+    .arithmetic { container-type: inline-size }
+    .arithmetic > article {
+      /* Snap cqi conversion noise to a fraction of a CSS pixel before flooring. */
+      --available: round(nearest, 100cqi, 0.001px);
+      --capacity: round(down, (var(--available) + var(--space)) / (var(--minimum) + var(--space)), 1);
+      grid-column: span clamp(1, var(--alma-span, 1), var(--capacity));
+    }
+  }
+  @supports (z-index: sibling-count()) {
+    .arithmetic > article { counter-reset: total sibling-count() }
+    .arithmetic > .feature small::after {
+      content: " · " counter(total) " in DOM";
+    }
+  }
+</style>
+<body>
+<h1>Requesting space in tracks</h1>
+<form id="settings">
+  <label>Host, px <input name="size" type="number" min="160" max="3000" value="968"></label>
+  <label>Feature span <select name="span"><option>1</option><option selected>2</option><option>3</option></select></label>
+  <label>Position <select name="position"><option>First</option><option>Second</option></select></label>
+  <label>Cards <select name="count"><option>1</option><option>2</option><option>3</option><option selected>5</option><option>7</option></select></label>
+  <label>Minimum <select name="minimum"><option>14rem</option><option>18rem</option></select></label>
+  <label>Gap <select name="gap"><option>1.5rem</option><option>2rem</option></select></label>
+  <label>Root <select name="root"><option>100%</option><option>125%</option><option>200%</option></select></label>
+</form>
+<main>
+  <header><h2>Bounded by a subgrid</h2><output></output></header>
+  <div class="viewport"><div class="sample grid bounded"><div class="tracks"></div></div></div>
+  <header><h2>Direct placement in an automatic grid</h2><output></output></header>
+  <div class="viewport" role="region" aria-label="Direct placement" tabindex="0"><div class="sample grid direct"></div></div>
+  <header><h2>Direct placement with two container queries</h2><output></output></header>
+  <div class="viewport" role="region" aria-label="Query-controlled placement" tabindex="0"><div class="sample grid limited"></div></div>
+  <header><h2>Direct placement with typed arithmetic</h2><output></output></header>
+  <div class="viewport"><div class="sample grid arithmetic"></div></div>
+</main>
+<script>
+  const settings = document.querySelector('#settings')
+  const host = document.querySelector('main')
+  const samples = [...host.querySelectorAll('.sample')]
+  const names = ['Lisbon by tram', 'Sintra', 'Cascais', 'Évora', 'Porto', 'Braga', 'Faro']
+  function measure() {
+    return samples.map(sample => {
+      const area = sample.parentElement
+      const origin = sample.getBoundingClientRect()
+      const rows = new Map()
+      for (const card of sample.querySelectorAll('article:not([hidden])')) {
+        const {left, top, width} = card.getBoundingClientRect()
+        if (!rows.has(top)) rows.set(top, [])
+        rows.get(top).push([card.classList.contains('feature') ? 'feature' : card.lastElementChild.textContent,
+          left - origin.left, width])
+      }
+      const lines = [...rows.values()]
+      const spill = Math.max(0, area.scrollWidth - area.clientWidth)
+      const feature = lines.flat().find(box => box[0] === 'feature')
+      area.previousElementSibling.querySelector('output').value =
+        'Feature ' + Math.round(feature[2]) + 'px · ' + lines.map(line => line.length).join(' + ') +
+        ' cards' + (spill ? ' · Over by ' + spill + 'px' : '')
+      return {lines, spill}
+    })
+  }
+  function show() {
+    const {size, span, count, position, minimum, gap, root} = Object.fromEntries(new FormData(settings))
+    document.documentElement.style.fontSize = root
+    host.style.maxInlineSize = Math.max(160, Number(size)) + 'px'
+    host.style.setProperty('--minimum', minimum)
+    host.style.setProperty('--space', gap)
+    for (const sample of samples) {
+      const group = sample.querySelector('.tracks') || sample
+      const feature = group.querySelector('.feature')
+      feature.style.setProperty('--alma-span', span)
+      group.prepend(feature)
+      if (position === 'Second' && count > 1) group.children[1].after(feature)
+      for (const [i, card] of [...group.children].entries()) {
+        card.hidden = i >= Number(count)
+        card.firstElementChild.textContent = String(i + 1).padStart(2, '0')
+      }
+    }
+    return measure()
+  }
+  for (const sample of samples) {
+    const group = sample.querySelector('.tracks') || sample
+    for (const [i, name] of names.entries()) {
+      const card = document.createElement('article')
+      if (!i) card.className = 'feature'
+      card.innerHTML = '<small></small><strong>' + name + '</strong>'
+      group.append(card)
+    }
+  }
+  settings.addEventListener('input', show)
+  settings.addEventListener('submit', event => event.preventDefault())
+  new ResizeObserver(measure).observe(host)
+  show()
+</script>
+</body>
+</html>

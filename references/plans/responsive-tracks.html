@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-local-layouts>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a split wrap itself? · Alma studies</title>
+<link rel="stylesheet" href="../../alma.css">
+<link rel="stylesheet" href="scope.css">
+<style>
+  body { padding: 1.5rem min(4%, 2rem); font: medium/1.5 system-ui, sans-serif }
+  main { max-inline-size: 720px; margin-inline: auto; container: frame / inline-size; --space: 1.5rem; --unit: 14em }
+  form, header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5em 1em }
+  h1 { font-size: 1.3em }
+  label, h2 { font-size: 1em; font-weight: 600; min-inline-size: 0 }
+  input, select { font: inherit; max-inline-size: 100% }
+  input { inline-size: 6em }
+  header { margin-block: 1.25em .5em; font: medium/1.5 system-ui, sans-serif }
+  header h2 { margin: 0 }
+  output { font-size: .9em; overflow-wrap: anywhere }
+  .viewport { overflow-x: auto }
+  .layout { gap: var(--space) }
+  .panel { padding: .8em; min-inline-size: 0; overflow-wrap: anywhere; border-radius: .4em; background: light-dark(#dce8fa, #243c59) }
+  .lead { background: light-dark(#c1e7de, #17483e) }
+  .panel strong { display: block }
+  .panel span { font-size: .9em }
+  .ratio, .queried {
+    --tracks: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .first :is(.ratio, .queried) {
+    --tracks: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  }
+  .ratio { grid-template-columns: var(--tracks) }
+  .pattern {
+    --small: minmax(var(--unit), 1fr);
+    --large: minmax(calc(2 * var(--unit)), 2fr);
+    grid-template-columns: repeat(auto-fit, var(--small) var(--large) var(--small));
+  }
+  .first .pattern { grid-template-columns: repeat(auto-fit, var(--large) var(--small) var(--small)) }
+
+  /* Keep the width calculation visible. The gap control tests an override. */
+  .queried { grid-template-columns: minmax(0, 1fr) }
+  @container frame (inline-size >= calc(4 * 14em + 2 * 1.5rem)) {
+    .queried { grid-template-columns: var(--tracks) }
+  }
+
+  /* Let Grid count the tracks. Cap the count at four even in a very wide host. */
+  .slots {
+    --cap: calc((100% - 3 * var(--space)) / 4);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--unit), var(--cap))), 1fr));
+    gap: var(--space);
+  }
+  .shared { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid }
+  .shared .lead { grid-column: span 2 }
+
+  .equal { --alma-column-min: var(--unit) }
+  .flow { display: flex; flex-wrap: wrap }
+  .flow > * { flex: 1 1 var(--unit) }
+  .flow .lead { flex: 2 1 calc(2 * var(--unit)) }
+</style>
+<body>
+<h1>Can a split wrap itself?</h1>
+<form id="settings">
+  <label>Host, px <input name="size" type="number" min="160" max="3000" value="720"></label>
+  <label>Article <select name="position"><option>Middle</option><option>First</option></select></label>
+  <label>Gap <select name="gap"><option>0.5rem</option><option selected>1.5rem</option><option>2rem</option></select></label>
+  <label>Local text <select name="type"><option>1rem</option><option>1.25rem</option></select></label>
+  <label>Root <select name="root"><option>100%</option><option>125%</option><option>200%</option></select></label>
+  <label>Content <select name="copy"><option>Short</option><option>Longer</option></select></label>
+</form>
+<main>
+  <header><h2>Explicit fractions</h2><output></output></header>
+  <div class="viewport"><div class="layout grid ratio"></div></div>
+  <header><h2>Auto-fit the entire pattern</h2><output></output></header>
+  <div class="viewport" tabindex="0" role="region" aria-label="Overflowing pattern"><div class="layout grid pattern"></div></div>
+  <header><h2>Container query</h2><output></output></header>
+  <div class="viewport"><div class="layout grid queried"></div></div>
+  <header><h2>Automatic tracks with a two-track article</h2><output></output></header>
+  <div class="viewport"><div class="grid slots"><div class="layout shared"></div></div></div>
+  <header><h2>Automatic equal tracks</h2><output></output></header>
+  <div class="viewport"><div class="layout grid equal"></div></div>
+  <header><h2>Independent flex lines</h2><output></output></header>
+  <div class="viewport"><div class="layout flow"></div></div>
+</main>
+<script>
+  const settings = document.querySelector('#settings')
+  const host = document.querySelector('main')
+  const layouts = [...host.querySelectorAll('.layout')]
+  function measure() {
+    return layouts.map(layout => {
+      const area = layout.closest('.viewport')
+      const origin = area.getBoundingClientRect()
+      const rows = new Map()
+      for (const panel of layout.children) {
+        const {left, top, width} = panel.getBoundingClientRect()
+        if (!rows.has(top)) rows.set(top, [])
+        rows.get(top).push([panel.classList.contains('lead') ? 'A' : panel.textContent[0], left - origin.left, width])
+      }
+      const lines = [...rows.values()]
+      const spill = Math.max(0, area.scrollWidth - area.clientWidth)
+      area.previousElementSibling.querySelector('output').value =
+        lines.map(line => line.map(box => Math.round(box[2])).join(' + ')).join(' / ') + 'px' +
+        (spill ? ' · Over by ' + spill + 'px' : '')
+      return {lines, spill}
+    })
+  }
+  function show() {
+    const {size, position, gap, type, root, copy} = Object.fromEntries(new FormData(settings))
+    document.documentElement.style.fontSize = root
+    host.style.maxInlineSize = Math.max(160, Number(size)) + 'px'
+    host.style.fontSize = type
+    host.style.setProperty('--space', gap)
+    host.classList.toggle('first', position === 'First')
+    const data = [
+      ['Navigation', 'Browse all destinations and departure dates'],
+      ['Article', 'A weekend on the coast between Lisbon and Cascais'],
+      ['Related', 'Suggestions from readers in São Pedro do Estoril']
+    ]
+    if (position === 'First') data.unshift(data.splice(1, 1)[0])
+    for (const layout of layouts) {
+      layout.replaceChildren()
+      for (const [title, detail] of data) {
+        const panel = document.createElement('div')
+        panel.className = title === 'Article' ? 'panel lead' : 'panel'
+        panel.innerHTML = '<strong>' + title + '</strong>' + (copy === 'Longer' ? '<span>' + detail + '</span>' : '')
+        layout.append(panel)
+      }
+    }
+    return measure()
+  }
+  settings.addEventListener('input', show)
+  settings.addEventListener('submit', event => event.preventDefault())
+  new ResizeObserver(measure).observe(host)
+  show()
+</script>
+</body>
+</html>

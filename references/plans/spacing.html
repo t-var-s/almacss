@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-local-layouts>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which spaces should change together? · Alma studies</title>
+<link rel="stylesheet" href="../../alma.css">
+<link rel="stylesheet" href="scope.css">
+<style>
+  @font-face { font-family: Allo; src: url(../../dist/Allo.woff2) format("woff2"); font-weight: 100 900; font-display: swap }
+  body { padding: 1.5rem min(4%,2rem) 4rem }
+  header, form, h2, output { font: medium/1.5 system-ui, sans-serif }
+  h1 { font-size: 1.45em }
+  form, .caption { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5em 1em }
+  form { margin-top: 1em }
+  input, select { font: inherit; max-inline-size: 100% }
+  input[type=number] { width: 6em }
+  main { margin: auto; max-inline-size: 680px }
+  .caption { margin: 2rem 0 .75rem; justify-content: space-between }
+  h2 { font-weight: 650; margin: 0 }
+  output { font-size: .875em; overflow-wrap: anywhere }
+  .grid { align-items: start }
+  .card { --alma-color: #e7effe }
+  .card:nth-child(2) { --alma-color: #ffecd7 }
+  .card:nth-child(3) { --alma-color: #d9f6ec }
+  .title { font-size: 1.25rem }
+  .copy { font-size: var(--text); line-height: var(--leading) }
+  .passage { max-inline-size: 62ch; overflow-wrap: anywhere }
+
+  /* One change per comparison. The first collection uses Alma defaults. */
+  #linked { --alma-space: var(--amount) }
+  #gap { --alma-gap: var(--amount) }
+  #inset .card-content { padding: var(--amount) }
+  :is(#type, #article-type) .copy:not(.stack) > p:has(+ p) { margin-block-end: 1em }
+  :is(#line, #article-line) .copy:not(.stack) > p:has(+ p) { margin-block-end: 1lh }
+
+  /* Simulate a reader's text-spacing stylesheet, including on the final paragraph. */
+  [data-reader] :is(.grid,.passage) * {
+    line-height: 1.5 !important;
+    letter-spacing: .12em !important;
+    word-spacing: .16em !important;
+  }
+  [data-reader] p { margin-block-end: 2em !important }
+</style>
+<body>
+<header>
+  <h1>Which spaces should change together?</h1>
+  <p>Compare the same cards. Try three at 712px, then change just the paragraph text size.</p>
+  <form id="settings">
+    <label>Host limit, px <input name="width" type="number" min="160" max="3000" value="680"></label>
+    <label>Cards <select name="count"><option>2</option><option>3</option></select></label>
+    <label>Trial space <select name="amount"><option>1rem</option><option>0.5rem</option><option>2rem</option></select></label>
+    <label>Root <select name="root"><option>100%</option><option>125%</option><option>200%</option></select></label>
+    <label>Paragraph text <select name="text"><option>100%</option><option>87.5%</option><option>125%</option></select></label>
+    <label>Line height <select name="leading"><option>1.5</option><option>1.8</option><option>2</option></select></label>
+    <label>Text layout <select name="flow"><option>Prose</option><option>Stack</option></select></label>
+    <label><input name="reader" type="checkbox"> Reader spacing</label>
+  </form>
+</header>
+<main></main>
+<script>
+  const settings = document.querySelector('#settings')
+  const host = document.querySelector('main')
+  const examples = [
+    ['base','Alma defaults'], ['linked','Shared spacing · --alma-space'],
+    ['gap','Grid gap only · --alma-gap'], ['inset','Card padding only'],
+    ['type','Paragraphs · 1em'], ['line','Paragraphs · 1lh']
+  ]
+  const stops = [
+    ['Estrela Garden','Take the shaded path past the pond and the old bandstand.','Meet at the main gate at noon.'],
+    ['Ribeira Market','Start at the flower stalls and walk towards the river.','The ferry leaves at two.'],
+    ['Belém Tower','Follow the waterfront past the marina to the tower.','Bring a jacket for the breeze.']
+  ]
+  const grids = examples.map(([id,label])=>{
+    const section = document.createElement('section')
+    section.innerHTML = '<div class="caption"><h2>'+label+'</h2><output></output></div><div class="grid" id="'+id+'"></div>'
+    host.append(section)
+    return section.lastElementChild
+  })
+  const passages = examples.filter(([id])=>['base','type','line'].includes(id)).map(([id,label])=>{
+    const section = document.createElement('section')
+    section.id='article-'+id
+    section.innerHTML='<div class="caption"><h2>Reading sample · '+label+'</h2><output></output></div>'+
+      '<div class="copy passage"><p>We reached the garden just as the band began to tune up. A few people had carried their chairs into the shade, leaving the front row almost empty.</p>'+
+      '<p>By the second song the benches were full. The woman next to us folded her newspaper and moved her bag so a boy could sit beside her.</p>'+
+      '<p>We stayed until the last song and took the long way back to the gate.</p></div>'
+    host.append(section)
+    return section.lastElementChild
+  })
+  function measure() {
+    for (const passage of passages) {
+      const [a,b]=passage.children
+      const distance=b.getBoundingClientRect().top-a.getBoundingClientRect().bottom
+      passage.previousElementSibling.querySelector('output').value=Math.round(distance)+'px between paragraphs'
+    }
+    return Object.fromEntries(grids.map(grid=>{
+      const box = el=>el.getBoundingClientRect()
+      const [a,b]=grid.children
+      const [p,q]=a.querySelectorAll('p')
+      const w=box(a).width
+      const across=[...grid.children].filter(c=>box(c).top===box(a).top).length
+      const gap=across>1?box(b).left-box(a).right:box(b).top-box(a).bottom
+      const inset=box(p).left-box(a).left
+      const rhythm=box(q).top-box(p).bottom
+      const overflow=[grid,...grid.querySelectorAll('article,h3,p')].some(el=>el.scrollWidth>el.clientWidth+1)
+      const result={across,w,gap,inset,rhythm,inner:box(p).width,height:box(a).height,overflow}
+      grid.previousElementSibling.querySelector('output').value = across+' × '+Math.round(w)+'px · gap '+Math.round(gap)+
+        ' · padding '+Math.round(inset)+' · paragraphs '+Math.round(rhythm)+'px'+(overflow?' · overflow':'')
+      return [grid.id,result]
+    }))
+  }
+  function show() {
+    const {width,count,amount,root,text,leading,flow,reader}=Object.fromEntries(new FormData(settings))
+    document.documentElement.style.fontSize=root
+    host.style.maxInlineSize=Math.max(160,Number(width))+'px'
+    host.style.setProperty('--amount',amount)
+    host.style.setProperty('--text',text)
+    host.style.setProperty('--leading',leading)
+    host.toggleAttribute('data-reader',Boolean(reader))
+    for (const passage of passages) passage.classList.toggle('stack',flow==='Stack')
+    for (const grid of grids) grid.innerHTML=stops.slice(0,Number(count)).map(([title,p,q])=>
+      '<article class="card card-content"><h3 class="title">'+title+'</h3><div class="copy'+(flow==='Stack'?' stack':'')+
+      '"><p>'+p+'</p><p>'+q+'</p></div></article>').join('')
+    return measure()
+  }
+  settings.addEventListener('input',show)
+  settings.addEventListener('submit',e=>e.preventDefault())
+  new ResizeObserver(measure).observe(host)
+  show()
+  document.fonts.ready.then(measure)
+</script>
+</body>
+</html>

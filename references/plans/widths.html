@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who sets the width? · Alma studies</title>
+<link rel="stylesheet" href="../../alma.css">
+<style>
+  @font-face {
+    font-family: Allo;
+    src: url(../../dist/Allo.woff2) format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  body { --wash: light-dark(#eef4f3, #213337); --ink: light-dark(#225858, #9fdbcd) }
+  #tools {
+    font: medium/1.45 system-ui, sans-serif;
+    background: light-dark(#f5f5f6, #222329);
+    padding: 1em min(4%, 2em);
+    border-block-end: 1px solid var(--alma-border);
+    overflow-wrap: anywhere;
+  }
+  #tools h1 { font-size: 1.15em; margin: 0 }
+  #tools .row { display: flex; flex-wrap: wrap; align-items: end; gap: .75em 1em }
+  #tools label { font-size: .875em; min-inline-size: 0; font-weight: 550 }
+  #tools :is(select, input, button) {
+    display: block;
+    font: inherit;
+    font-weight: 400;
+    padding: .35em .5em;
+    border-radius: .4em;
+    border: 1px solid var(--alma-border);
+    background-color: var(--alma-page);
+    color: inherit;
+    max-inline-size: 100%;
+    min-block-size: 2.4em;
+  }
+  #tools input { inline-size: 7em }
+  #tools :is(button, summary, select) { cursor: pointer }
+  #tools .row, #tools details { margin-block-start: .7em }
+  #tools output { display: block; margin-block-start: 1em; font: .85em/1.6 var(--alma-mono) }
+  #tools [data-warning] { color: light-dark(#98240b, #ffae91); font-weight: bold }
+
+  [data-wide] .collection-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-block-end: 1.5rem;
+  }
+  [data-wide] .collection-title h2 { margin-block-end: 0 }
+  [data-wide] .collection-title .button { flex: none }
+  [data-wide="group"] .collection-title { justify-content: start }
+  [data-wide="bounded"] .collection-title { justify-content: center }
+  [data-wide="bounded"] .prints {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 20rem));
+    justify-content: center;
+  }
+  [data-wide] .button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink) }
+
+  /* Keep the width of the host independent of the width of the browser. */
+  #host { margin-inline: auto; overflow-wrap: anywhere; --edge: min(4%, 1.5rem) }
+  #host[data-edge="fixed"] { --edge: 1.5rem }
+  #host[data-edge="none"] { --edge: 0px }
+  .band { padding: 2rem var(--edge) }
+  .tint { background: var(--wash) }
+  .rail { max-inline-size: var(--limit, 60rem) }
+  [data-cap="local"] #collection .rail { max-inline-size: none }
+  [data-cap="local"] #article .rail { max-inline-size: 72rem }
+  [data-edge="inside"] .band { padding-inline: 0 }
+  [data-edge="inside"] .rail, [data-edge="double"] .nested { padding-inline: var(--edge) }
+  .eyebrow { color: var(--ink); font-size: .875em; font-weight: 650; letter-spacing: .08em; text-transform: uppercase }
+  .nested h2 { font-size: 2rem; margin-block: .2em .8em }
+  .prints figure { margin: 0; min-inline-size: 0 }
+  .prints svg { display: block; inline-size: 100%; aspect-ratio: 8/5; border-radius: var(--alma-radius) }
+  .prints figcaption { margin-block-start: .5em; font-weight: 600 }
+  .prints .card-content button { display: flex; margin-block-start: 1em }
+  .prints span { font-weight: 400; color: var(--ink) }
+  [data-grid="fill"] .prints { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)) }
+  [data-grid="pairs"] #collection .nested { max-inline-size: 44rem; margin-inline: auto }
+  [data-grid="tight"] .prints { --alma-gap: 1rem }
+
+  .copy, .caption { max-inline-size: var(--measure, 32em); margin-inline: auto }
+  [data-align="start"] :is(.copy, .caption) { margin-inline: 0 }
+  [data-reading="global"] p { max-inline-size: 32em }
+  .copy h2 { font-size: 2em; margin-block-start: .15em }
+  .copy ul { padding-inline-start: 1.25em }
+  .panorama { margin: 1.5rem 0 }
+  .panorama svg { display: block; width: 100%; background: #f6c696 }
+  .caption { margin-block-start: .75em; color: var(--ink) }
+
+  .settings { display: flex; flex-wrap: wrap; gap: var(--alma-space); align-items: start }
+  .settings aside { flex: 1 1 15rem; min-inline-size: 0 }
+  .settings form { flex: 999 1 32rem; min-inline-size: 0 }
+  [data-side="reserve"] .settings form { flex-basis: 36rem }
+  .settings.columns { display: grid; grid-template-columns: min(15rem, 100%) minmax(0, 1fr) }
+  .settings aside strong { display: block }
+  .settings .card { container: panel / inline-size }
+  .fields { display: grid; gap: 1em; grid-template-columns: minmax(0, 1fr) }
+  .field { display: grid; gap: .35em; grid-template-columns: minmax(0, 1fr) }
+  .field p { margin: 0 }
+  [data-fields="wrap"] .field { display: flex; flex-wrap: wrap; align-items: center; gap: .5em 1em }
+  [data-fields="wrap"] .field p { flex: 1 1 14rem; min-inline-size: 0 }
+  @container panel (inline-size >= 26em) {
+    [data-fields="together"] .field { grid-template-columns: 11em minmax(0, 1fr); align-items: center; column-gap: 1em }
+    [data-fields="together"] .field label { text-align: end }
+  }
+  [data-action="wrap"] button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-inline-size: 100%;
+    height: auto;
+    min-block-size: 2.5em;
+  }
+</style>
+<body>
+<form id="tools">
+  <h1>Alma &nbsp; / &nbsp; Who sets the width?</h1>
+  <a href="ultrawide.html">Compare ultrawide screens</a>
+  <div class="row">
+    <label>Show<select name="scene"><option value="all">All sections</option><option value="collection">Prints</option><option value="article">Article</option><option value="form">Settings</option></select></label>
+    <label>Host, px<input type="number" name="width" min="240" max="5120" placeholder="Auto"></label>
+    <label>Page limit<select name="cap"><option>60rem</option><option>72rem</option><option>84rem</option><option value="none">Fluid</option><option value="local">By section</option></select></label>
+    <label>Inset<select name="edge"><option value="once">Once · up to 1.5rem</option><option value="fixed">Once · 1.5rem</option><option value="inside">Inside cap</option><option value="double">Twice</option><option value="none">None</option></select></label>
+    <label>Root<select name="root"><option value="100%">100%</option><option value="125%">125%</option><option value="200%">200%</option></select></label>
+    <label>Typeface<select name="font"><option value="Allo, system-ui, sans-serif">Allo if cached</option><option>system-ui</option><option>Georgia</option></select></label>
+    <button type="reset">Reset</button>
+  </div>
+  <details>
+    <summary>Compare collection, reading and form choices</summary>
+    <div class="row">
+      <label>Prints<select name="count"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>24</option></select></label>
+      <label>Items<select name="items"><option value="prints">Prints</option><option value="cards">Cards with action</option></select></label>
+      <label>Collection<select name="grid"><option value="fit">Auto-fit</option><option value="fill">Auto-fill</option><option value="pairs">Limit to 44rem</option><option value="tight">1rem gap</option></select></label>
+      <label>Reading limit<select name="reading"><option>32em</option><option>52ch</option><option value="none">None</option><option value="global">Every p · 32em</option></select></label>
+      <label>Prose<select name="align"><option value="center">Centred block</option><option value="start">Start aligned</option></select></label>
+      <label>Sample<select name="language"><option value="en">English</option><option value="pt">Português</option><option value="ja">日本語</option></select></label>
+      <label>Prose &amp; labels<select name="local"><option>1em</option><option>1.25em</option><option>1.5em</option></select></label>
+      <label>Sidebar<select name="side"><option value="flex">Flex wrap</option><option value="reserve">Flex · wider form</option><option value="columns">Alma columns</option><option value="off">Omit</option></select></label>
+      <label>Fields<select name="fields"><option value="together">Switch together</option><option value="wrap">Wrap individually</option><option value="stack">Always stack</option></select></label>
+      <label>Action<select name="label"><option>Save</option><option>Save changes and continue</option><option>Guardar alterações e continuar</option></select></label>
+      <label>Button<select name="action"><option value="wrap">Allow wrapping</option><option value="original">Prototype</option></select></label>
+    </div>
+  </details>
+  <output aria-live="polite"></output>
+</form>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="river">
+      <path fill="var(--hill)" d="M0 104 70 49 103 64 175 21 217 50 248 41 320 88V144H0Z"/>
+      <path fill="var(--town)" d="M0 110 64 86 132 108 213 68 320 128V149H0Z"/>
+      <path fill="var(--paper)" d="M64 108v-23l10-7 10 7v23h4V75l11-8 11 8v33h4V95l11-8 11 8v13h9v-8l13-10 13 10v19H64Z"/>
+      <path fill="var(--ink2)" d="M71 88h5v9h-5zm25-9h6v12h-6zm26 17h5v6h-5zm31 7h6v8h-6zM0 130 72 106 117 115 207 98 320 116V200H0Z"/>
+      <path fill="var(--water)" d="M0 137q80-12 160 0t160 0v63H0Z"/>
+      <path d="M28 148h64m-46 6h81m-36 12h72m-20 17h57m32-38h64m-40 8h46" stroke="var(--paper)" stroke-width="2"/>
+      <path fill="var(--ink2)" d="M182 157h54l-9 7h-36z"/>
+      <path fill="var(--paper)" d="M209 152h-22l22-44zm4 0v-31l15 31z"/>
+    </g>
+  </defs>
+</svg>
+<main id="host">
+  <section class="band" id="collection">
+    <div class="container rail"><div class="nested">
+      <div class="collection-title"><div class="eyebrow">01 &nbsp; / &nbsp; Screen prints</div>
+      <h2>Light on the Tagus</h2></div>
+      <div class="grid prints"></div>
+    </div></div>
+  </section>
+  <article class="band tint" id="article">
+    <div class="container rail"><div class="nested">
+      <div class="copy">
+        <div class="eyebrow">02 &nbsp; / &nbsp; Field notes</div>
+        <h2>The first ferry</h2>
+        <p lang="en">From the upper deck you can see the first patch of light move along the river wall. It reaches the windows of the old customs house just as the ferry pulls away. By the time we turn to face the city, the whole bank is lit up and the white houses look as if someone has cut them out of paper. I make three quick sketches before we reach the other side.</p>
+        <p lang="pt" hidden>Do convés de cima vê-se a primeira mancha de luz a avançar pelo muro junto ao rio. Chega às janelas da antiga alfândega no momento em que o barco larga do cais. Quando nos viramos para a cidade, a margem inteira já está iluminada e as casas brancas parecem recortadas em papel. Faço três esboços rápidos antes de chegarmos ao outro lado.</p>
+        <p lang="ja" hidden>船の上のデッキから見ると、朝の光が川沿いの壁をゆっくりと移動していく。船が岸を離れるころ、光は古い税関の窓に届く。振り返ると、町はもうすっかり明るい。白い家が紙を切り抜いて並べたように見える。向こう岸に着くまでに、急いで三枚の絵を描いた。帰りの船から見た町は、朝とはまるで違っていた。</p>
+      </div>
+      <figure class="panorama">
+        <svg viewBox="0 0 960 150" aria-label="Three views of a sailboat passing white houses" role="img" style="--hill:#e69169;--town:#b65442;--paper:#fff1ca;--ink2:#273c48;--water:#458382">
+          <circle cx="570" cy="48" r="44" fill="#fff1ca"/>
+          <use href="#river" y="-35"/><use href="#river" transform="translate(640 -35) scale(-1 1)"/><use href="#river" x="640" y="-35"/>
+        </svg>
+        <figcaption class="caption">Cacilhas to Lisbon, three studies in ochre and green.</figcaption>
+      </figure>
+      <div class="copy">
+        <h3>In the studio</h3>
+        <ul><li>Print the lightest colour first.</li><li>Leave the sails unprinted.</li></ul>
+        <p>Find the edition under <code>TAG-06</code> in the <a href="#collection">print collection</a>. Archive key <code>LisboaCacilhasPrimeiraTravessiaDeDezembroEdicaoLimitada</code>.</p>
+      </div>
+    </div></div>
+  </article>
+  <section class="band" id="form">
+    <div class="container rail"><div class="nested">
+      <div class="eyebrow">03 &nbsp; / &nbsp; Studio settings</div>
+      <h2>Print notifications</h2>
+      <div class="settings">
+        <aside><strong>Monthly letter</strong>Receive a note when a new edition is available.</aside>
+        <form class="card card-content" onsubmit="return false">
+          <div class="fields">
+            <div class="field"><label for="reader">Name</label><p><input class="input" id="reader" value="Inês Costa"></p></div>
+            <div class="field"><label for="delivery">Preferred delivery address</label><p><input class="input" id="delivery" value="Rua do Arsenal, Lisboa"></p></div>
+            <div><label for="mail">Email</label>
+              <div class="cluster"><input class="input" id="mail" type="email" value="ines@example.org"><button class="button is-primary" type="button">Save</button></div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div></div>
+  </section>
+</main>
+<script src="widths.js"></script>
+</body>
+</html>

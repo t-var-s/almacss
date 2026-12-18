@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who stops the page growing? · Alma studies</title>
+<style>
+  :root { color-scheme: light dark; font: 1rem/1.5 system-ui, sans-serif }
+  body { margin: 0; padding: 1.5em min(4%, 2em) 3em; background: light-dark(#f5f5f6, #222329) }
+  h1 { font-size: 1.6em; line-height: 1.2; margin: .35em 0 }
+  h2 { font-size: 1em; margin: 0 }
+  p { max-inline-size: 62em; margin: .75em 0 }
+  form, header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75em 1.25em; font-size: .9em }
+  form { margin-block-start: 1.5em }
+  select { font: inherit; margin-inline-start: .25em; padding: .3em; max-width: 100% }
+  header { margin-block: 1.5em .6em }
+  output { font-variant-numeric: tabular-nums }
+  a { color: light-dark(#174fad, #afc8ff); text-underline-offset: .2em }
+  main { display: flex; flex-wrap: wrap; gap: 0 1.5em }
+  section { flex: none; min-inline-size: 0; max-inline-size: 100% }
+  .window { position: relative; overflow: hidden; border: 1px solid light-dark(#bbbfc4, #545865) }
+  iframe { position: absolute; inset: 0 auto auto 0; border: 0; transform-origin: top left }
+  :focus-visible { outline: 3px solid light-dark(#174fad, #afc8ff); outline-offset: 3px }
+</style>
+<a href="page.html">← The page on its own</a> · <a href="page.md">Findings</a>
+<h1>Who stops the page growing?</h1>
+<p>The same masthead, introduction, figure, filters, results and pagination under three answers. Switch between 24 results and one, then between a phone and an ultrawide screen. Each frame lays out at the stated CSS dimensions before scaling. Scroll inside a frame to see what falls below the fold. Use the filters inside a frame as a visitor would.</p>
+<form>
+  <label>Screen<select name="screen">
+    <option>320 × 568</option><option>390 × 844</option><option>1440 × 900</option><option>2560 × 1080</option><option selected>3440 × 1440</option>
+  </select></label>
+  <label>Results<select name="results"><option>24</option><option>7</option><option>3</option><option>1</option></select></label>
+  <label>Shared limit<select name="limit"><option>60rem</option><option selected>72rem</option><option>84rem</option></select></label>
+  <label>Local limits<select name="local"><option value="local">Related regions together</option><option value="regions">Each region alone</option></select></label>
+  <label>Reading measure<select name="measure"><option>32em</option><option value="none">Unrestricted</option><option value="global">Every p · 32em</option></select></label>
+  <label>Prose<select name="align"><option value="start">Start aligned</option><option value="center">Centred block</option></select></label>
+  <label>Result tracks<select name="tracks"><option value="fit">Auto-fit</option><option value="fill">Auto-fill</option></select></label>
+  <label>Language<select name="lang"><option value="en">English</option><option value="pt">Português</option></select></label>
+  <label>Root<select name="root"><option>100%</option><option>125%</option><option>200%</option></select></label>
+</form>
+<main></main>
+<script>
+  const controls = document.querySelector('form')
+  const samples = [
+    ['fluid', 'Fluid page'],
+    ['shared', 'One shared limit'],
+    ['local', 'Local limits'],
+  ].map(([policy, title]) => {
+    const section = document.createElement('section')
+    section.innerHTML = `<header><h2>${title}</h2><a>Open sample</a><output></output></header>
+      <div class="window"><iframe title="${title}"></iframe></div>`
+    document.querySelector('main').append(section)
+    return { policy, section, heading: section.querySelector('h2'), frame: section.querySelector('iframe'), link: section.querySelector('a'), output: section.querySelector('output') }
+  })
+  function fit() {
+    for (const { frame, section } of samples) {
+      section.style.inlineSize = 'min(100%, ' + frame.width + 'px)'
+      const scale = Math.min(1, section.clientWidth / frame.width)
+      frame.style.transform = 'scale(' + scale + ')'
+      frame.parentElement.style.height = Math.ceil(frame.height * scale) + 'px'
+    }
+  }
+  function show() {
+    const { screen, local, ...shared } = Object.fromEntries(new FormData(controls))
+    for (const { policy, heading, frame, link, output } of samples) {
+      if (policy === 'local') heading.textContent = 'Local limits · ' + controls.elements.local.selectedOptions[0].text
+      const [width, height] = screen.split(' × ')
+      // Offscreen frames can defer resize notifications. Start each sample at its new size.
+      const url = 'page.html?' + new URLSearchParams({ bare: 1, policy: policy === 'local' ? local : policy, ...shared, screen })
+      frame.title = heading.textContent
+      link.setAttribute('aria-label', 'Open sample · ' + heading.textContent)
+      frame.width = width
+      frame.height = height
+      if (frame.getAttribute('src') !== url) {
+        output.value = ''
+        link.href = frame.src = url
+      }
+    }
+    fit()
+  }
+  window.addEventListener('message', event => {
+    const sample = samples.find(item => item.frame.contentWindow === event.source)
+    if (sample && event.data?.study === 'page') sample.output.value = event.data.report
+  })
+  controls.addEventListener('change', show)
+  new ResizeObserver(fit).observe(document.querySelector('main'))
+  show()
+</script>
+</html>

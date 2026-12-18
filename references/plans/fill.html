@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-local-layouts>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What should fill the row? · Alma studies</title>
+<link rel="stylesheet" href="../../alma.css">
+<link rel="stylesheet" href="scope.css">
+<style>
+  body { padding: 1.5rem min(4%, 2rem); font: medium/1.5 system-ui, sans-serif }
+  main { max-inline-size: 968px; margin-inline: auto; --minimum: 14rem; --space: 1.5rem; --feature: 2 }
+  form, header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5em 1em }
+  h1 { font-size: 1.3em }
+  label, h2 { font-size: 1em; font-weight: 600; min-inline-size: 0 }
+  input, select { font: inherit; max-inline-size: 100% }
+  input[type=number] { inline-size: 6em }
+  header { margin-block: 1.25em .5em }
+  header h2 { margin: 0 }
+  output { font-size: .9em; overflow-wrap: anywhere }
+  .sample { --alma-column-min: var(--minimum); --alma-gap: var(--space) }
+  .tracks {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    row-gap: inherit;
+  }
+  .tracks article {
+    min-inline-size: 0; overflow-wrap: anywhere; padding: .8rem;
+    border-radius: .4rem; background: light-dark(#dce8fa, #243c59);
+  }
+  .tracks .lead { grid-column: span var(--feature); background: light-dark(#bceadd, #17483e) }
+
+  /* One optional feature, one to five cards. Count ordinary cards separately. */
+  .fit {
+    --ordinary: 0;
+    --wide: 0;
+    --slots: max(1, var(--ordinary) + var(--wide));
+    --alma-column-min: max(var(--minimum), (100% + var(--space)) / var(--slots) - var(--space));
+  }
+  .fit:has(> .tracks > .lead:not([hidden])) { --wide: var(--feature) }
+  .fit:has(> .tracks > :nth-child(1 of article:not(.lead, [hidden]))) { --ordinary: 1 }
+  .fit:has(> .tracks > :nth-child(2 of article:not(.lead, [hidden]))) { --ordinary: 2 }
+  .fit:has(> .tracks > :nth-child(3 of article:not(.lead, [hidden]))) { --ordinary: 3 }
+  .fit:has(> .tracks > :nth-child(4 of article:not(.lead, [hidden]))) { --ordinary: 4 }
+
+  /* Editorial arrangement for a known four-track gallery with five cards.
+     Change the minimum or gap to test the limits of these conditions. */
+  .editorial { container: gallery / inline-size }
+  @container gallery (60.5rem <= inline-size < 76rem) {
+    .pair .tracks:has(> :nth-child(5 of article:not([hidden]))) > article:nth-last-child(-n+2) {
+      grid-column: span 2;
+    }
+  }
+  /* With a two-track lead first and four singles, 3, 2 and 1 all pack exactly. */
+  .pair .balanced:has(> .tracks > :nth-child(5 of article:not([hidden]))) { --slots: 3 }
+</style>
+<body>
+<h1>What should fill the row?</h1>
+<form id="settings">
+  <label>Host, px <input name="size" type="number" min="160" max="3000" value="968"></label>
+  <label>Ordinary cards <select name="count"><option>0</option><option selected>1</option><option>2</option><option>3</option><option>4</option></select></label>
+  <label>Feature <select name="span"><option value="2">Two tracks</option><option value="3">Three tracks</option><option value="0">Hidden</option></select></label>
+  <label>Minimum <select name="minimum"><option>14rem</option><option>18rem</option></select></label>
+  <label>Gap <select name="gap"><option>1.5rem</option><option>2rem</option></select></label>
+  <label>Root <select name="root"><option>100%</option><option>125%</option><option>200%</option></select></label>
+</form>
+<main>
+  <header><h2>Original subgrid</h2><output></output></header>
+  <div class="grid sample"><div class="tracks"></div></div>
+  <header><h2>Limit the grid to the requested tracks</h2><output></output></header>
+  <div class="grid sample fit"><div class="tracks"></div></div>
+  <header><h2>Widen a final pair · assumes 14rem minimum and 1.5rem gap</h2><output></output></header>
+  <div class="editorial"><div class="grid sample fit"><div class="tracks"></div></div></div>
+  <header><h2>Limit five cards to three tracks with a two-track lead</h2><output></output></header>
+  <div class="grid sample fit balanced"><div class="tracks"></div></div>
+</main>
+<template>
+  <article class="lead">Lisbon by tram</article><article>Sintra</article>
+  <article>Cascais</article><article>Évora</article><article>Porto</article>
+</template>
+<script>
+  const settings = document.querySelector('#settings')
+  const host = document.querySelector('main')
+  const samples = [...host.querySelectorAll('.sample')]
+  for (const sample of samples) sample.firstElementChild.append(document.querySelector('template').content.cloneNode(true))
+  function measure() {
+    return samples.map(sample => {
+      const area = sample.getBoundingClientRect()
+      const origin = area.left
+      const rows = new Map()
+      for (const card of sample.querySelectorAll('article:not([hidden])')) {
+        const {left, top, width} = card.getBoundingClientRect()
+        if (!rows.has(top)) rows.set(top, [])
+        rows.get(top).push([left-origin, width])
+      }
+      const lines = [...rows.values()]
+      const header = (sample.closest('.editorial') || sample).previousElementSibling
+      header.querySelector('output').value = lines.map(line => line.map(box => Math.round(box[1])).join(' + ')).join(' / ') +
+        (lines.length ? 'px' : 'No cards')
+      return {lines, spill:sample.scrollWidth > sample.clientWidth + 1}
+    })
+  }
+  function show() {
+    const {size, count, span, minimum, gap, root} = Object.fromEntries(new FormData(settings))
+    document.documentElement.style.fontSize = root
+    host.style.maxInlineSize = Math.max(160, Number(size)) + 'px'
+    host.style.setProperty('--minimum', minimum)
+    host.style.setProperty('--space', gap)
+    host.style.setProperty('--feature', span === '0' ? 1 : span)
+    host.classList.toggle('pair', span === '2')
+    for (const sample of samples) {
+      for (const [i, card] of [...sample.firstElementChild.children].entries()) {
+        card.hidden = i ? i > Number(count) : span === '0'
+      }
+    }
+    return measure()
+  }
+  settings.addEventListener('input', show)
+  settings.addEventListener('submit', event => event.preventDefault())
+  new ResizeObserver(measure).observe(host)
+  show()
+</script>
+</body>
+</html>

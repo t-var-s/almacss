@@ -1,0 +1,7 @@
+/* Trial only. The attribute lets the study switch policies on the same markup. */
+@layer alma.components {
+  :where([data-local-layouts] .grid) { --alma-column-min: initial }
+  :where([data-local-layouts] :is(.grid, .stack, .columns, .cluster, .buttons)) {
+    --alma-gap: initial;
+  }
+}

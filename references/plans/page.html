@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One task, one page · Alma studies</title>
+<link rel="stylesheet" href="../../alma.css">
+<style>
+  @font-face {
+    font-family: Allo;
+    src: url(../../dist/Allo.woff2) format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+
+  /* 1 · Study controls. Not part of any alternative. */
+  #tools {
+    font: medium/1.45 system-ui, sans-serif;
+    background: light-dark(#f5f5f6, #222329);
+    padding: 1em min(4%, 2em);
+    border-block-end: 1px solid var(--alma-border);
+    overflow-wrap: anywhere;
+  }
+  #tools h1 { font-size: 1.15em; margin: 0 }
+  #tools .row { display: flex; flex-wrap: wrap; align-items: end; gap: .75em 1em }
+  #tools label { font-size: .875em; min-inline-size: 0; font-weight: 550 }
+  #tools :is(select, input, button) {
+    display: block;
+    font: inherit;
+    font-weight: 400;
+    padding: .35em .5em;
+    border-radius: .4em;
+    border: 1px solid var(--alma-border);
+    background-color: var(--alma-page);
+    color: inherit;
+    max-inline-size: 100%;
+    min-block-size: 2.4em;
+  }
+  #tools input { inline-size: 7em }
+  #tools :is(button, summary, select) { cursor: pointer }
+  #tools .row, #tools details { margin-block-start: .7em }
+  #tools output { display: block; margin-block-start: 1em; font: .85em/1.6 var(--alma-mono) }
+  #tools [data-warning] { color: light-dark(#98240b, #ffae91); font-weight: bold }
+  #stage { display: flex }
+  #rail {
+    flex: none;
+    inline-size: 16rem;
+    padding: 1.5rem;
+    background: light-dark(#e9e9ee, #2c2d35);
+    border-inline-end: 1px solid var(--alma-border);
+  }
+  /* The host stands in for the viewport, so its width is independent of the browser's. */
+  #host { flex: 1; min-inline-size: 0; margin-inline: auto }
+
+  /* 2 · Agreed principles the prototype has still to adopt. Identical in every alternative. */
+  :where(.grid) { --alma-column-min: initial }
+  :where(.grid, .stack, .columns, .cluster, .buttons) { --alma-gap: initial }
+  #page :is(.button, .input) { height: auto; min-block-size: 2.5em }
+  #page .button { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere }
+
+  /* 3 · The shop's own design. Identical in every alternative. */
+  #page {
+    --wash: light-dark(#eef4f3, #213337);
+    --ink: light-dark(#225858, #9fdbcd);
+    --limit: 72rem;
+    --edge: min(4%, 1.5rem);
+    --measure: 32em;
+  }
+  .masthead { background: var(--wash); border-block-end: 1px solid var(--alma-border); padding-block: .75rem }
+  .masthead-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem }
+  .brand { font-size: 1.25rem; font-weight: 700; color: inherit; text-decoration: none }
+  .masthead ul, .pagination ul, .applied ul { list-style: none; margin: 0; padding: 0 }
+  .masthead ul { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem }
+  .masthead li a { color: inherit }
+  .masthead .button { margin-inline-start: auto }
+  .eyebrow { color: var(--ink); font-size: .875em; font-weight: 650; letter-spacing: .08em; text-transform: uppercase }
+  .block { margin-block-start: 2rem }
+  .masthead .block, .colophon .block { margin-block-start: 0 }
+  .intro h1 { margin-block-start: .15em }
+  .intro ul { padding-inline-start: 1.25em; margin-block: 0 1em }
+  .intro p:not(:last-child) { margin-block-end: 1em }
+  .panorama { margin: 0 }
+  .media svg { display: block; inline-size: 100%; background: #f6c696 }
+  .caption { color: var(--ink); margin-block-start: .75em }
+  .task-title { font-size: 2rem; margin-block: 3rem 0 }
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-block-start: 1rem }
+  .filters .search { flex: 1 1 22rem; --alma-gap: .75rem }
+  .filters .sort { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .6em; font-weight: 550 }
+  .filters select {
+    font: inherit;
+    min-block-size: 2.5em;
+    max-inline-size: 100%;
+    padding: 0 .6em;
+    border: 1px solid var(--alma-border);
+    border-radius: var(--alma-radius);
+    background-color: var(--alma-surface);
+    color: inherit;
+  }
+  .filters [aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); border-color: var(--ink) }
+  .applied { flex-basis: 100%; --alma-gap: .75rem }
+  .applied p { margin: 0; min-inline-size: 6em }
+  .applied .button { gap: .4em }
+  .results svg { display: block; inline-size: 100%; aspect-ratio: 8/5; border-radius: calc(2 * var(--alma-radius)) calc(2 * var(--alma-radius)) 0 0 }
+  .results h3 { font-size: 1.125rem; letter-spacing: 0; margin-block-end: .25em }
+  .results p { color: var(--ink); margin-block-end: 1em }
+  .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem }
+  .pagination p { margin: 0 }
+  .pagination [aria-current] { box-shadow: inset 0 0 0 2px var(--ink); border-color: var(--ink) }
+  .colophon { margin-block-start: 3rem; padding-block: 1.5rem; border-block-start: 1px solid var(--alma-border); background: var(--wash) }
+  .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+  /* Local choices this page can make. Each has a control. */
+  [data-controls="grouped"] .filters .search { max-inline-size: 30rem }
+  [data-controls="spread"] :is(.filters .sort, .pagination ul) { margin-inline-start: auto }
+  [data-tracks="fill"] .results { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)) }
+
+  /* 4 · Reading measure. One wrapper, every paragraph, or nobody. */
+  .prose, .caption { max-inline-size: var(--measure); overflow-wrap: break-word }
+  [data-align="center"] .prose { margin-inline: auto }
+  [data-measure="none"] :is(.prose, .caption) { max-inline-size: none }
+  [data-measure="global"] :is(.prose, .caption) { max-inline-size: none }
+  [data-measure="global"] p { max-inline-size: 32em }
+  [data-wrap="off"] :is(.prose, .caption) { overflow-wrap: normal }
+
+  /* 5 · Who stops a region growing. --frame is a region's maximum.
+     --place names the same choice for the page grid. */
+  #page[data-gutter="fixed"] { --edge: 1.5rem }
+  #page[data-gutter="none"] { --edge: 0px }
+  [data-region] { --frame: var(--limit); --place: content }
+  [data-policy="fluid"] [data-region],
+  :is([data-policy="local"], [data-policy="regions"]) :is([data-region="masthead"], [data-region="task"], [data-region="footer"]) {
+    --frame: 100%;
+    --place: wide;
+  }
+  [data-figure="edge"] .media { --frame: 100%; --place: full; --inset: 0px }
+  [data-figure="gutter"] .media { --frame: 100%; --place: wide }
+
+  /* 6 · How the edge and the limit are built. The markup is the same throughout.
+     Wrappers a build does not need are removed from layout with display: contents. */
+
+  /* wrap · a padded band around a centred container, as in Bulma's section and container */
+  [data-build="wrap"] .band { padding-inline: var(--edge) }
+  [data-build="wrap"] .band > .container { max-inline-size: var(--frame) }
+  [data-build="wrap"] .media { padding-inline: var(--inset, var(--edge)) }
+  [data-build="wrap"] .media svg { max-inline-size: var(--frame); margin-inline: auto }
+  [data-build="wrap"][data-nest="again"] .nested { padding-inline: var(--edge) }
+
+  /* self · one container that also keeps its distance from the edge */
+  [data-build="self"] .band > .container,
+  [data-build="self"] .media svg,
+  [data-build="self"]:is([data-nest="again"], [data-nest="aware"]) .nested > .grid {
+    inline-size: min(100% - 2 * var(--inset, var(--edge)), var(--frame));
+    max-inline-size: none;
+    margin-inline: auto;
+  }
+  [data-build="self"][data-nest="aware"] .band > .container > * { --edge: 0px }
+
+  /* grid · named lines on the region. Children choose content, wide or full. */
+  [data-build="grid"] :is(.masthead, main, .colophon),
+  [data-build="grid"][data-nest="again"] .nested {
+    display: grid;
+    grid-template-columns:
+      [full-start] var(--edge) [wide-start] minmax(0, 1fr)
+      [content-start] minmax(0, var(--limit)) [content-end]
+      minmax(0, 1fr) [wide-end] var(--edge) [full-end];
+  }
+  [data-build="grid"] :is(div.band, .band > .container) { display: contents }
+  [data-build="grid"] :is(.block, figcaption, .nested > .grid) { grid-column: var(--place) }
+  [data-build="grid"] .panorama,
+  [data-build="grid"][data-nest="aware"] .nested { grid-column: full; display: grid; grid-template-columns: subgrid }
+
+  /* body · the page pads itself by default. Bands and breakouts have to undo it. */
+  [data-build="body"] { padding-inline: var(--edge) }
+  [data-build="body"] :is(div.band, .band > .container) { display: contents }
+  [data-build="body"] :is(.block, figcaption) { max-inline-size: var(--frame); margin-inline: auto }
+  [data-build="body"] :is(.masthead, .colophon) { margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge) }
+  [data-build="body"][data-figure="edge"] .media { max-inline-size: none; margin-inline: calc(-1 * var(--edge)) }
+  [data-build="body"][data-escape="vw"] :is(.masthead, .colophon) { margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%) }
+  [data-build="body"][data-escape="vw"][data-figure="edge"] .media { margin-inline: calc(50% - 50vw) }
+  [data-build="body"][data-nest="again"] .nested { padding-inline: var(--edge) }
+
+  /* Local · each region alone. Every task region picks a width that suits it. */
+  [data-policy="regions"] :is(.filters, .task-title) { inline-size: 100%; max-inline-size: 60rem; margin-inline: auto }
+  [data-policy="regions"] .pagination { inline-size: fit-content; max-inline-size: 100%; margin-inline: auto }
+</style>
+<body>
+<form id="tools">
+  <h1>Alma &nbsp; / &nbsp; One task, one page</h1>
+  <a href="page-compare.html">Compare the boundaries side by side</a> · <a href="page.md">Findings</a>
+  <div class="row">
+    <label>Boundary<select name="policy"><option value="fluid">Fluid page</option><option value="shared" selected>One shared limit</option><option value="local">Local · related regions</option><option value="regions">Local · each region alone</option></select></label>
+    <label>Limit<select name="limit"><option>60rem</option><option selected>72rem</option><option>84rem</option></select></label>
+    <label>Results<select name="results"><option>24</option><option>7</option><option>3</option><option>1</option></select></label>
+    <label>Host, px<input type="number" name="width" min="240" max="5120" placeholder="Auto"></label>
+    <label>Root<select name="root"><option value="100%">100%</option><option value="125%">125%</option><option value="200%">200%</option></select></label>
+    <label>Language<select name="lang"><option value="en">English</option><option value="pt">Português</option></select></label>
+    <label>Typeface<select name="font"><option value="Allo, system-ui, sans-serif">Allo if cached</option><option>system-ui</option><option>Georgia</option></select></label>
+    <button type="reset">Reset</button>
+  </div>
+  <details>
+    <summary>Vary one constraint at a time</summary>
+    <div class="row">
+      <label>Reading measure<select name="measure"><option>32em</option><option>36em</option><option>52ch</option><option value="none">Unrestricted</option><option value="global">Every p · 32em</option></select></label>
+      <label>Prose<select name="align"><option value="start">Start aligned</option><option value="center">Centred block</option></select></label>
+      <label>Long words<select name="wrap"><option value="on">Break in prose</option><option value="off">Prototype</option></select></label>
+      <label>Edge inset<select name="gutter"><option value="fluid">Up to 1.5rem</option><option value="fixed">1.5rem</option><option value="none">None</option></select></label>
+      <label>Nested region<select name="nest"><option value="off">No inset of its own</option><option value="again">Repeats the inset</option><option value="aware">Knows it is nested</option></select></label>
+      <label>Figure<select name="figure"><option value="edge">To the viewport edge</option><option value="gutter">Inside the inset</option><option value="boundary">Inside the boundary</option></select></label>
+      <label>Built with<select name="build"><option value="wrap">Band and container</option><option value="self">Self-inset container</option><option value="grid">Page grid lines</option><option value="body">Padded page</option></select></label>
+      <label>Breakout<select name="escape"><option value="token">Negative inset</option><option value="vw">Viewport width</option></select></label>
+      <label>Result tracks<select name="tracks"><option value="fit">Auto-fit</option><option value="fill">Auto-fill</option></select></label>
+      <label>Controls<select name="controls"><option value="grouped">Grouped</option><option value="spread">Spread to the far edge</option></select></label>
+      <label>Filter bar<select name="bar"><option value="all">Search, filters, sort</option><option value="nosort">Without sort</option><option value="search">Search only</option></select></label>
+      <label>Placed in<select name="shell"><option value="off">The whole window</option><option value="rail">An app with a sidebar</option></select></label>
+    </div>
+  </details>
+  <output aria-live="polite"></output>
+</form>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="river">
+      <path fill="var(--hill)" d="M0 104 70 49 103 64 175 21 217 50 248 41 320 88V144H0Z"/>
+      <path fill="var(--town)" d="M0 110 64 86 132 108 213 68 320 128V149H0Z"/>
+      <path fill="var(--paper)" d="M64 108v-23l10-7 10 7v23h4V75l11-8 11 8v33h4V95l11-8 11 8v13h9v-8l13-10 13 10v19H64Z"/>
+      <path fill="var(--ink2)" d="M71 88h5v9h-5zm25-9h6v12h-6zm26 17h5v6h-5zm31 7h6v8h-6zM0 130 72 106 117 115 207 98 320 116V200H0Z"/>
+      <path fill="var(--water)" d="M0 137q80-12 160 0t160 0v63H0Z"/>
+      <path d="M28 148h64m-46 6h81m-36 12h72m-20 17h57m32-38h64m-40 8h46" stroke="var(--paper)" stroke-width="2"/>
+      <path fill="var(--ink2)" d="M182 157h54l-9 7h-36z"/>
+      <path fill="var(--paper)" d="M209 152h-22l22-44zm4 0v-31l15 31z"/>
+    </g>
+  </defs>
+</svg>
+<div id="stage">
+<aside id="rail" hidden>App navigation</aside>
+<div id="host">
+<div id="page">
+  <header class="masthead">
+    <div class="band" data-region="masthead"><div class="container">
+      <div class="masthead-row block">
+        <a class="brand" href="#page">Tagus Editions</a>
+        <nav aria-label="Main" data-pt-label="Principal">
+          <ul>
+            <li><a href="#find" data-pt="Serigrafias">Prints</a></li>
+            <li><a href="#page" data-pt="Diário de bordo">Journal</a></li>
+            <li><a href="#page" data-pt="Visitas ao atelier">Studio visits</a></li>
+            <li><a href="#page" data-pt="Molduras">Framing</a></li>
+          </ul>
+        </nav>
+        <a class="button" href="#page" data-pt="Iniciar sessão">Sign in</a>
+      </div>
+    </div></div>
+  </header>
+  <main>
+    <div class="band" data-region="editorial"><div class="container">
+      <div class="intro block">
+        <div class="prose">
+          <div class="eyebrow" data-pt="Nova série">New series</div>
+          <h1 data-pt="Luz sobre o Tejo">Light on the Tagus</h1>
+          <p data-pt="Do convés de cima vê-se a primeira mancha de luz a avançar pelo muro junto ao rio. Chega às janelas da antiga alfândega no momento em que o barco larga do cais. Quando nos viramos para a cidade, a margem inteira já está iluminada e as casas brancas parecem recortadas em papel. Faço três esboços rápidos antes de chegarmos ao outro lado.">From the upper deck you can see the first patch of light move along the river wall. It reaches the windows of the old customs house just as the ferry pulls away. By the time we turn to face the city, the whole bank is lit up and the white houses look as if someone has cut them out of paper. I make three quick sketches before we reach the other side.</p>
+          <p data-pt="Cada serigrafia desta série parte de um desses esboços. Misturamos as cores à mão, imprimimos primeiro a mais clara e deixamos o papel a descoberto onde as velas e as fachadas apanham o sol. Todas as edições são numeradas e assinadas a lápis, e quase todas cabem debaixo do braço no caminho para casa.">Each print in this series starts from one of those sketches. We mix the colours by hand, print the lightest first and leave the paper bare where the sails and the house fronts catch the sun. Every edition is numbered and signed in pencil, and most are small enough to carry home under one arm.</p>
+          <ul>
+            <li data-pt="Impressas à mão em Cacilhas, em edições de quarenta, sobre papel de algodão de trezentos gramas, e entregues em toda a Europa no prazo de uma semana, embaladas entre dois cartões.">Printed by hand in Cacilhas in editions of forty on three hundred gram cotton paper, and delivered across Europe within a week, packed flat between two boards.</li>
+          </ul>
+          <p><span data-pt="Chave de arquivo">Archive key</span> <code>LisboaCacilhasPrimeiraTravessiaDeDezembroEdicaoLimitada</code></p>
+        </div>
+      </div>
+    </div></div>
+    <figure class="panorama">
+      <div class="media block" data-region="editorial">
+        <svg viewBox="0 0 960 150" role="img" aria-label="Three views of a sailboat passing white houses" data-pt-label="Três vistas de um veleiro a passar por casas brancas" style="--hill:#e69169;--town:#b65442;--paper:#fff1ca;--ink2:#273c48;--water:#458382">
+          <circle cx="570" cy="48" r="44" fill="#fff1ca"/>
+          <use href="#river" y="-35"/><use href="#river" transform="translate(640 -35) scale(-1 1)"/><use href="#river" x="640" y="-35"/>
+        </svg>
+      </div>
+      <figcaption class="band" data-region="editorial"><div class="container">
+        <p class="caption" data-pt="De Cacilhas a Lisboa, três estudos em ocre e verde.">Cacilhas to Lisbon, three studies in ochre and green.</p>
+      </div></figcaption>
+    </figure>
+    <div class="band" data-region="task"><div class="container">
+      <h2 class="task-title block" id="find" data-pt="Encontrar uma serigrafia">Find a print</h2>
+      <form class="filters block" role="search" aria-labelledby="find">
+        <div class="search cluster">
+          <label class="visually-hidden" for="query" data-pt="Pesquisar serigrafias">Search prints</label>
+          <input class="input" id="query" type="search" placeholder="Title or colour" data-pt-placeholder="Título ou cor">
+          <button class="button is-primary" type="submit" data-pt="Pesquisar">Search</button>
+        </div>
+        <div class="toggles buttons" role="group" aria-label="Filters" data-pt-label="Filtros">
+          <button class="button" type="button" aria-pressed="false" data-filter="dawn" data-pt="Luz da manhã">Dawn light</button>
+          <button class="button" type="button" aria-pressed="false" data-filter="signed" data-pt="Assinadas">Signed</button>
+          <button class="button" type="button" aria-pressed="false" data-filter="framed" data-pt="Com moldura">Framed</button>
+        </div>
+        <label class="sort"><span data-pt="Ordenar por">Sort by</span>
+          <select name="order">
+            <option data-pt="Mais recentes">Newest</option>
+            <option data-pt="Preço mais baixo">Lowest price</option>
+            <option data-pt="Título">Title</option>
+          </select>
+        </label>
+        <div class="applied cluster">
+          <p role="status" tabindex="-1"></p>
+          <ul class="buttons"></ul>
+        </div>
+      </form>
+      <div class="nested block"><div class="grid results"></div></div>
+      <nav class="pagination block" aria-label="Pages" data-pt-label="Páginas">
+        <p></p>
+        <ul class="buttons">
+          <li><button class="button" type="button" disabled data-pt="Anterior">Previous</button></li>
+          <li><button class="button" type="button" aria-current="page">1</button></li>
+          <li><button class="button" type="button">2</button></li>
+          <li><button class="button" type="button">3</button></li>
+          <li><button class="button" type="button" data-pt="Seguinte">Next</button></li>
+        </ul>
+      </nav>
+    </div></div>
+  </main>
+  <footer class="colophon">
+    <div class="band" data-region="footer"><div class="container">
+      <p class="block" data-pt="Tagus Editions · Rua do Ginjal, Cacilhas · Aberto de quinta a domingo">Tagus Editions · Rua do Ginjal, Cacilhas · Open Thursday to Sunday</p>
+    </div></div>
+  </footer>
+</div>
+</div>
+</div>
+<script src="page.js"></script>
+</body>
+</html>

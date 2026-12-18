@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-local-layouts>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How much room does an item need? · Alma studies</title>
+<link rel="stylesheet" href="../../alma.css">
+<link rel="stylesheet" href="scope.css">
+<style>
+  @font-face { font-family: Allo; src: url(../../dist/Allo.woff2) format("woff2"); font-weight: 100 900; font-display: swap }
+  body { padding: 1.5rem min(4%, 2rem) }
+  #settings, header, #credit, h1 { font: medium/1.5 system-ui, sans-serif }
+  h1 { font-size: 1.35em; font-weight: bold }
+  #settings, header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5em 1em }
+  #settings label, h2 { font-size: 1em; font-weight: 600; min-inline-size: 0 }
+  #settings :is(input, select, button) { font: inherit; max-inline-size: 100% }
+  input[type=number] { inline-size: 6em }
+  header { margin-block: 1.5em .75em }
+  header h2 { margin: 0 }
+  output { font-size: .9em; overflow-wrap: anywhere }
+  main { max-inline-size: 960px; margin-inline: auto }
+  .sample { --alma-gap: var(--space) }
+  .sample > figure { margin: 0 }
+  .sample img { display: block; width: 100%; aspect-ratio: 492 / 515; background: light-dark(#dce8fa, #243c59); border-radius: .4rem }
+  .sample figcaption { margin-top: .35em }
+  .sample .card { display: grid; align-content: space-between; gap: 1em; grid-template-columns: minmax(0, 1fr) }
+  .sample .card .button { justify-self: start }
+  [data-wrap] .sample .button { white-space: normal; max-inline-size: 100%; overflow-wrap: anywhere; min-height: 2.5em; height: auto }
+  .sample .input { min-inline-size: 0 }
+  .sample .cluster { margin-top: .5em }
+  .viewport { padding: .6rem; margin: -.6rem; overflow-x: auto }
+  .warning { color: light-dark(#942c19, #ffae99) }
+  #credit { font-size: .875em; margin-top: 1em }
+</style>
+<body>
+<h1>How much room does an item need?</h1>
+<form id="settings">
+  <label>Content <select name="kind"><option value="pt">Portuguese action</option><option value="save">English equivalent</option><option value="en">Short action</option><option value="photo">Photographs</option><option value="search">Field and button</option></select></label>
+  <label>Host, px <input name="size" type="number" min="160" max="3000" value="960"></label>
+  <label>Cards <select name="count"><option>2</option><option>4</option><option selected>6</option></select></label>
+  <label>Grid gap <select name="gap"><option>1.5rem</option><option>1rem</option></select></label>
+  <label>Root <select name="root"><option>100%</option><option>125%</option><option>200%</option></select></label>
+  <label>Typeface <select name="face"><option>Allo</option><option>System</option></select></label>
+  <label>Buttons <select name="buttons"><option>Wrap</option><option>Prototype</option></select></label>
+  <button type="button" id="load">Load NASA photos</button>
+</form>
+<p id="credit">Photographs use offline placeholders until you load the six images from NASA’s Gateway to Astronaut Photography of Earth.</p>
+<main data-wrap></main>
+<script>
+  const settings = document.querySelector('#settings')
+  const host = document.querySelector('main')
+  const photos = [
+    ['AS08-14-2383','Earthrise'], ['AS11-40-5903','Buzz Aldrin'], ['AS11-40-5878','Boot print'],
+    ['AS11-40-5875','Lunar flag'], ['AS17-148-22727','Blue Marble'], ['AS11-44-6551','Lunar horizon']
+  ]
+  const stops = ['Lisboa','Sintra','Cascais','Évora','Porto','Braga']
+  const choices = [[9,'Bulma minimum'], [14,'Alma default'], [18,'Action trial'], [21,'Field trial']]
+  const samples = choices.map(([min,title]) => {
+    const header = document.createElement('header')
+    header.innerHTML = '<h2>' + min + 'rem · ' + title + '</h2><output></output>'
+    const viewport = document.createElement('div')
+    viewport.className = 'viewport'
+    const sample = document.createElement('div')
+    sample.className = 'grid sample'
+    if (min !== 14) sample.style.setProperty('--alma-column-min', min + 'rem')
+    viewport.append(sample)
+    host.append(header, viewport)
+    return sample
+  })
+  let loadPhotos = false
+  function content(kind, i) {
+    const name = stops[i]
+    if (kind === 'photo') {
+      const [id,caption] = photos[i]
+      const url = 'https://eol.jsc.nasa.gov/DatabaseImages/ISD/lowres/' + id.split('-')[0] + '/' + id + '.JPG'
+      return '<figure><img alt="" referrerpolicy="no-referrer" ' + (loadPhotos ? 'src="'+url+'"' : '') + '><figcaption>' + caption + '</figcaption></figure>'
+    }
+    if (kind === 'search') return '<div><strong>' + name + '</strong><div class="cluster"><input class="input" aria-label="Search in ' +
+      name + '" placeholder="Find a trip"><button type="button" class="button">Search</button></div></div>'
+    const action = { pt:'Adicionar à minha coleção', save:'Add to my collection', en:'View details' }[kind]
+    return '<article class="card card-content"><strong>' + name + '</strong><button type="button" class="button" lang="' + (kind === 'pt' ? 'pt' : 'en') + '">' + action + '</button></article>'
+  }
+  function measure() {
+    return samples.map(sample => {
+      const first = sample.firstElementChild
+      const box = el => el.getBoundingClientRect()
+      const across = [...sample.children].filter(el => box(el).top === box(first).top).length
+      const button = first.querySelector('button')
+      const input = first.querySelector('input')
+      const pad = parseFloat(getComputedStyle(first).paddingInlineStart)
+      const inner = box(first).width - 2*pad
+      const below = input && box(button).top >= box(input).bottom
+      const wrapped = button && box(button).height > 2.5*parseFloat(getComputedStyle(button).fontSize)+1
+      const excess = button ? Math.max(0,box(button).width-inner) : 0
+      const overflow = sample.scrollWidth > sample.clientWidth + 1
+      const status = [across + ' × ' + Math.round(box(first).width) + 'px']
+      if (pad) status.push(Math.round(inner)+'px inside')
+      if (wrapped) status.push('Label wraps')
+      if (input) status.push(below ? 'Button below' : 'Button beside')
+      if (excess > .5) status.push('Exceeds interior by ' + Math.round(excess) + 'px')
+      if (overflow) status.push('Overflow')
+      const out = sample.parentElement.previousElementSibling.querySelector('output')
+      out.classList.toggle('warning', overflow || excess > .5)
+      out.value = status.join(' · ')
+      return {across, inner, width:box(first).width, height:box(sample).height, action:button && box(button).width,
+        below, wrapped, excess, overflow}
+    })
+  }
+  function show() {
+    const {size,kind,count,root,gap,face,buttons} = Object.fromEntries(new FormData(settings))
+    document.documentElement.style.fontSize = root
+    host.style.maxInlineSize = Math.max(160,Number(size))+'px'
+    host.style.setProperty('--space',gap)
+    host.style.setProperty('--alma-font',face === 'Allo' ? 'Allo, system-ui, sans-serif' : 'system-ui, sans-serif')
+    host.style.fontFamily = 'var(--alma-font)'
+    host.toggleAttribute('data-wrap',buttons==='Wrap')
+    for (const sample of samples) sample.innerHTML = Array.from({length:Number(count)},(_,i)=>content(kind,i)).join('')
+    return measure()
+  }
+  document.querySelector('#load').addEventListener('click', () => {
+    loadPhotos = true
+    settings.elements.kind.value = 'photo'
+    show()
+  })
+  settings.addEventListener('input', event => {
+    if (event.target.name !== 'size') return show()
+    host.style.maxInlineSize = Math.max(160,Number(event.target.value))+'px'
+    measure()
+  })
+  settings.addEventListener('submit', event => event.preventDefault())
+  new ResizeObserver(measure).observe(host)
+  show()
+  document.fonts.ready.then(measure)
+</script>
+</body>
+</html>

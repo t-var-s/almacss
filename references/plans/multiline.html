@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" data-local-layouts>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which edges should line up? · Alma studies</title>
+<link rel="stylesheet" href="../../alma.css">
+<link rel="stylesheet" href="scope.css">
+<style>
+  @font-face { font-family: Allo; src: url(../../dist/Allo.woff2) format("woff2"); font-weight: 100 900; font-display: swap }
+  body { padding: 1.5rem min(4%, 2rem) 4rem }
+  header, form, h2, output { font: medium/1.5 system-ui, sans-serif }
+  h1 { font-size: 1.5em }
+  form, .heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5em 1em }
+  form { margin-top: 1em }
+  input, select { font: inherit }
+  input[type=number] { width: 6em }
+  main { margin: auto; container: itinerary / inline-size; max-inline-size: 1000px }
+  .heading { margin-top: 2rem; justify-content: space-between }
+  h2 { font-weight: 650 }
+  output { font-size: .9em; overflow-wrap: anywhere }
+  .example { padding-block: .5rem; --space: 1.5rem }
+  .example :is(.grid,.columns) { --alma-gap: var(--space) }
+  .example .stop { min-inline-size: 0; overflow-wrap: anywhere; margin: 0; font-weight: 650 }
+  .stop small { display: block; font-size: .875em; font-weight: 500; margin-bottom: .25em }
+  [data-day="Sat"] { --alma-color: #ffe4cf }
+  [data-day="Sun"] { --alma-color: #d6e8fe }
+  [data-break] :is(#flat, #auto) > [data-index="3"] { grid-column-start: 1 }
+
+  /* Two equal halves within each day. The two shorter visits form a pair. */
+  .pairs { display: grid; gap: var(--space) }
+  .pairs > .grid { --alma-column-min: calc(2 * 14rem + var(--space)) }
+
+  /* One shared set of lines for all days. Keep the final feature in the last half. */
+  .shared { display: grid; gap: var(--space); grid-template-columns: minmax(0, 1fr) }
+  .shared > section { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; row-gap: var(--space) }
+  @container itinerary (inline-size >= 29.5rem) {
+    .shared { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    .shared .feature { grid-column: 1 / -1 }
+  }
+  @container itinerary (inline-size >= 60.5rem) {
+    .shared { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+    .shared .feature { grid-column: span 2 }
+    .shared section:last-child .feature { grid-column: -3 / -1 }
+  }
+</style>
+<body>
+<header>
+  <h1>Which edges should line up?</h1>
+  <p>Two days in Lisbon. Remove the Saturday garden visit and follow the first Sunday stop.</p>
+  <form id="options">
+    <label>Host limit, px <input type="number" name="size" min="160" max="3000" value="1000"></label>
+    <label><input type="checkbox" name="omit" checked> Omit garden</label>
+    <label><input type="checkbox" name="newRow"> Start Sunday on a new row in both lists</label>
+    <label>Root <select name="root"><option>100%</option><option>125%</option><option>200%</option></select></label>
+    <label>Local text <select name="local"><option>100%</option><option>125%</option></select></label>
+    <label>Gap <select name="gap"><option>1.5rem</option><option>1rem</option><option>2rem</option></select></label>
+    <label>Names <select name="copy"><option>Short</option><option>Long</option></select></label>
+  </form>
+</header>
+<main>
+  <div class="heading"><h2>Prototype · Four tracks, one list</h2><output></output></div>
+  <div class="example"><div class="columns is-multiline" id="flat"></div></div>
+  <div class="heading"><h2>Collection · Equal cards, one list</h2><output></output></div>
+  <div class="example"><div class="grid" id="auto"></div></div>
+  <div class="heading"><h2>Nested grids · Each day owns its pairs</h2><output></output></div>
+  <div class="example"><div class="pairs" id="pairs"></div></div>
+  <div class="heading"><h2>Subgrid · Each day shares the same lines</h2><output></output></div>
+  <div class="example"><div class="shared" id="shared"></div></div>
+</main>
+<script>
+  const options = document.querySelector('#options')
+  const host = document.querySelector('main')
+  const visits = [
+    ['Sat','10:00','Museum','National Museum of Ancient Art'],
+    ['Sat','13:00','Lunch','Lunch by the Estrela Basilica'],
+    ['Sat','15:00','Garden','Estrela Garden and bandstand'],
+    ['Sun','09:00','Market','Ribeira market and food hall'],
+    ['Sun','11:00','Tiles','Traditional tile workshop'],
+    ['Sun','15:00','River cruise','Afternoon cruise on the Tagus']
+  ]
+  const layouts = [...host.querySelectorAll('.example > div')]
+  function build() {
+    const {size,root,local,gap,copy,omit,newRow} = Object.fromEntries(new FormData(options))
+    host.toggleAttribute('data-break',Boolean(newRow))
+    document.documentElement.style.fontSize = root
+    host.style.maxInlineSize = Math.max(160,Number(size))+'px'
+    host.style.fontSize = local
+    function card(i, column=false) {
+      const [day,time,short,long] = visits[i]
+      const role = i===0 || i===5 ? ' feature is-half' : ''
+      return '<div class="stop card card-content'+role+(column?' column':'')+'" data-index="'+i+'" data-day="'+day+'"'+
+        (omit && i===2?' hidden':'')+'><small>'+day+' · '+time+'</small>'+(copy==='Long'?long:short)+'</div>'
+    }
+    const group = (a,b) => '<div class="grid">'+card(a)+card(b)+'</div>'
+    for (const el of layouts) {
+      el.parentElement.style.setProperty('--space',gap)
+      if (el.id==='pairs' || el.id==='shared') {
+        const pair = el.id==='pairs'
+        el.innerHTML = '<section aria-label="Saturday" class="'+(pair?'grid':'')+'">'+card(0)+(pair?group(1,2):card(1)+card(2))+
+          '</section><section aria-label="Sunday" class="'+(pair?'grid':'')+'">'+(pair?group(3,4):card(3)+card(4))+card(5)+'</section>'
+      } else el.innerHTML = visits.map((_,i)=>card(i,el.id==='flat')).join('')
+    }
+    return measure()
+  }
+  function measure() {
+    return Object.fromEntries(layouts.map(el=>{
+      const frame = el.getBoundingClientRect()
+      const cells = [...el.querySelectorAll('.stop:not([hidden])')].map(item=>{
+        const rect = item.getBoundingClientRect()
+        return {id:Number(item.dataset.index), x:rect.left-frame.left, y:rect.top-frame.top, w:rect.width,
+          overflow:item.scrollWidth>item.clientWidth+1}
+      })
+      const rows = new Set(cells.map(cell=>cell.y)).size
+      const mixed = cells.some(cell=>cell.id<3 && cell.y===cells.find(c=>c.id===3).y)
+      const smallest = Math.min(...cells.map(c=>c.w))
+      el.parentElement.previousElementSibling.querySelector('output').value = Math.round(frame.width)+'px · '+rows+
+        ' rows · narrowest '+Math.round(smallest)+'px'+(mixed?' · days share a row':'')
+      return [el.id,{cells,rows,mixed,smallest,overflow:el.scrollWidth>el.clientWidth+1 || cells.some(c=>c.overflow)}]
+    }))
+  }
+  options.addEventListener('input',build)
+  options.addEventListener('submit',event=>event.preventDefault())
+  new ResizeObserver(measure).observe(host)
+  build()
+  document.fonts.ready.then(measure)
+</script>
+</body>
+</html>
