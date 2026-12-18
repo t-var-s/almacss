@@ -135,6 +135,38 @@ expectations:
 
   # Layout
 
+  - id: container-width
+    title: The container centres content within its parent
+    grounded_in: [implementations.md#spacing-and-composition]
+    status: ready
+    expectation: >-
+      A container fills the available inline space up to 60rem. Above the cap,
+      the two outside inline margins are equal. Changing the root font size
+      changes the cap. The container adds no padding.
+
+  - id: layout-gap
+    title: Layout spacing is independent of card padding and ordinary block spacing
+    grounded_in: [specifications.md#layout, implementations.md#spacing-and-composition]
+    status: ready
+    expectation: >-
+      A stack places items vertically in document order. Stacks, clusters and
+      columns default to --alma-space. Button groups default to 0.75rem.
+      Setting --alma-gap on an ancestor changes the gap of all these layouts.
+      A local override affects only its subtree. Zero is a valid gap. Direct
+      children have no extra block margins. Card padding and heading margins
+      inside ordinary cards are unaffected.
+
+  - id: cluster-wrap
+    title: A cluster wraps an action beside a flexible input
+    grounded_in: [specifications.md#layout, implementations.md#spacing-and-composition]
+    status: ready
+    expectation: >-
+      With enough room, a cluster centres controls across the line and a direct
+      input fills the space left by the action and the gap. If the action's
+      natural width plus the gap and a 14rem input exceed the available width,
+      the action moves below the input, which fills its line. Source order
+      and native form behaviour are preserved.
+
   - id: columns-grid
     title: Columns use CSS Grid
     grounded_in: [specifications.md#layout]
@@ -167,16 +199,16 @@ expectations:
       In a plain row above the stacking threshold with one to twelve visible columns
       and one is-half, the half measures (row width minus one gap) / 2 within
       1px, including when alone. Unsized neighbours divide the rest equally
-      after the remaining gaps. This holds for different values of --alma-space
-      on the row, any position of the half, and live hiding and restoring of
-      neighbours.
+      after the remaining gaps. This holds for different values of --alma-gap
+      or its --alma-space fallback, any position of the half, and live hiding
+      and restoring of neighbours.
 
   - id: columns-gap-length
     title: A half uses the same gap as its row
     grounded_in: [implementations.md#column-tracks, implementations.md#browser-support]
     status: ready
     expectation: >-
-      With property registration, a nonnegative length set through --alma-space
+      With property registration, a nonnegative length set through --alma-gap
       on the row resolves there. Changing the half’s font size or line height
       leaves its width unchanged for em and lh gaps. A 900px row with 16px
       text, a line height of 1.5 and a 1lh gap gives a 438px half even when

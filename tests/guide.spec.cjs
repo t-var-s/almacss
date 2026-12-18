@@ -5,6 +5,8 @@ const css = readFileSync(require.resolve('../alma.css'), 'utf8')
 test('copyable HTML matches each live example, including edits', async ({ page }) => {
   await page.locator('.picker input').fill('#5432ff')
   await expect(page.locator('#colours .source').first()).toContainText('#5432ff')
+  await page.locator('#gap').fill('0.5')
+  await expect(page.locator('#composition .source')).toContainText('--alma-gap: 0.5rem')
   expect(await page.locator('.preview').evaluateAll(examples => examples.every(example => {
     const parsed = document.createElement('template')
     parsed.innerHTML = example.nextElementSibling.querySelector('code').textContent
@@ -95,8 +97,14 @@ test('guide styles do not leak into copyable examples', async ({ page }) => {
   const differences = await page.evaluate(() => {
     document.querySelector('details').open = true
     const examples = [...document.querySelectorAll('.preview')]
+    // Keep the content widths fixed when removing the guide's gutters.
+    // Otherwise centred containers legitimately gain automatic margins.
+    const widths = examples.map(example => {
+      const style = getComputedStyle(example)
+      return example.getBoundingClientRect().width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+    })
     const properties = ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'color',
-      'backgroundColor', 'borderRadius', 'display', 'margin', 'padding', 'boxSizing']
+      'backgroundColor', 'borderRadius', 'display', 'margin', 'padding', 'boxSizing', 'gap', 'flexWrap']
     function measure() {
       return examples.flatMap(example => [...example.querySelectorAll('*')].map(element => {
         const style = getComputedStyle(element)
@@ -105,6 +113,7 @@ test('guide styles do not leak into copyable examples', async ({ page }) => {
     }
     const before = measure()
     document.querySelector('style').sheet.disabled = true
+    examples.forEach((example, i) => example.style.width = widths[i] + 'px')
     return measure().flatMap((plain, i) => plain === before[i] ? [] : [{ plain, guide: before[i] }])
   })
   expect(differences).toEqual([])
@@ -130,7 +139,7 @@ test('normalisation, control heights and reduced motion', async ({ page }) => {
 
 test('mobile navigation reaches each example and the source link opens Alma', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 790 })
-  for (const section of ['buttons', 'columns', 'properties', 'html']) {
+  for (const section of ['buttons', 'composition', 'columns', 'properties', 'html']) {
     const link = page.locator(`.nav a[href="#${section}"]`)
     await link.click()
     await expect(link).toHaveAttribute('aria-current', 'location')

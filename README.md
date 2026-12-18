@@ -13,6 +13,8 @@ To use the prototype in a project, copy [alma.css](alma.css) and the styleguide 
 
 Set --alma-color on a component or section to change its colour. The [property reference](styleguide.html#properties) lists the available custom properties. The [draft specification](references/specifications.md) describes the longer-term goals.
 
+For layout, use a container to centre the page, a stack to space items vertically and a cluster to wrap a row of controls. Try the [live gap control](styleguide.html#composition) to change the space between items while keeping card padding intact.
+
 ## Working on Alma
 
 Alma is developed from three documents in [references](references): the specification, the [implementation notes](references/implementations.md) and the expectations in [tests.yaml](references/tests.yaml). Explorations and plans live in [references/plans](references/plans). [UPSTREAMS.yaml](UPSTREAMS.yaml) records the projects that inform Alma.

@@ -14,6 +14,18 @@ All of Alma lives in cascade layers, declared once at the top of the stylesheet 
 
 Colours and other tokens are changed through public custom properties instead, as described under custom property names.
 
+## Spacing and composition
+
+The [composition example](../styleguide.html#composition) combines three independent layout classes. They can share an element with an existing component. The cards in the example are themselves columns.
+
+- A container uses the available inline size up to 60rem and centres itself with automatic inline margins. It adds no padding. Put page gutters on its parent or supply padding on the container.
+- A stack uses one Grid track sized with minmax(0, 1fr). It places items in document order and keeps them at the start if extra height is available.
+- A cluster uses [wrapping Flexbox](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/flex-wrap) with centred cross-axis alignment. A direct input with the input class starts at 14rem and grows or shrinks to fit. A button uses its natural width. When the pair cannot fit together, the input fills its line and the action moves to the next.
+
+Set --alma-gap to a single nonnegative length on a layout or an enclosing section. It inherits into nested layouts. Override it locally or set it to initial to restore that layout’s default. Stacks, clusters and columns fall back to --alma-space (1.5rem). Button groups retain their 0.75rem default. Only --alma-space controls card padding and ordinary block spacing.
+
+[Margins can add to a Grid or Flexbox gap](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/gap). Stacks, clusters, columns and button groups clear block margins on their direct children. A heading inside a card keeps its usual margin unless that card is itself a layout. Author margins still win through the cascade. The [composition checks](../tests/composition.spec.cjs) measure visible edges, including zero gaps, rather than relying on computed gap alone.
+
 ## Column tracks
 
 Each [columns row](../styleguide.html#columns) is a named inline-size container. Its direct children span the full grid by default, stacking in document order. Grid places them side by side only when the row’s content width exceeds max(48em, 48rem). The query uses the larger of the row and root font sizes. With both at 16px, the row stacks through 768px. Increasing either to 20px raises the threshold to 960px. A nested row makes its own decision. Page gutters, sidebars and card padding all reduce the space available to the row. Inline-size containment removes the intrinsic width supplied by the children. A default inline size of 100% gives the row a starting width inside a flex parent, where it can shrink alongside a sibling.
@@ -23,7 +35,7 @@ Each [columns row](../styleguide.html#columns) is a named inline-size container.
 - Two visible halves use a two-track grid so further items wrap in document order. The :has() selector only detects this case. It does not calculate widths.
 - With is-multiline, four shared tracks take precedence. An is-half item spans two tracks, and an incomplete row leaves its unused tracks empty. This preserves alignment across rows with different content.
 
-Set --alma-space on the row to a nonnegative CSS length, such as 1.5rem or 1lh. Grid and the half calculation share the private --_alma-column-gap property. Its [@property registration](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@property) uses an inherited length so the row resolves the gap once. A child with a different font size or line height inherits that computed length. Only the gap is typed. The public spacing property can still resolve locally for card padding and block margins. Changing column-gap alone bypasses the half calculation. See the [unit experiments](plans/layout.md#choosing-units).
+Use --alma-gap on the row to set a gap such as 1rem or 1lh independently of padding. Grid and the half calculation share the private --_alma-column-gap property. Its [@property registration](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@property) uses an inherited length so the row resolves the gap once. A child with a different font size or line height inherits that computed length. Both public properties remain untyped so each layout resolves relative lengths in its own context. Changing column-gap alone bypasses the half calculation. See the [unit experiments](plans/layout.md#choosing-units).
 
 ## Choosing CSS units
 
@@ -84,9 +96,9 @@ All three engines gave the unclassed text input a 16px font and 24px line height
 
 ## Styleguide tooling
 
-[styleguide.html](../styleguide.html) and [alma.css](../alma.css) form the portable prototype. Open the HTML directly or copy both files together. There are no other required assets. The examples are ordinary HTML inside preview containers. The guide’s inline script displays their markup, handles copying, tracks navigation and changes the scheme or example colour. The stylesheet and examples render with scripting disabled.
+[styleguide.html](../styleguide.html) and [alma.css](../alma.css) form the portable prototype. Open the HTML directly or copy both files together. There are no other required assets. The examples are ordinary HTML inside preview containers. The guide’s inline script displays their markup, handles copying, tracks navigation and changes the scheme, example colour or layout gap. The stylesheet and examples render with scripting disabled.
 
-A browser test disables the guide’s inline styles and checks that typography, colours, box model and display stay the same inside each example. A layout needed by an example belongs in the copied markup. For example, the buttons class supplies Flexbox wrapping and gaps.
+A browser test holds the preview content widths fixed, disables the guide’s inline styles and checks that typography, colours, box model and display stay the same inside each example. A layout needed by an example belongs in the copied markup. For example, the buttons class supplies Flexbox wrapping and gaps.
 
 ### Iterating in the browser
 

@@ -94,7 +94,7 @@ test('a half uses the gap measured on its row even with different child typograp
     el.firstElementChild.style.cssText = 'font: 24px/2 sans-serif'
   })
   for (const [space, gap] of [['1lh', 24], ['2em', 32], ['0', 0]]) {
-    await row.evaluate((el, space) => el.style.setProperty('--alma-space', space), space)
+    await row.evaluate((el, space) => el.style.setProperty('--alma-gap', space), space)
     const [half, next, last] = await boxes(row)
     expect(next.left - half.right).toBeCloseTo(gap, 0)
     expect(half.width).toBeCloseTo((900 - gap) / 2, 0)

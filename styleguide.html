@@ -25,7 +25,7 @@
       position: sticky; top: 0; z-index: 3;
       background: var(--paper); border-bottom: 1px solid var(--line);
     }
-    .bar > div, .brand, .actions, .switch, .source-link, .intro, .nav a, .copy, .picker {
+    .bar > div, .brand, .actions, .switch, .source-link, .intro, .nav a, .copy, .picker, .spacing {
       display: flex; align-items: center;
     }
     .bar > div { height: var(--top); justify-content: space-between }
@@ -103,9 +103,10 @@
     }
     .wide { grid-template-columns: 1fr }
     .wide .source { border: 0; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px }
-    .picker { margin-top: 18px; gap: 12px; font-size: 14px }
+    .picker, .spacing { margin-top: 18px; gap: 12px; font-size: 14px }
     .picker input { cursor: pointer; width: 42px; height: 32px; padding: 1px 3px; border: 1px solid var(--line); border-radius: 6px; background: var(--alma-page) }
-    .picker output { font: 13px var(--alma-mono); color: var(--muted) }
+    .picker output, .spacing output { font: 13px var(--alma-mono); color: var(--muted) }
+    .spacing input { accent-color: var(--hot); cursor: pointer; margin: 0; width: min(14rem, 42%); min-width: 0 }
     .tokens { display: grid; grid-template-columns: max-content 1fr; margin-top: 24px; font-size: 15px }
     .tokens > * { margin: 0; padding: 12px 12px 12px 0; border-top: 1px solid var(--line) }
     .tokens dt { font: 14px/1.65 var(--alma-mono); color: var(--hot) }
@@ -185,6 +186,7 @@
       <a href="#inputs"><svg class="icon" viewBox="0 0 24 24"><path d="M13 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9m6 0h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1M16 3v18m-2-18h4m-4 18h4M6 12h4"/></svg>Inputs</a>
       <a href="#cards"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 10h18M7 15h5"/></svg>Cards</a>
       <b>Layout</b>
+      <a href="#composition"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="6" rx="1.5"/><rect x="3" y="13" width="7" height="8" rx="1.5"/><rect x="14" y="13" width="7" height="8" rx="1.5"/></svg>Composition</a>
       <a href="#columns"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M10 3v18m5-18v18"/></svg>Columns</a>
       <b>Reference</b>
       <a href="#properties"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>CSS properties</a>
@@ -319,6 +321,37 @@
           </div>
         </div>
       </section>
+      <section class="chapter" id="composition">
+        <h2>Composition</h2>
+        <p class="note">A <code>container</code> centres content and limits its width to 60rem. A <code>stack</code> places items vertically. A <code>cluster</code> wraps a row of items onto new lines.</p>
+        <p class="note">Adjust <code>--alma-gap</code> on the stack. The columns and cluster inherit it. Card padding stays the same.</p>
+        <div class="spacing">
+          <label for="gap">Gap</label>
+          <input type="range" id="gap" min="0" max="3" step="0.25" value="1">
+          <output for="gap">1rem</output>
+        </div>
+        <div class="example wide">
+          <div class="preview">
+            <section class="container stack" style="--alma-gap: 1rem">
+              <h3>A weekend in Lisbon</h3>
+              <div class="columns">
+                <article class="column card card-content" style="--alma-color: #ffdbbd">
+                  <h4>Saturday</h4>
+                  <p>Take the ferry to Cacilhas and walk along the river to the old warehouses.</p>
+                </article>
+                <article class="column card card-content" style="--alma-color: #dad3ff">
+                  <h4>Sunday</h4>
+                  <p>Ride the tram to Belém for warm custard tarts.</p>
+                </article>
+              </div>
+              <form class="cluster">
+                <input class="input" aria-label="Trip note" value="Pack a picnic for the ferry">
+                <button class="button is-primary" type="reset">Reset note</button>
+              </form>
+            </section>
+          </div>
+        </div>
+      </section>
       <section class="chapter" id="columns">
         <h2>Columns</h2>
         <p class="note">Columns share the available width equally. Give one column <code>is-half</code> and its neighbours share the rest. Columns stack until the row is wider than <code>max(48em, 48rem)</code>. Increasing the row’s or the page’s font size gives the text more room.</p>
@@ -339,9 +372,9 @@
         <p class="note">Each nested row measures its own space. The name fields can stack while the email field stays alongside them. The outer gap is one line of the row’s text (<code>1lh</code>). The inner gap is <code>1rem</code>.</p>
         <div class="example wide">
           <div class="preview">
-            <div class="columns" style="--alma-space: 1lh">
+            <div class="columns" style="--alma-gap: 1lh">
               <div class="column is-half">
-                <div class="columns" style="--alma-space: 1rem">
+                <div class="columns" style="--alma-gap: 1rem">
                   <label class="column">First name<input class="input" autocomplete="given-name"></label>
                   <label class="column">Last name<input class="input" autocomplete="family-name"></label>
                 </div>
@@ -383,7 +416,8 @@
           <dt>--alma-border</dt><dd>Control border</dd>
           <dt>--alma-focus</dt><dd>Focus ring and inline links</dd>
           <dt>--alma-radius</dt><dd>Corner radius of controls. Cards use twice this value.</dd>
-          <dt>--alma-space</dt><dd>Block spacing, column gaps and card padding. Use a nonnegative length. Column gaps resolve on the row.</dd>
+          <dt>--alma-space</dt><dd>Block spacing, card padding and the default layout gap. Defaults to 1.5rem.</dd>
+          <dt>--alma-gap</dt><dd>Space between items in stacks, clusters, columns and button groups. Use a nonnegative length. Nested layouts inherit it. Button groups default to 0.75rem.</dd>
         </dl>
       </section>
     </main>
@@ -437,6 +471,15 @@
       picker.nextElementSibling.value = picker.value
       const preview = document.querySelector('#colours .preview')
       preview.querySelector('button').style.setProperty('--alma-color', picker.value)
+      showSource(preview)
+    }
+
+    const gap = document.querySelector('#gap')
+    gap.oninput = () => {
+      const value = gap.value + 'rem'
+      gap.nextElementSibling.value = value
+      const preview = document.querySelector('#composition .preview')
+      preview.querySelector('.stack').style.setProperty('--alma-gap', value)
       showSource(preview)
     }
 
