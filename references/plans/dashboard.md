@@ -133,7 +133,7 @@ Agreed on 18 December 2026 and recorded in the [review plan](css-review.md#later
 
 1. **The split.** Alma keeps a small dedicated row for sized items among changing neighbours.
 2. **The narrow rule.** Items wrap one at a time above a minimum the row can set. The fixed 48rem goes. Stacking all at once was the alternative.
-3. **The mechanism.** The row is a flex line. The specification's sentence that columns use Grid needs its owner's change.
+3. **The mechanism.** The row is a flex line. The specification's Layout section was changed to match, with its owner's approval.
 4. **The sizes.** Bulma's names for a half, thirds and quarters through one formula. Fifths and twelfths are left out.
 
 The [follow-up on everyday rows](rows.md) tested the first choice where positions are known. It found a class is a convenience there.

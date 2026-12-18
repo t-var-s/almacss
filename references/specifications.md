@@ -25,9 +25,9 @@ Alma is an independent project under the [MIT licence](../LICENSE). It has no de
 
 ## Layout
 
-Columns use CSS Grid. Columns without a specified width share their row equally, and sized columns take a fraction of the row, as in Bulma. Items that occupy the same tracks should line up across rows, even when their content differs in length. On narrow screens, columns should be able to stack in document order.
+Use CSS Grid where items should line up across rows. A collection fits as many equal columns as its width allows, and items in the same column share their edges even when their content differs in length.
 
-Use Flexbox for one-dimensional groups that wrap naturally, such as a row of buttons or tags. Each line can distribute its own space independently.
+Use Flexbox for one-dimensional groups that wrap naturally. Columns are such a group. Columns without a specified width share their row equally, and sized columns take a fraction of the row, as in Bulma. A column that would become too narrow moves to the next line, so on narrow screens columns stack in document order. A row of buttons or tags wraps the same way at its items' natural widths. Each line distributes its own space independently.
 
 ## Accessibility and appearance
 
@@ -44,13 +44,13 @@ The styleguide is how the current look of the framework is validated. Alma’s o
 
 The styleguide uses Alma the way an author would. Its pages link the same stylesheet an author would link. Styles for the styleguide’s own layout must not change how Alma’s elements and components look, and that layout uses Alma’s own components where it can. Any scripts or build tools the styleguide needs belong to the documentation and never become a requirement for using Alma.
 
-The styleguide also demonstrates the promises in this specification: a local override that changes just one card, a custom colour that stays readable on hover and when pressed, and columns that stay aligned as the available width changes. The same pages serve as the test pages for the browser checks and for comparing proportions with Bulma 1.0.4, using the same font on both sides.
+The styleguide also demonstrates the promises in this specification: a local override that changes just one card, a custom colour that stays readable on hover and when pressed, and a grid that stays aligned as the available width changes. The same pages serve as the test pages for the browser checks and for comparing proportions with Bulma 1.0.4, using the same font on both sides.
 
 The styleguide starts as a single page and can grow into several pages as Alma covers more components.
 
 ### First version
 
-The first version of the styleguide covers a button, a text input, a card and a multi-row column layout. These examples are a proposed starting point. The first release may cover a different set of components.
+The first version of the styleguide covers a button, a text input, a card, a row of columns and a grid. These examples are a proposed starting point. The first release may cover a different set of components.
 
 ## Building your own Alma with an agent
 
