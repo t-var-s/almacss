@@ -17,3 +17,6 @@ test-results/
 playwright-report/
 blob-report/
 .playwright-cli/
+
+# Private inspiration library, kept local
+inspiration/
