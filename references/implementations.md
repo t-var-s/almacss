@@ -22,9 +22,9 @@ The [composition example](../styleguide.html#composition) combines three indepen
 - A stack uses one Grid track sized with minmax(0, 1fr). It places items in document order and keeps them at the start if extra height is available.
 - A cluster uses [wrapping Flexbox](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/flex-wrap) with centred cross-axis alignment. A direct input with the input class starts at 14rem and grows or shrinks to fit. A button uses its natural width. When the pair cannot fit together, the input fills its line and the action moves to the next.
 
-Set --alma-gap to a single nonnegative length on a layout or an enclosing section. It inherits into nested layouts. Override it locally or set it to initial to restore that layout’s default. Stacks, clusters and columns fall back to --alma-space (1.5rem). Button groups retain their 0.75rem default. Only --alma-space controls card padding and ordinary block spacing.
+Set --alma-gap to a single nonnegative length on a layout or an enclosing section. It inherits into nested layouts. Override it locally or set it to initial to restore that layout’s default. Stacks, clusters, columns and grids fall back to --alma-space (1.5rem). Button groups retain their 0.75rem default. Only --alma-space controls card padding and ordinary block spacing.
 
-[Margins can add to a Grid or Flexbox gap](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/gap). Stacks, clusters, columns and button groups clear block margins on their direct children. A heading inside a card keeps its usual margin unless that card is itself a layout. Author margins still win through the cascade. The [composition checks](../tests/composition.spec.cjs) measure visible edges, including zero gaps, rather than relying on computed gap alone.
+[Margins can add to a Grid or Flexbox gap](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/gap). Stacks, clusters, columns, grids and button groups clear block margins on their direct children. A heading inside a card keeps its usual margin unless that card is itself a layout. Author margins still win through the cascade. The [composition checks](../tests/composition.spec.cjs) measure visible edges, including zero gaps, rather than relying on computed gap alone.
 
 ## Column tracks
 
@@ -36,6 +36,14 @@ Each [columns row](../styleguide.html#columns) is a named inline-size container.
 - With is-multiline, four shared tracks take precedence. An is-half item spans two tracks, and an incomplete row leaves its unused tracks empty. This preserves alignment across rows with different content.
 
 Use --alma-gap on the row to set a gap such as 1rem or 1lh independently of padding. Grid and the half calculation share the private --_alma-column-gap property. Its [@property registration](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@property) uses an inherited length so the row resolves the gap once. A child with a different font size or line height inherits that computed length. Both public properties remain untyped so each layout resolves relative lengths in its own context. Changing column-gap alone bypasses the half calculation. See the [unit experiments](plans/layout.md#choosing-units).
+
+## Auto-fitting grid
+
+Use the [grid class](../styleguide.html#grid) for a collection whose column count depends on the space each item needs. Put items directly inside the grid. Use columns for a deliberate split such as a half beside two equal neighbours.
+
+The preferred minimum is 14rem so it scales with the root text size. Set --alma-column-min to a positive length on a grid or an ancestor to suit the content. The [minmax()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/minmax) minimum is capped at 100% so even a narrow sidebar gets one full-width track. A maximum of 1fr distributes spare space evenly.
+
+With a 16px root and the default 1.5rem gap, two 224px tracks fit at 472px, three at 720px and four at 968px. These widths follow from the minimum and gap. The grid needs no breakpoint. In [repeat()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/repeat), auto-fit collapses tracks that are empty across the entire grid. Two cards can therefore fill a wide row. With five cards in three columns, the last two stay aligned with the first two above them. The [grid checks](../tests/grid.spec.cjs) exercise both cases, live resizing and nested content.
 
 ## Choosing CSS units
 
@@ -96,7 +104,7 @@ All three engines gave the unclassed text input a 16px font and 24px line height
 
 ## Styleguide tooling
 
-[styleguide.html](../styleguide.html) and [alma.css](../alma.css) form the portable prototype. Open the HTML directly or copy both files together. There are no other required assets. The examples are ordinary HTML inside preview containers. The guide’s inline script displays their markup, handles copying, tracks navigation and changes the scheme, example colour or layout gap. The stylesheet and examples render with scripting disabled.
+[styleguide.html](../styleguide.html) and [alma.css](../alma.css) form the portable prototype. Open the HTML directly or copy both files together. There are no other required assets. The examples are ordinary HTML inside preview containers. The guide’s inline script displays their markup, handles copying, tracks navigation and changes the scheme, example colour, layout gap or column minimum. The width slider resizes only the grid preview frame so its pixel measurement stays out of the copied HTML. The stylesheet and examples render with scripting disabled.
 
 A browser test holds the preview content widths fixed, disables the guide’s inline styles and checks that typography, colours, box model and display stay the same inside each example. A layout needed by an example belongs in the copied markup. For example, the buttons class supplies Flexbox wrapping and gaps.
 

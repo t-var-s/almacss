@@ -1,30 +1,24 @@
 # Layout exploration
 
-17 December 2026 · Prototype for review
+Updated 18 December 2026 · Prototype for review
 
-Open the [layout study](layout.html) from disk. On a wide screen, enter 720 in the width field and switch between Current and Proposed. Then try the sidebar at 960 and 1080. The browser stays the same width throughout. Each example reports its first row of item widths, excluding gaps, and flags horizontal overflow.
+Open the [layout study](layout.html) from disk. On a wide screen, enter 720 in the width field and switch between Basic and Custom. Then try the sidebar at 960 and 1080. The browser stays the same width throughout. Each example reports its first row of item widths, excluding gaps, and flags horizontal overflow.
 
-The page links [Alma](../../alma.css) followed by the [experimental rules](layout.css) in the same component layer. Current disables the second sheet and restores the closest existing markup. It uses multiline columns for the cards and plain columns for search, and removes authored tracks and spans. View HTML shows the selected version. The coloured blocks and form panel are measuring aids styled by the page. Only the controls, measurements and source views need JavaScript.
+Both versions use [Alma](../../alma.css). Basic uses multiline columns for the cards and leaves out authored tracks and spans. Custom uses the grid class for the collection and native Grid declarations for bespoke proportions and spans. The gap control works in both versions. View HTML shows the selected version. Only the controls, measurements and source views need JavaScript.
 
 ## Adopted and remaining work
 
-The [main styleguide](../../styleguide.html#columns) now uses container-aware columns and the simpler is-half calculation. Both versions of the study use these rules. See the [implementation notes](../implementations.md#column-tracks) for the adopted behaviour.
-
-The remaining proposals are experimental.
-
-- Give the layout control of spacing between direct children. Try --alma-gap with --alma-space as its default. Keep the existing spacing inside cards.
-- Give collections a separate auto-fitting grid. Keep shared tracks for layouts whose rows need to line up.
-- Use native Grid declarations for bespoke proportions and spans until repeated examples justify more names.
+The main styleguide now covers [container-aware columns and is-half](../../styleguide.html#columns), [container, stack, cluster and --alma-gap](../../styleguide.html#composition) and the [auto-fitting grid](../../styleguide.html#grid). Keep using native Grid declarations for bespoke proportions and spans until repeated examples justify more names.
 
 ## What the examples established
 
 ### [Cards that fit](layout.html#collection)
 
-Before adoption, four tracks squeezed into a 360px container in a 1440px viewport. Each card got 72px after gaps and the detail buttons extended 73–74px past the container. Both versions now stack at 360px. At 720px, the proposed collection fits three cards where ordinary columns still stack.
+Before adoption, four tracks squeezed into a 360px container in a 1440px viewport. Each card got 72px after gaps and the detail buttons extended 73–74px past the container. Both versions now stack at 360px. At 720px, the grid fits three cards where ordinary columns still stack.
 
-The grid trial uses auto-fit and a minimum of 14rem, capped at the available width. With a 16px root and 24px gaps it gains columns at 472, 720 and 968px. At 960px five cards form rows of three and two. The last two stay aligned. With only two cards in the whole collection, auto-fit gives each 468px. An auto-fill trial left an unused third slot and gave each card only 304px. Prefer auto-fit for collections. The minimum should be adjustable for different content.
+The grid uses auto-fit and a minimum of 14rem, capped at the available width. With a 16px root and 24px gaps it gains columns at 472, 720 and 968px. At 960px five cards form rows of three and two. The last two stay aligned. With only two cards in the whole collection, auto-fit gives each 468px. An auto-fill trial left an unused third slot and gave each card only 304px. Set --alma-column-min to adjust the minimum for different content.
 
-There is also a spacing bug independent of track choice. Two identical cards placed directly in today's columns differ in visible height by 24px. The first retains its ordinary bottom margin. The trial clears direct children's end margins and lets gap supply the spacing. Check this with headings and paragraphs too. A gap of 8px leaves card padding at 24px.
+Before the composition change, two identical cards placed directly in columns differed in visible height by 24px. The first retained its ordinary bottom margin. Both versions now clear direct children’s block margins and let gap supply the spacing. A gap of 8px leaves card padding at 24px.
 
 ### [Proportions](layout.html#split) and [dense rows](layout.html#dense)
 
@@ -48,7 +42,7 @@ With 16px text on the root and row, the guide stacks columns through 768px. At a
 
 ### [Search](layout.html#search)
 
-Use wrapping Flexbox for a field with an action. At 360px the trial input takes about 252px, the button its natural 84px and the gap 24px. A longer label moves the button to a new line and the input fills the first line. This needs one flexible item and one content-sized item. Decide whether this belongs with grouped form controls before exposing a general cluster class.
+Use wrapping Flexbox for a field with an action. At 360px the trial input takes about 252px, the button its natural 84px and the gap 24px. A longer label moves the button to a new line and the input fills the first line. This needs one flexible item and one content-sized item. The same arrangement now handles the trip note in the [composition example](../../styleguide.html#composition).
 
 ### [Shared tracks](layout.html#rows) and [two halves](layout.html#halves)
 
@@ -58,7 +52,7 @@ At 960px the original single row gave two halves about 370px each when followed 
 
 ### [A composed page](layout.html#page)
 
-A centred container capped at 60rem, a vertical stack and a four-track row are enough for the weekend itinerary. The lead card uses grid-row to span both right-hand cards. At narrow widths all three read in source order. The stack removes the heading's usual bottom margin so the selected gap appears once. A second page should establish whether container and stack deserve public names and whether sections need anything beyond ordinary padding.
+A centred container capped at 60rem, a vertical stack and a four-track row are enough for the weekend itinerary. The lead card uses grid-row to span both right-hand cards. At narrow widths all three read in source order. The stack removes the heading's usual bottom margin so the selected gap appears once. Both versions now centre and stack the page. Custom adds the authored two-row span.
 
 ## Choosing units
 
@@ -70,10 +64,10 @@ On 17 December 2026 we tried alternative [container queries](https://drafts.cssw
 
 The default 1.5rem gap stayed consistent when the row used 16px text and its half used 24px text. Before registration, changing --alma-space to 1lh exposed a difference. At a line height of 1.5, Grid used a 24px gap while the half subtracted 36px. The resulting half measured 432px instead of 438px. The same issue occurred with 1.5em. A gap of 1rlh stayed consistent within each browser, but the root uses normal line height and the measured gap varied from 18px to 19.2px.
 
-Registering the private gap as an inherited length with [@property](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@property) restored the expected 438px in all three engines. The child inherited the [computed length](https://www.w3.org/TR/css-properties-values-api-1/#substitution) from the row. Alma now registers the private column gap and leaves --alma-space untyped. The default rem gap still works without registration.
+Registering the private gap as an inherited length with [@property](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@property) restored the expected 438px in all three engines. The child inherited the [computed length](https://www.w3.org/TR/css-properties-values-api-1/#substitution) from the row. Alma registers the private column gap and leaves --alma-gap and --alma-space untyped. The default rem gap still works without registration.
 
 ## Validation
 
-Run npm test -- layout-study for the [study checks](../../tests/layout-study.spec.cjs) or npm test for the full offline suite. The study checks run in Chromium, Firefox and WebKit. The [column checks](../../tests/layout.spec.cjs) now cover the 135 sizing cases in the main guide. The twelve-track and auto-fill comparisons were temporary Playwright trials.
+Run npm test -- layout-study for the [study checks](../../tests/layout-study.spec.cjs) or npm test for the full offline suite. The study checks run in Chromium, Firefox and WebKit. The [column checks](../../tests/layout.spec.cjs) now cover the 135 sizing cases in the main guide. The [grid checks](../../tests/grid.spec.cjs) cover the track thresholds and sparse collections there. The twelve-track and auto-fill comparisons were temporary Playwright trials.
 
 When promoting a behaviour, move its useful checks to the main styleguide and record the agreement in the implementation notes and tests.yaml. Keep checks for actual edges, available width, independent nested reflow, gaps versus padding, live hiding and source order. Avoid pinning selector counts, exact button text widths or a screenshot of every possible width. The dense row is a visual warning, not a layout to preserve.

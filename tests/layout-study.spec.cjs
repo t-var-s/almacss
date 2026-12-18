@@ -13,30 +13,30 @@ test('switching versions restores the example, measurements and source', async (
   await page.locator('#size').fill('360')
   await page.locator('#size').press('Enter')
   await page.locator('#gap').selectOption('16')
-  await page.locator('[data-version=current]').click()
+  await page.locator('[data-version=basic]').click()
   await expect(page.locator('#collection .source')).toContainText('columns is-multiline')
   const current = page.locator('#collection .preview')
   const excess = await current.evaluate(el => el.scrollWidth - el.clientWidth)
   await expect(page.locator('#collection .measure')).toContainText(
     excess > 1 ? 'Overflow by ' + excess + ' px' : 'Fits within 360 px')
-  await expect(page.locator('#gap')).toBeDisabled()
-  await page.locator('[data-version=proposal]').click()
-  await expect(page.locator('#collection .source')).toContainText('--alma-gap: 16px')
+  await expect(page.locator('#collection .columns')).toHaveCSS('gap', '16px')
+  await page.locator('#gap').selectOption('8')
+  await page.locator('[data-version=custom]').click()
+  await expect(page.locator('#collection .source')).toContainText('--alma-gap: 8px')
   await expect(page.locator('#collection .measure')).toContainText('Fits within 360 px')
-  await expect(page.locator('#collection .grid')).toHaveCSS('gap', '16px')
+  await expect(page.locator('#collection .grid')).toHaveCSS('gap', '8px')
   await page.locator('[data-theme=dark]').click()
   await page.setViewportSize({ width: 320, height: 800 })
   await page.locator('#fit').click()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 })
 
-test('card tracks follow available space and the gap leaves padding alone', async ({ page }) => {
-  for (const [width, count] of [[360, 1], [471, 1], [472, 2], [719, 2], [720, 3], [968, 4]]) {
-    await resize(page, width)
+test('the collection switches layout and keeps an expanded row aligned', async ({ page }) => {
+  await resize(page, 720)
+  for (const [mode, count] of [['basic', 1], ['custom', 3]]) {
+    await page.locator('[data-version=' + mode + ']').click()
     const cards = await boxes(page, '#collection .card')
     expect(cards.filter(c => c.top === cards[0].top)).toHaveLength(count)
-    expect(cards[count].left).toBe(cards[0].left)
-    expect(cards[count].top - cards[0].bottom).toBeCloseTo(24, 0)
   }
   await resize(page, 960)
   await page.locator('#gap').selectOption('8')

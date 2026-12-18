@@ -7,6 +7,8 @@ test('copyable HTML matches each live example, including edits', async ({ page }
   await expect(page.locator('#colours .source').first()).toContainText('#5432ff')
   await page.locator('#gap').fill('0.5')
   await expect(page.locator('#composition .source')).toContainText('--alma-gap: 0.5rem')
+  await page.locator('#column-min').fill('18')
+  await expect(page.locator('#grid .source')).toContainText('--alma-column-min: 18rem')
   expect(await page.locator('.preview').evaluateAll(examples => examples.every(example => {
     const parsed = document.createElement('template')
     parsed.innerHTML = example.nextElementSibling.querySelector('code').textContent
@@ -139,7 +141,7 @@ test('normalisation, control heights and reduced motion', async ({ page }) => {
 
 test('mobile navigation reaches each example and the source link opens Alma', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 790 })
-  for (const section of ['buttons', 'composition', 'columns', 'properties', 'html']) {
+  for (const section of ['buttons', 'composition', 'columns', 'grid', 'properties', 'html']) {
     const link = page.locator(`.nav a[href="#${section}"]`)
     await link.click()
     await expect(link).toHaveAttribute('aria-current', 'location')

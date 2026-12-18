@@ -4,7 +4,7 @@ const width = document.querySelector('#width')
 const size = document.querySelector('#size')
 const gap = document.querySelector('#gap')
 const templates = new Map([...main.querySelectorAll('.preview [style*=grid]')].map(el => [el, el.getAttribute('style')]))
-const variants = new Map([...main.querySelectorAll('[data-current]')].map(el => [el, el.className]))
+const collection = document.querySelector('#collection .grid')
 const studies = [...main.querySelectorAll('.preview')].map(preview => {
   const stage = preview.parentElement
   const measure = document.createElement('div')
@@ -19,9 +19,7 @@ const studies = [...main.querySelectorAll('.preview')].map(preview => {
 
 function showSource() {
   for (const { preview, code } of studies) {
-    const example = preview.cloneNode(true)
-    for (const el of example.querySelectorAll('[data-current]')) el.removeAttribute('data-current')
-    const lines = example.innerHTML.trimEnd().split('\n').slice(1)
+    const lines = preview.innerHTML.trimEnd().split('\n').slice(1)
     const indent = lines[0].search(/\S/)
     code.textContent = lines.map(line => line.slice(indent)).join('\n')
   }
@@ -64,33 +62,23 @@ function choose(group, value) {
 }
 
 function setVersion(version) {
-  const current = version === 'current'
-  document.querySelector('#proposal').sheet.disabled = current
-  if (gap.disabled !== current) {
-    if (current) gap.dataset.previous = gap.value
-    gap.value = current ? '24' : gap.dataset.previous
-    gap.disabled = current
-  }
+  const basic = version === 'basic'
   for (const [el, original] of templates) {
     el.setAttribute('style', original)
-    if (current) {
+    if (basic) {
       el.style.removeProperty('grid-template-columns')
       el.style.removeProperty('grid-row')
     }
   }
-  for (const [el, original] of variants) {
-    el.className = current ? el.dataset.current : original
-    if (el.dataset.current) {
-      for (const child of el.children) child.classList.toggle('column', current)
-    } else if (current) el.removeAttribute('class')
-  }
+  collection.className = basic ? 'columns is-multiline' : 'grid'
+  for (const card of collection.children) card.classList.toggle('column', basic)
   choose('version', version)
   applyGap()
 }
 
 function applyGap() {
   for (const row of main.querySelectorAll('.preview > *')) {
-    if (gap.disabled || gap.value === '24') {
+    if (gap.value === '24') {
       row.style.removeProperty('--alma-gap')
       if (!row.getAttribute('style')) row.removeAttribute('style')
     } else row.style.setProperty('--alma-gap', gap.value + 'px')

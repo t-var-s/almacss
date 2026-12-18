@@ -15,11 +15,13 @@ Set --alma-color on a component or section to change its colour. The [property r
 
 For layout, use a container to centre the page, a stack to space items vertically and a cluster to wrap a row of controls. Try the [live gap control](styleguide.html#composition) to change the space between items while keeping card padding intact.
 
+For collections, put the items directly inside a div with class="grid". Try the [auto-fitting grid](styleguide.html#grid) to see how many columns fit at different widths. Set --alma-column-min to change the preferred minimum of 14rem.
+
 ## Working on Alma
 
 Alma is developed from three documents in [references](references): the specification, the [implementation notes](references/implementations.md) and the expectations in [tests.yaml](references/tests.yaml). Explorations and plans live in [references/plans](references/plans). [UPSTREAMS.yaml](UPSTREAMS.yaml) records the projects that inform Alma.
 
-Open the [layout study](references/plans/layout.html) to compare eight experimental layouts with the current prototype. Its [findings](references/plans/layout.md) explain which changes look worth adopting. The study has its own stylesheet and runs from disk.
+Open the [layout study](references/plans/layout.html) from disk to resize eight layouts and compare ordinary columns with the auto-fitting grid, proportional tracks and a sidebar. Both versions use alma.css. The [findings](references/plans/layout.md) explain the trade-offs.
 
 Edit the example in the styleguide and the rule in the stylesheet together. The guide derives copyable HTML from the live examples.
 

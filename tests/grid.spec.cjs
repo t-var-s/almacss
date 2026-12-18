@@ -1,0 +1,72 @@
+const { test, expect } = require('./fixture.cjs')
+
+test.use({ viewport: { width: 1440, height: 900 } })
+
+const cards = page => page.locator('#grid .grid > :visible').evaluateAll(items =>
+  items.map(item => item.getBoundingClientRect().toJSON()))
+const resize = (page, width) => page.locator('#grid-width').fill(String(width))
+
+test('columns appear exactly when the grid can fit the minimums and gaps', async ({ page }) => {
+  const grid = page.locator('#grid .grid')
+  const markup = await page.locator('#grid .source code').textContent()
+  for (const [width, count] of [[160, 1], [471, 1], [472, 2], [719, 2], [720, 3], [900, 3]]) {
+    await resize(page, width)
+    const boxes = await cards(page)
+    expect((await grid.boundingBox()).width).toBe(width)
+    expect(boxes.filter(b => b.top === boxes[0].top)).toHaveLength(count)
+    expect(boxes[count].top - boxes[0].bottom).toBeCloseTo(24, 0)
+    expect(boxes[count - 1].right - boxes[0].left).toBeCloseTo(width, 0)
+    for (const [i, box] of boxes.entries()) {
+      expect(box.width).toBeCloseTo(boxes[0].width, 0)
+      expect(box.left).toBeCloseTo(boxes[i % count].left, 0)
+    }
+  }
+  expect(await page.locator('#grid .source code').textContent()).toBe(markup)
+})
+
+test('custom minimums, root font size and inherited gaps independently reflow a grid', async ({ page }) => {
+  await resize(page, 900)
+  const count = async () => {
+    const boxes = await cards(page)
+    return boxes.filter(b => b.top === boxes[0].top).length
+  }
+  await page.locator('#column-min').fill('18')
+  expect(await count()).toBe(2)
+  await page.locator('#column-min').fill('14')
+  expect(await count()).toBe(3)
+  await page.locator('#grid').evaluate(el => el.style.setProperty('--alma-gap', '0'))
+  expect(await count()).toBe(4)
+  await expect(page.locator('#grid .card').first()).toHaveCSS('padding', '24px')
+  await page.evaluate(() => document.documentElement.style.fontSize = '20px')
+  expect(await count()).toBe(3)
+  await expect(page.locator('#grid .card').first()).toHaveCSS('padding', '30px')
+})
+
+test('empty tracks collapse but an incomplete last row keeps its alignment', async ({ page }) => {
+  await resize(page, 900)
+  const grid = page.locator('#grid .grid')
+  for (const visible of [2, 1, 5]) {
+    await grid.evaluate((el, n) => [...el.children].forEach((item, i) => item.hidden = i >= n), visible)
+    const boxes = await cards(page)
+    expect(boxes).toHaveLength(visible)
+    const width = visible === 1 ? 900 : visible === 2 ? 438 : 284
+    for (const box of boxes) expect(box.width).toBeCloseTo(width, 0)
+    if (visible === 5) expect(boxes[4].right).toBeCloseTo(boxes[1].right, 0)
+  }
+})
+
+test('a nested grid shrinks below its preferred minimum and wraps unbroken text', async ({ page }) => {
+  const grid = page.locator('#grid .grid')
+  await grid.evaluate(el => {
+    el.firstElementChild.querySelector('p').textContent = 'long'.repeat(50)
+    el.style.setProperty('--alma-column-min', '24rem')
+    const row = document.querySelector('#columns .columns')
+    row.style.width = '900px'
+    row.firstElementChild.replaceChildren(el)
+  })
+  const nested = page.locator('#columns .grid')
+  expect(await nested.evaluate(el => el.scrollWidth)).toBe(284)
+  const item = nested.locator('article').first()
+  expect((await item.boundingBox()).width).toBeCloseTo(284, 0)
+  await expect(item).toHaveCSS('margin-block-end', '0px')
+})

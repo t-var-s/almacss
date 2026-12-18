@@ -85,7 +85,8 @@
       background: var(--alma-page);
     }
     .preview {
-      min-width: 0; padding: clamp(22px, 2.45vw, 38px); align-self: center;
+      --gutter: clamp(22px, 2.45vw, 38px);
+      min-width: 0; padding: var(--gutter); align-self: center;
       color: var(--alma-text);
     }
     .source {
@@ -107,6 +108,12 @@
     .picker input { cursor: pointer; width: 42px; height: 32px; padding: 1px 3px; border: 1px solid var(--line); border-radius: 6px; background: var(--alma-page) }
     .picker output, .spacing output { font: 13px var(--alma-mono); color: var(--muted) }
     .spacing input { accent-color: var(--hot); cursor: pointer; margin: 0; width: min(14rem, 42%); min-width: 0 }
+    .grid-controls { display: flex; flex-wrap: wrap; column-gap: 2rem }
+    .grid-controls .spacing { flex: 1 1 19rem; min-width: 0 }
+    .grid-controls input { flex: 1; max-width: 12rem }
+    .grid-controls output { min-width: 6ch }
+    #grid .example { grid-template-columns: minmax(0, 1fr) }
+    #grid .preview { justify-self: center; box-sizing: content-box; width: calc(100% - 2 * var(--gutter)) }
     .tokens { display: grid; grid-template-columns: max-content 1fr; margin-top: 24px; font-size: 15px }
     .tokens > * { margin: 0; padding: 12px 12px 12px 0; border-top: 1px solid var(--line) }
     .tokens dt { font: 14px/1.65 var(--alma-mono); color: var(--hot) }
@@ -188,6 +195,7 @@
       <b>Layout</b>
       <a href="#composition"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="6" rx="1.5"/><rect x="3" y="13" width="7" height="8" rx="1.5"/><rect x="14" y="13" width="7" height="8" rx="1.5"/></svg>Composition</a>
       <a href="#columns"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M10 3v18m5-18v18"/></svg>Columns</a>
+      <a href="#grid"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Grid</a>
       <b>Reference</b>
       <a href="#properties"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>CSS properties</a>
     </nav>
@@ -397,6 +405,49 @@
           </div>
         </div>
       </section>
+      <section class="chapter" id="grid">
+        <h2>Grid</h2>
+        <p class="note">Use <code>grid</code> for a collection. It fits as many equal columns as the available width allows. Each column starts at 14rem and can shrink to fit a narrower space.</p>
+        <p class="note">Resize the preview or change <code>--alma-column-min</code>. Watch how the last row stays aligned with the first.</p>
+        <div class="grid-controls">
+          <div class="spacing">
+            <label for="grid-width">Preview width</label>
+            <input id="grid-width" type="range" min="160" max="960" value="960">
+            <output for="grid-width">Full</output>
+          </div>
+          <div class="spacing">
+            <label for="column-min">Column minimum</label>
+            <input id="column-min" type="range" min="10" max="24" value="14">
+            <output for="column-min">14rem</output>
+          </div>
+        </div>
+        <div class="example wide">
+          <div class="preview">
+            <div class="grid">
+              <article class="card card-content" style="--alma-color: #ffdbbd">
+                <h4>Lisbon</h4>
+                <p>Take the ferry across the Tagus.</p>
+              </article>
+              <article class="card card-content" style="--alma-color: #dad3ff">
+                <h4>Porto</h4>
+                <p>Follow the river to the sea.</p>
+              </article>
+              <article class="card card-content" style="--alma-color: #c9efda">
+                <h4>Funchal</h4>
+                <p>Ride the cable car up to Monte and walk through the gardens.</p>
+              </article>
+              <article class="card card-content" style="--alma-color: #ffe6a3">
+                <h4>Évora</h4>
+                <p>Explore the lanes around the Roman temple.</p>
+              </article>
+              <article class="card card-content" style="--alma-color: #c5e5ff">
+                <h4>Faro</h4>
+                <p>Walk along the lagoon.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
       <section class="chapter" id="properties">
         <h2>CSS properties</h2>
         <p class="note">Set these on <code>:root</code> to customise your site. Set a component property closer to the element for a local change.</p>
@@ -417,7 +468,8 @@
           <dt>--alma-focus</dt><dd>Focus ring and inline links</dd>
           <dt>--alma-radius</dt><dd>Corner radius of controls. Cards use twice this value.</dd>
           <dt>--alma-space</dt><dd>Block spacing, card padding and the default layout gap. Defaults to 1.5rem.</dd>
-          <dt>--alma-gap</dt><dd>Space between items in stacks, clusters, columns and button groups. Use a nonnegative length. Nested layouts inherit it. Button groups default to 0.75rem.</dd>
+          <dt>--alma-gap</dt><dd>Space between items in stacks, clusters, columns, grids and button groups. Use a nonnegative length. Nested layouts inherit it. Button groups default to 0.75rem.</dd>
+          <dt>--alma-column-min</dt><dd>Preferred minimum column width in a grid. Use a positive length. Defaults to 14rem and never forces a column wider than the grid.</dd>
         </dl>
       </section>
     </main>
@@ -481,6 +533,39 @@
       const preview = document.querySelector('#composition .preview')
       preview.querySelector('.stack').style.setProperty('--alma-gap', value)
       showSource(preview)
+    }
+
+    const gridPreview = document.querySelector('#grid .preview')
+    const gridWidth = document.querySelector('#grid-width')
+    // Resize the frame only. Its measurement stays out of the copied HTML.
+    let requestedWidth = Infinity
+    function showGridWidth() {
+      gridPreview.style.maxWidth = gridWidth.value + 'px'
+      gridWidth.nextElementSibling.value = gridWidth.value + 'px'
+    }
+    function sizeGridPreview() {
+      gridPreview.style.maxWidth = ''
+      const available = Math.floor(parseFloat(getComputedStyle(gridPreview).width))
+      gridWidth.min = Math.min(160, available)
+      gridWidth.max = available
+      gridWidth.value = Math.min(requestedWidth, available)
+      showGridWidth()
+    }
+    gridWidth.oninput = () => {
+      requestedWidth = gridWidth.value === gridWidth.max ? Infinity : gridWidth.valueAsNumber
+      showGridWidth()
+    }
+    addEventListener('resize', sizeGridPreview)
+    sizeGridPreview()
+
+    const columnMin = document.querySelector('#column-min')
+    columnMin.oninput = () => {
+      const value = columnMin.value + 'rem'
+      columnMin.nextElementSibling.value = value
+      const grid = gridPreview.querySelector('.grid')
+      grid.style.setProperty('--alma-column-min', value === '14rem' ? '' : value)
+      if (!grid.style.length) grid.removeAttribute('style')
+      showSource(gridPreview)
     }
 
     const links = [...document.querySelectorAll('.nav a')]

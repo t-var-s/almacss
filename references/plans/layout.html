@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Layout study · Alma</title>
   <link rel="stylesheet" href="../../alma.css">
-  <link rel="stylesheet" href="layout.css" id="proposal">
   <style>
     :root {
       --paper: light-dark(#fffefa, #191917);
@@ -135,7 +134,7 @@
     <div class="title">
       <div>
         <h1>Layout study</h1>
-        <p>Both versions use container-aware columns. Compare the remaining proposals inside the dashed lines.</p>
+        <p>Start with equal columns. Switch to Custom for an auto-fitting grid, proportional tracks and a sidebar.</p>
       </div>
       <svg viewBox="0 0 300 88" aria-hidden="true">
         <rect x="1" y="2" width="70" height="84" rx="8" fill="#ff6133"/>
@@ -152,8 +151,8 @@
     </nav>
     <div class="toolbar">
       <div class="switch" role="group" aria-label="Layout version">
-        <button data-version="current" aria-pressed="false">Current</button>
-        <button data-version="proposal" aria-pressed="true">Proposed</button>
+        <button data-version="basic" aria-pressed="false">Basic</button>
+        <button data-version="custom" aria-pressed="true">Custom</button>
       </div>
       <div class="option slider">
         <label for="width">Width</label>
@@ -174,11 +173,11 @@
     <section class="study" id="collection">
       <div class="heading"><div>
         <h2>Cards that fit</h2>
-        <p>Each card asks for 14rem. Open the details and watch the cards in that row stretch together. Try a width of 360px on a wide screen.</p>
+        <p>Try 720px. Basic stacks the cards. Custom fits three columns of at least 14rem each at the default font size and gap.</p>
       </div><span class="number">01 / 08</span></div>
       <div class="stage">
         <div class="preview">
-          <div class="grid" data-current="columns is-multiline">
+          <div class="grid">
             <article class="card card-content" style="--alma-color: #ffdbbd">
               <svg viewBox="0 0 54 44" aria-hidden="true"><circle cx="27" cy="22" r="21" fill="#ed5b25"/><path d="M6 22h42M27 1v42M12 7l30 30m0-30L12 37" stroke="#ffdbbd" stroke-width="4"/></svg>
               <h5>Lisbon</h5>
@@ -258,7 +257,7 @@
       </div><span class="number">04 / 08</span></div>
       <div class="stage">
         <div class="preview">
-          <div class="cluster" data-current="columns">
+          <div class="cluster">
             <input type="search" class="input" aria-label="City" placeholder="Find a city">
             <button type="button" class="button is-primary">Search</button>
           </div>
@@ -319,7 +318,7 @@
       </div><span class="number">08 / 08</span></div>
       <div class="stage">
         <div class="preview">
-          <div class="container stack" data-current="">
+          <div class="container stack">
             <h3>A weekend in Lisbon</h3>
             <div class="columns is-multiline">
               <article class="column is-half card card-content" style="grid-row: span 2; --alma-color: #ffdbbd">
@@ -340,7 +339,7 @@
         </div>
       </div>
     </section>
-    <footer>Experimental examples only. <a href="layout.md">Read the findings</a> · <a href="layout.css">View the proposed CSS</a> · <a href="../../styleguide.html">Back to the styleguide</a></footer>
+    <footer><a href="layout.md">Read the findings</a> · <a href="../../alma.css">View Alma CSS</a> · <a href="../../styleguide.html">Back to the styleguide</a></footer>
   </main>
   <script src="layout.js"></script>
 </body>

@@ -149,8 +149,8 @@ expectations:
     grounded_in: [specifications.md#layout, implementations.md#spacing-and-composition]
     status: ready
     expectation: >-
-      A stack places items vertically in document order. Stacks, clusters and
-      columns default to --alma-space. Button groups default to 0.75rem.
+      A stack places items vertically in document order. Stacks, clusters,
+      columns and grids default to --alma-space. Button groups default to 0.75rem.
       Setting --alma-gap on an ancestor changes the gap of all these layouts.
       A local override affects only its subtree. Zero is a valid gap. Direct
       children have no extra block margins. Card padding and heading margins
@@ -166,6 +166,27 @@ expectations:
       natural width plus the gap and a 14rem input exceed the available width,
       the action moves below the input, which fills its line. Source order
       and native form behaviour are preserved.
+
+  - id: grid-fit
+    title: A collection fits as many equal columns as its width allows
+    grounded_in: [specifications.md#layout, implementations.md#auto-fitting-grid]
+    status: ready
+    expectation: >-
+      With five direct items, a 16px root and default spacing, a grid fits one
+      column at 471px, two at 472px through 719px and three at 720px.
+      Changing --alma-column-min, the inherited gap or the root font size
+      updates the count without resizing the viewport. Below the preferred
+      minimum, even a nested grid uses one full-width column and wraps long text.
+
+  - id: grid-empty-tracks
+    title: Empty tracks collapse while rows stay aligned
+    grounded_in: [specifications.md#layout, implementations.md#auto-fitting-grid]
+    status: ready
+    expectation: >-
+      At 900px with a 16px root and default spacing, five items form three
+      284px columns. The last two items align with the first two. Hiding
+      all but two items gives each 438px. A single visible item fills 900px.
+      Showing the hidden items restores their original positions.
 
   - id: columns-grid
     title: Columns use CSS Grid

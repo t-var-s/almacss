@@ -194,11 +194,11 @@
   }
 
   /* Only the layout's direct children give up their block margins. */
-  :where(:is(.stack, .cluster, .columns, .buttons) > *) {
+  :where(:is(.stack, .cluster, .columns, .grid, .buttons) > *) {
     margin-block: 0;
     overflow-wrap: anywhere;
   }
-  :where(.stack, .cluster) { gap: var(--alma-gap, var(--alma-space)) }
+  :where(.stack, .cluster, .grid) { gap: var(--alma-gap, var(--alma-space)) }
   :where(.stack) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -211,6 +211,12 @@
   }
   :where(.cluster > .input) { flex: 1 1 14rem }
   :where(.buttons) { gap: var(--alma-gap, 0.75rem) }
+
+  :where(.grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--alma-column-min, 14rem)), 1fr));
+  }
+  :where(.grid > *) { min-inline-size: 0 }
 
   :where(.columns) {
     --_alma-column-gap: var(--alma-gap, var(--alma-space));
