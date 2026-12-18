@@ -84,6 +84,15 @@ npm test -- --config references/plans/widths.config.cjs
     - sibling-count() as a later enhancement for counting, once it is safe. It [counts hidden items](rows.md#would-sibling-functions-or-a-hiding-class-help) and miscounted in Firefox 162.
     - Right-to-left text, vertical writing, print and forced colours on the flex line. Which recipe authors and agents write without a class was not measured.
 - [ ] **Round C — Accessibility and robustness.** Reproduce the [contrast](#4-check-contrast-inside-themed-components) and [guide reflow](#3-make-the-guide-respond-to-its-readers) failures in isolated examples or in-memory trials. Check keyboard navigation, focus against actual surfaces, forced colours, browser font preferences and narrow layouts. Include the relevant [responsive checks](#responsive-decisions). Add the unbroken word and the focus indicator at the page edge from [Round A](page.md#fourth-finding--alma-already-decides-the-page-edge). Report failures, candidate remedies and outstanding risks for review before implementation.
+  - **Decision to bring back.** Which failures must be fixed before implementation, which remedy to use for each, and which risks are accepted and recorded.
+  - **Test the agreed patterns as well as the prototype.** The page lines, the text group, the wrapping row and the control rules exist only in the study pages. Check them in the [page](page.html), [dashboard](dashboard.html) and [order page](rows.html). Check contrast, focus and guide reflow in the prototype.
+  - **Carried over from Rounds A and B.**
+    - Whether breaking long words belongs to the text group alone or to all text.
+    - A page with no layout classes starts at the viewport edge and cuts the focus indicator. The edge stays opt-in. Decide what the guide and its first example must show.
+    - Right-to-left text, vertical writing, forced colours and print on the page lines and the wrapping row.
+    - Reading and keyboard order when a row wraps unevenly. It followed the source in left-to-right text.
+    - Browser font preferences, zoom and text spacing overrides. The studies so far set the root size in CSS.
+  - **Out of scope.** Default values and names, which belong to the handoff. The decisions of Rounds A and B stand unless a failure here requires reopening one.
 - [ ] **Design handoff.** Reconcile the approved decisions with the [expectations to revisit](#what-the-checks-establish). Settle the default limit, inset and measure and the names for the page pattern. Settle the row's default minimum with that limit, and its names. List remaining decisions, proposed changes and validation for the first implementation step. Stop for explicit implementation scope before changing the framework or its contracts.
 
 ## Agreed design principles
