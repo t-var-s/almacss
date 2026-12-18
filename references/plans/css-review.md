@@ -2,15 +2,15 @@
 
 18 December 2026 · Prototype reviewed at c9ec0d9 · Design review in progress
 
-**Start with [Round B — Ordinary columns](#later-rounds).** The first pass through all ten questions is complete. [Round A](#round-a--page-composition) is closed and its decisions are recorded. The [eight principles](#agreed-design-principles) are agreed. The remaining work is to settle ordinary columns, review accessibility and prepare the handoff.
+**Start with [Round C — Accessibility and robustness](#later-rounds).** The first pass through all ten questions is complete. [Round A](#round-a--page-composition) and [Round B](#later-rounds) are closed and their decisions are recorded. The [nine principles](#agreed-design-principles) are agreed. The remaining work is to review accessibility and prepare the handoff. One decision from Round B needs the owner to change a sentence in the specification.
 
 The [specification](../specifications.md) sets the goals. The current CSS and [tests](../tests.yaml) record how the prototype behaves. The studies are separate from the framework.
 
 ## Review status
 
-We have explored all ten questions and agreed on eight principles. The strongest result is that Alma can keep Bulma’s familiar proportions while letting the browser respond to the space available. In the [control study](controls.md), all four ordinary sizes matched Bulma. In a narrow card the same button could grow to show its entire label.
+We have explored all ten questions and agreed on nine principles. The strongest result is that Alma can keep Bulma’s familiar proportions while letting the browser respond to the space available. In the [control study](controls.md), all four ordinary sizes matched Bulma. In a narrow card the same button could grow to show its entire label.
 
-Round A settled who owns the page edge, the shared boundary and the reading measure. Alma will offer all three as opt-in patterns and keep the document fluid. Their values stay provisional. The main open decision is what a deliberate row of equal or fractional columns should promise beyond the automatic grid. The [question summaries](#design-review-before-implementation) distinguish decisions from proposals.
+Round A settled who owns the page edge, the shared boundary and the reading measure. Alma will offer all three as opt-in patterns and keep the document fluid. Round B settled ordinary columns. Alma keeps a small row for sized items, built as a flex line whose items wrap one at a time. The values in both stay provisional. No layout question from the first ten remains open. The [question summaries](#design-review-before-implementation) distinguish decisions from proposals.
 
 The prototype still implements the earlier choices. Before implementation, revisit the [themed link and focus contrast problem](#4-check-contrast-inside-themed-components) and [guide overflow with enlarged text](#3-make-the-guide-respond-to-its-readers). Round A added an [unbroken word that scrolls a phone sideways](page.md#sixth-finding--a-text-group-works-where-a-rule-on-paragraphs-does-not) and a [focus indicator cut at the page edge](page.md#fourth-finding--alma-already-decides-the-page-edge). These affect access to content regardless of the eventual layout API.
 
@@ -69,9 +69,22 @@ npm test -- --config references/plans/widths.config.cjs
 
 ### Later rounds
 
-- [ ] **Round B — Ordinary columns.** Start with [stacking](stacking.md), [Grid recipes](grid-only.md#open-decision) and [responsive tracks](responsive-tracks.md). Compare a dedicated split with parent-authored Grid in the same form or dashboard. Put a half between changing neighbours, hide and restore one, then enlarge the text. Show which edges and fractions survive and when the group should stack. Bring back a recommendation on the ordinary columns API and its narrow behaviour. Place the examples inside a page region from Round A. Keep the decision to retire is-multiline intact.
+- [x] **Round B — Ordinary columns.** Start with [stacking](stacking.md), [Grid recipes](grid-only.md#open-decision) and [responsive tracks](responsive-tracks.md). Compare a dedicated split with parent-authored Grid in the same form or dashboard. Put a half between changing neighbours, hide and restore one, then enlarge the text. Show which edges and fractions survive and when the group should stack. Bring back a recommendation on the ordinary columns API and its narrow behaviour. Place the examples inside a page region from Round A. Keep the decision to retire is-multiline intact.
+  - **Decisions.** Agreed on 18 December 2026 after reviewing the [dashboard report](dashboard.md), the [same dashboard](dashboard.html) built five ways, its [side-by-side view](dashboard-compare.html), the [everyday rows](rows.md) on [one order page](rows.html) and the checks for [both](dashboard.spec.cjs) [studies](rows.spec.cjs) in three engines.
+    - **The split.** Alma keeps a small dedicated row for items that belong on one line. Its one job beyond the automatic grid is a sized item whose neighbours share the rest. For known positions it is a convenience, since a careful author can write the same row.
+    - **The narrow rule.** Items wrap one at a time. Each unsized item starts at a minimum the row can set and takes any spare width. An item that does not fit moves to the next line on its own. The fixed 48 threshold goes. A row that stays together until it stacks all at once was the alternative.
+    - **The mechanism.** The row is one wrapping flex line. Grid stays for collections, page lines and anything that shares tracks across rows. The [specification](../specifications.md#layout) says columns use CSS Grid, so its owner needs to change that sentence before implementation.
+    - **The sizes.** Ship Bulma's names for a half, thirds and quarters through one formula, (row + gap) × share − gap. Leave fifths and twelfths out.
+  - **Deferred.**
+    - The default minimum, chosen together with the page limit. Four items of 14rem need 60.5rem, half a rem more than the provisional 60rem limit.
+    - Every class and property name, and whether an item needs a class of its own. The studies used the row's direct children.
+    - A sized item alone fills its line, and beside nothing unsized it grows. Today's expectation keeps a lone half at half. Confirm this at the handoff.
+    - A recipe for a row that must never split, such as a weekday strip. The [version that stays together](dashboard.md#fourth-finding--only-some-css-can-take-that-setting) is the starting point.
+    - A content-sized column like Bulma's is-narrow.
+    - sibling-count() as a later enhancement for counting, once it is safe. It [counts hidden items](rows.md#would-sibling-functions-or-a-hiding-class-help) and miscounted in Firefox 162.
+    - Right-to-left text, vertical writing, print and forced colours on the flex line. Which recipe authors and agents write without a class was not measured.
 - [ ] **Round C — Accessibility and robustness.** Reproduce the [contrast](#4-check-contrast-inside-themed-components) and [guide reflow](#3-make-the-guide-respond-to-its-readers) failures in isolated examples or in-memory trials. Check keyboard navigation, focus against actual surfaces, forced colours, browser font preferences and narrow layouts. Include the relevant [responsive checks](#responsive-decisions). Add the unbroken word and the focus indicator at the page edge from [Round A](page.md#fourth-finding--alma-already-decides-the-page-edge). Report failures, candidate remedies and outstanding risks for review before implementation.
-- [ ] **Design handoff.** Reconcile the approved decisions with the [expectations to revisit](#what-the-checks-establish). Settle the default limit, inset and measure and the names for the page pattern. List remaining decisions, proposed changes and validation for the first implementation step. Stop for explicit implementation scope before changing the framework or its contracts.
+- [ ] **Design handoff.** Reconcile the approved decisions with the [expectations to revisit](#what-the-checks-establish). Settle the default limit, inset and measure and the names for the page pattern. Settle the row's default minimum with that limit, its names, and the wording of the specification's sentence on columns with its owner. List remaining decisions, proposed changes and validation for the first implementation step. Stop for explicit implementation scope before changing the framework or its contracts.
 
 ## Agreed design principles
 
@@ -111,6 +124,10 @@ Give buttons and single-line inputs a minimum height of 2.5em. A cluster can mov
 
 Keep the document fluid. A page region that opts in keeps its content off the edge and inside a common limit. Its children line up on shared grid lines. A figure or a collection can ask for more room without leaving that structure. Nested layouts add no inset of their own. Prose joins an opt-in text group with a font-relative measure. The [page study](page.md) compares the alternatives on one task. The values and names remain provisional.
 
+**Let a row of items wrap one at a time. Give each item a minimum and let a sized item keep its share.**
+
+Use a flex line for items that belong on one line. Each item takes an equal part of the spare width and moves to the next line when it would drop below the row's minimum. A sized item keeps a half, a third or a quarter of the row beside the others. Grid aligns collections, page lines and anything that shares tracks across rows. A row that must never split is its composition's own decision. The [dashboard study](dashboard.md) and the [everyday rows](rows.md) compare the alternatives. The names and the default minimum remain provisional.
+
 ## Design review before implementation
 
 A decision records an agreed direction. A proposal still needs discussion. The [review rounds](#how-to-run-the-next-review) track what to investigate next.
@@ -137,7 +154,7 @@ The 60rem cap first appeared in the experimental [weekend itinerary](layout.html
 ### Which defaults have a reason to exist?
 
 6. **Column stacking.** Why should two, three and seven columns all switch at max(48em, 48rem)? What must fit inside the narrowest track after gaps and padding, especially beside a half column? Consider the choice of threshold separately from how it responds to font size.
-   - **Proposal.** Let deliberate rows stack together at a threshold justified by their content. The [comparison](stacking.html) shows why one threshold struggles. The [unresolved case](grid-only.md#open-decision) is a half anywhere among changing neighbours. Keep the specified Grid behaviour while deciding whether this merits dedicated classes.
+   - **Decision.** Keep a small dedicated row for sized items and build it as a flex line. Let its items wrap one at a time above a minimum the row can set, and drop the single threshold. The [comparison](stacking.html) shows why one threshold struggles. On [one dashboard](dashboard.md#seventh-finding--items-can-wrap-one-at-a-time-instead) wrapping never broke a word and stacked far less than a row that stays together. The [half among changing neighbours](grid-only.md#open-decision) keeps its share on that line. The specification still asks for Grid and needs its owner's change.
 7. **Grid minimum.** What content made 14rem a useful minimum? Would a photo, a card with a translated action and a field beside a button lead us to the same value independently?
    - **Decision.** Supply an overridable preference. Keep 14rem provisionally. The [comparison](minimum.html) shows why a track minimum cannot guarantee that every action fits.
 8. **Multiline columns.** Which layouts require four shared tracks? What alignment should survive across rows, and when should the number of tracks be free to change?
@@ -149,12 +166,13 @@ The 60rem cap first appeared in the experimental [weekend itinerary](layout.html
 
 ### What the checks establish
 
-The review run passed all 117 established checks and 84 exploratory checks across Chromium, Firefox and WebKit. The two suites exercise different CSS. The first protects the current prototype. The second compares isolated alternatives and deliberately reproduces failures. The [page checks](page.spec.cjs) add one complete page for the width, inset, measure, collection and control decisions. Ordinary columns and themed components have still to be combined with them.
+The review run passed all 117 established checks and 138 exploratory checks across Chromium, Firefox and WebKit. The two suites exercise different CSS. The first protects the current prototype. The second compares isolated alternatives and deliberately reproduces failures. The [page checks](page.spec.cjs) add one complete page for the width, inset, measure, collection and control decisions. The [dashboard](dashboard.spec.cjs) and [row](rows.spec.cjs) checks put the column decisions inside that page region. Themed components have still to be combined with them.
 
 When implementation begins, revisit these [expectations](../tests.yaml) alongside the [implementation notes](../implementations.md).
 
 - **Local settings.** Review layout-gap, grid-fit and columns-gap-length. Hold a card’s width constant while changing the outer gap and track minimum. Check that the card’s layout, padding and text spacing remain independent. Then change its available width and verify that it reflows.
-- **Alignment.** Preserve columns-grid and columns-aligned-rows. Replace the provisional four-track requirement in columns-multiline with examples that test the intended edges, source order and incomplete rows. Keep columns-sized-fraction, columns-stack-narrow and bulma-class-names visible while deciding the ordinary columns API.
+- **Alignment.** Preserve columns-aligned-rows for the grid. Replace the provisional four-track requirement in columns-multiline with examples that test the intended edges, source order and incomplete rows.
+- **Ordinary columns.** Replace columns-grid with checks on the relationship: equal shares, a stated share beside unsized items and wrapping in source order. Replace the 48 threshold in columns-stack-narrow with the item minimum and one-at-a-time wrapping. Extend columns-sized-fraction to thirds and quarters and review its lone half. Review columns-two-halves, where an unsized third item now fills the next line. Keep columns-unsized-equal, columns-gap-length and bulma-class-names. The [implementation notes](../implementations.md#column-tracks) on containment no longer apply to a flex line.
 - **Page composition.** Keep container-width, since the container still adds no padding. Review it if the default limit changes. Add expectations for the page lines: one inset per region, children on shared lines, a full child reaching both edges and a nested region that adds no inset. Add the text group’s measure and its handling of an unbroken word. Extend focus-visible to a control at the page edge.
 - **Controls.** Keep the ordinary geometry checks. Extend cluster-wrap, keyboard-operation and focus-visible to a translated action wider than its own line. Verify the full label, control bounds, input editing and focus against the actual surrounding surface.
 

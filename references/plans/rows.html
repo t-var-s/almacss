@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two everyday rows, with and without a class · Alma studies</title>
+<link rel="stylesheet" href="../../alma.css">
+<style>
+  @font-face {
+    font-family: Allo;
+    src: url(../../dist/Allo.woff2) format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+
+  /* 1 · Study controls. Not part of any alternative. */
+  #tools {
+    font: medium/1.45 system-ui, sans-serif;
+    background: light-dark(#f5f5f6, #222329);
+    padding: 1em min(4%, 2em);
+    border-block-end: 1px solid var(--alma-border);
+    overflow-wrap: anywhere;
+  }
+  #tools h1 { font-size: 1.15em; margin: 0 }
+  #tools .controls { display: flex; flex-wrap: wrap; align-items: end; gap: .75em 1em; margin-block-start: .7em }
+  #tools label { font-size: .875em; min-inline-size: 0; font-weight: 550 }
+  #tools :is(select, input, button) {
+    display: block;
+    font: inherit;
+    font-weight: 400;
+    padding: .35em .5em;
+    border-radius: .4em;
+    border: 1px solid var(--alma-border);
+    background-color: var(--alma-page);
+    color: inherit;
+    max-inline-size: 100%;
+    min-block-size: 2.4em;
+  }
+  #tools input { inline-size: 7em }
+  #tools :is(button, select) { cursor: pointer }
+  #tools output { display: block; margin-block-start: 1em; font: .85em/1.6 var(--alma-mono); white-space: pre-wrap }
+  #tools [data-warning] { color: light-dark(#98240b, #ffae91); font-weight: bold }
+  #stage { display: flex }
+  #rail {
+    flex: none;
+    inline-size: 16rem;
+    padding: 1.5rem;
+    background: light-dark(#e9e9ee, #2c2d35);
+    border-inline-end: 1px solid var(--alma-border);
+  }
+  /* The host stands in for the viewport, so its width is independent of the browser's. */
+  #host { flex: 1; min-inline-size: 0; margin-inline: auto }
+
+  /* 2 · Agreed principles the prototype has still to adopt. Identical in every alternative. */
+  :where(.grid) { --alma-column-min: initial }
+  :where(.grid, .stack, .columns, .cluster, .buttons) { --alma-gap: initial }
+  #page :is(.button, .input) { height: auto; min-block-size: 2.5em }
+  #page .button { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere }
+
+  /* The page region agreed in Round A. The names are still the study's. */
+  #page { --limit: 72rem; --edge: min(4%, 1.5rem) }
+  .lines {
+    display: grid;
+    grid-template-columns:
+      [full-start] var(--edge) [wide-start] minmax(0, 1fr)
+      [content-start] minmax(0, var(--limit)) [content-end]
+      minmax(0, 1fr) [wide-end] var(--edge) [full-end];
+  }
+  .lines > * { grid-column: content }
+
+  /* 3 · The studio's own design. Identical in every alternative. */
+  #page { --wash: light-dark(#eef4f3, #213337); --ink: light-dark(#225858, #9fdbcd) }
+  .masthead { background: var(--wash); border-block-end: 1px solid var(--alma-border); padding-block: .75rem }
+  .masthead-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem }
+  .brand { font-size: 1.25rem; font-weight: 700; color: inherit; text-decoration: none }
+  .masthead .button { margin-inline-start: auto }
+  main > * { margin-block-start: 1.5rem }
+  main > :last-child { margin-block-end: 3rem }
+  .heading h1 { font-size: 2rem; margin-block-end: .1em }
+  .heading p { color: var(--ink) }
+  .frame > h2 { font-size: 1.25rem; margin-block-end: .6em }
+  .part h2, .part h3 { font-size: 1.125rem; letter-spacing: 0; margin-block-end: .6em }
+  .part ul { list-style: none; margin: 0 0 1em; padding: 0 }
+  .part li { display: flex; justify-content: space-between; gap: 1em; padding-block: .35em; border-block-end: 1px solid color-mix(in srgb, currentColor 14%, transparent) }
+  .part li:last-child { font-weight: 650 }
+  .part p { margin-block-end: .4em }
+  .part p:last-of-type { margin-block-end: 1em }
+  label.part { display: grid; gap: .35em; font-weight: 550; align-content: start }
+  #page[data-gap="small"] .row { --alma-gap: 1rem }
+</style>
+
+<!-- 4 · A candidate for the framework. Authors would not write any of this.
+     A row whose items stay together, share space equally unless one states a share,
+     and stack when any of them would drop below the row's minimum. -->
+<style data-framework="split">
+  .split {
+    --_alma-column-gap: var(--alma-gap, var(--alma-space));
+    --_min: var(--alma-column-min, 14rem);
+    --_n: 1;
+    --_unsized: var(--_n);
+    --_rest: 1;
+    --_own: 0px;
+    --_stack: max(var(--_unsized) * (var(--_min) + var(--_alma-column-gap)) / var(--_rest) - var(--_alma-column-gap), var(--_own));
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--_alma-column-gap);
+  }
+  .split > * {
+    flex: 1 1 clamp(0px, (var(--_stack) - 100%) * 999, 100%);
+    min-inline-size: 0;
+    margin-block: 0;
+    overflow-wrap: anywhere;
+  }
+  .split:has(> :nth-child(2 of :not([hidden]))) { --_n: 2 }
+  .split:has(> :nth-child(3 of :not([hidden]))) { --_n: 3 }
+  .split:has(> :nth-child(4 of :not([hidden]))) { --_n: 4 }
+  .split:has(> :nth-child(5 of :not([hidden]))) { --_n: 5 }
+  .split:has(> :nth-child(6 of :not([hidden]))) { --_n: 6 }
+  .split:has(> :nth-child(7 of :not([hidden]))) { --_n: 7 }
+  .split:has(> :nth-child(8 of :not([hidden]))) { --_n: 8 }
+  .split > .is-one-quarter { --_share: 1/4 }
+  .split > .is-one-third { --_share: 1/3 }
+  .split > .is-half { --_share: 1/2 }
+  .split > .is-two-thirds { --_share: 2/3 }
+  .split > .is-three-quarters { --_share: 3/4 }
+  .split > :is(.is-one-quarter, .is-one-third, .is-half, .is-two-thirds, .is-three-quarters) {
+    flex: 0 0 clamp((100% + var(--_alma-column-gap)) * var(--_share) - var(--_alma-column-gap), (var(--_stack) - 100%) * 999, 100%);
+  }
+  .split:has(> .is-one-quarter:not([hidden])) { --_lead: 1/4 }
+  .split:has(> .is-one-third:not([hidden])) { --_lead: 1/3 }
+  .split:has(> .is-half:not([hidden])) { --_lead: 1/2 }
+  .split:has(> .is-two-thirds:not([hidden])) { --_lead: 2/3 }
+  .split:has(> .is-three-quarters:not([hidden])) { --_lead: 3/4 }
+  .split:has(> :is(.is-one-quarter, .is-one-third, .is-half, .is-two-thirds, .is-three-quarters):not([hidden])) {
+    --_unsized: calc(var(--_n) - 1);
+    --_rest: calc(1 - var(--_lead));
+    --_own: calc((var(--_min) + var(--_alma-column-gap)) / (var(--_lead)) - var(--_alma-column-gap));
+  }
+</style>
+
+<!-- 5 · What an author writes in each alternative. The checks count these rules.
+     The attribute selector at the front of each rule belongs to the study. -->
+
+<!-- With the class: nothing, unless a row's content wants a different minimum. -->
+<style data-author="split"></style>
+<style data-author="split-tuned">
+  [data-build="split"][data-care="tuned"] .delivery { --alma-column-min: 8rem }
+</style>
+
+<!-- Only today's grid class: nothing. Every item gets the same width. -->
+<style data-author="grid"></style>
+
+<!-- Grid tracks on the parent. A wrapper measures each row, because a container cannot query itself. -->
+<style data-author="tracks">
+  [data-build="tracks"] .frame { container-type: inline-size }
+  [data-build="tracks"] .row { display: grid; gap: var(--alma-space) }
+  [data-build="tracks"] .row > * { min-inline-size: 0; margin-block: 0; overflow-wrap: anywhere }
+  @container (inline-size >= 45rem) {
+    [data-build="tracks"] .order { grid-template-columns: 2fr 1fr }
+  }
+  @container (inline-size >= 42rem) {
+    [data-build="tracks"] .delivery { grid-template-columns: 1fr 2fr 1fr }
+  }
+</style>
+<!-- The same recipe once someone notices what a hidden item leaves behind. -->
+<style data-author="tracks-hidden">
+  [data-build="tracks"][data-care="tuned"] .order:has(> [hidden]) { grid-template-columns: 1fr }
+  @container (inline-size >= 42rem) {
+    [data-build="tracks"][data-care="tuned"] .delivery:has(> :last-child[hidden]):has(> :nth-child(3)[hidden]) { grid-template-columns: 1fr 2fr }
+    [data-build="tracks"][data-care="tuned"] .delivery:not(:has(> [hidden])) { grid-template-columns: 1fr 2fr 1fr 1fr }
+  }
+</style>
+
+<!-- A wrapping flex line that follows its content, after Every Layout's Sidebar. No query and no wrapper. -->
+<style data-author="intrinsic">
+  [data-build="intrinsic"] .row { display: flex; flex-wrap: wrap; gap: var(--alma-space) }
+  [data-build="intrinsic"] .row > * { min-inline-size: 0; margin-block: 0; overflow-wrap: anywhere }
+  [data-build="intrinsic"] .order > .side { flex: 1 1 16rem }
+  [data-build="intrinsic"] .order > .main { flex: 999 1 0; min-inline-size: 60% }
+  [data-build="intrinsic"] .delivery > * { flex: 1 1 10rem }
+  [data-build="intrinsic"] .delivery > .wide { flex: 2 1 20rem }
+</style>
+
+<body>
+<form id="tools">
+  <h1>Alma &nbsp; / &nbsp; Two everyday rows, with and without a class</h1>
+  <a href="dashboard.html">The dashboard study</a> · <a href="rows.md">Findings</a>
+  <div class="controls">
+    <label>Rows built with<select name="build"><option value="split">A row class and a size class</option><option value="tracks">Grid tracks the author writes</option><option value="intrinsic">A wrapping flex line the author writes</option><option value="grid">Today’s grid class only</option></select></label>
+    <label>Author’s care<select name="care"><option value="first">First draft</option><option value="tuned">After finding the gaps</option></select></label>
+    <label>Sidebar<select name="side"><option value="shown">Customer shown</option><option value="hidden">Customer hidden</option></select></label>
+    <label>Fields<select name="fields"><option value="three">Three</option><option value="two">Without postcode</option><option value="four">With company</option></select></label>
+    <label>Host, px<input type="number" name="width" min="240" max="5120" placeholder="Auto"></label>
+    <label>Root<select name="root"><option value="100%">100%</option><option value="125%">125%</option><option value="200%">200%</option></select></label>
+    <label>Language<select name="lang"><option value="en">English</option><option value="pt">Português</option></select></label>
+    <label>Placed in<select name="shell"><option value="off">The whole window</option><option value="rail">An app with a sidebar</option></select></label>
+    <button type="reset">Reset</button>
+  </div>
+  <output aria-live="polite"></output>
+</form>
+<div id="stage">
+<aside id="rail" hidden>App navigation</aside>
+<div id="host">
+<div id="page">
+  <header class="masthead lines">
+    <div class="masthead-row">
+      <a class="brand" href="#page">Tagus Editions</a>
+      <span data-pt="Atelier">Studio</span>
+      <a class="button" href="#page" data-pt="Terminar sessão">Sign out</a>
+    </div>
+  </header>
+  <main class="lines">
+    <div class="heading">
+      <h1 data-pt="Encomenda 2041">Order 2041</h1>
+      <p data-pt="Paga a 16 de dezembro · a aguardar envio">Paid on 16 December · awaiting dispatch</p>
+    </div>
+    <div class="frame">
+      <div class="row order" data-row="order">
+        <section class="part main card card-content">
+          <h2 data-pt="Artigos">Items</h2>
+          <ul>
+            <li><span data-pt="Primeira luz, n.º 12">First light, No. 12</span><span>€85</span></li>
+            <li><span data-pt="Hora azul, n.º 3">Blue hour, No. 3</span><span>€100</span></li>
+            <li><span data-pt="Moldura em carvalho">Oak frame</span><span>€45</span></li>
+            <li><span data-pt="Total">Total</span><span>€230</span></li>
+          </ul>
+          <div class="buttons">
+            <button class="button is-primary" type="button" data-pt="Marcar como enviada">Mark as sent</button>
+            <button class="button" type="button" data-pt="Imprimir a fatura">Print the invoice</button>
+          </div>
+        </section>
+        <aside class="part side card card-content">
+          <h3 data-pt="Cliente">Customer</h3>
+          <p>Inês Costa</p>
+          <p>ines.costa@example.org</p>
+          <p>Rua do Arsenal 12, 1100-038 Lisboa</p>
+          <button class="button" type="button" data-pt="Enviar uma mensagem">Send a message</button>
+        </aside>
+      </div>
+    </div>
+    <div class="frame">
+      <h2 id="delivery" data-pt="Entrega">Delivery</h2>
+      <form class="row delivery" data-row="delivery" aria-labelledby="delivery">
+        <label class="part"><span data-pt="Destinatário">Recipient</span><input class="input" value="Inês Costa"></label>
+        <label class="part wide"><span data-pt="Morada de entrega">Delivery address</span><input class="input" value="Rua do Arsenal 12, Lisboa"></label>
+        <label class="part"><span data-pt="Código postal">Postcode</span><input class="input" value="1100-038"></label>
+        <label class="part" hidden><span data-pt="Empresa">Company</span><input class="input" value="Atelier do Ginjal"></label>
+      </form>
+    </div>
+    <div class="buttons">
+      <button class="button is-primary" type="button" data-pt="Guardar a entrega">Save delivery</button>
+      <button class="button" type="button" data-pt="Cancelar">Cancel</button>
+    </div>
+  </main>
+</div>
+</div>
+</div>
+<script src="rows.js"></script>
+</body>
+</html>
