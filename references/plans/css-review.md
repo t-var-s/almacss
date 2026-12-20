@@ -1,8 +1,8 @@
 # Alma CSS review and work plan
 
-18 December 2026 · Prototype reviewed at c9ec0d9 · Design review in progress
+20 December 2026 · Prototype reviewed at c9ec0d9 · Design review in progress
 
-**Start with [Round C — Accessibility and robustness](#later-rounds).** The first pass through all ten questions is complete. [Round A](#round-a--page-composition) and [Round B](#later-rounds) are closed and their decisions are recorded. The [nine principles](#agreed-design-principles) are agreed. The remaining work is to review accessibility and prepare the handoff. The specification's Layout section now reflects the Round B decision.
+**Start with the [design handoff](#later-rounds).** The first pass through all ten questions is complete. [Round A](#round-a--page-composition), [Round B](#later-rounds) and [Round C](#later-rounds) are closed and their decisions are recorded. The [nine principles](#agreed-design-principles) are agreed. The remaining work is to prepare the handoff. The specification's Layout section now reflects the Round B decision.
 
 The [specification](../specifications.md) sets the goals. The current CSS and [tests](../tests.yaml) record how the prototype behaves. The studies are separate from the framework.
 
@@ -12,7 +12,9 @@ We have explored all ten questions and agreed on nine principles. The strongest 
 
 Round A settled who owns the page edge, the shared boundary and the reading measure. Alma will offer all three as opt-in patterns and keep the document fluid. Round B settled ordinary columns. Alma keeps a small row for sized items, built as a flex line whose items wrap one at a time. The values in both stay provisional. No layout question from the first ten remains open. The [question summaries](#design-review-before-implementation) distinguish decisions from proposals.
 
-The prototype still implements the earlier choices. Before implementation, revisit the [themed link and focus contrast problem](#4-check-contrast-inside-themed-components) and [guide overflow with enlarged text](#3-make-the-guide-respond-to-its-readers). Round A added an [unbroken word that scrolls a phone sideways](page.md#sixth-finding--a-text-group-works-where-a-rule-on-paragraphs-does-not) and a [focus indicator cut at the page edge](page.md#fourth-finding--alma-already-decides-the-page-edge). These affect access to content regardless of the eventual layout API.
+Round C reviewed accessibility and robustness. The patterns agreed in Rounds A and B held in right-to-left text, with a real browser font preference, under a zoom model, with text spacing overrides and in forced colours. The failures were in the prototype's colours and in what it does with ordinary HTML. Each now has an agreed remedy or is a recorded risk. No decision from Round A or B was reopened.
+
+The prototype still implements the earlier choices. It still has the [themed link and focus contrast problem](#4-check-contrast-inside-themed-components), the [guide overflow with enlarged text](#3-make-the-guide-respond-to-its-readers), the [unbroken word that scrolls a phone sideways](page.md#sixth-finding--a-text-group-works-where-a-rule-on-paragraphs-does-not) and the [focus indicator cut at the page edge](page.md#fourth-finding--alma-already-decides-the-page-edge). The [Round C decisions](#later-rounds) say what to do about each.
 
 ## How to run the next review
 
@@ -83,7 +85,7 @@ npm test -- --config references/plans/widths.config.cjs
     - A content-sized column like Bulma's is-narrow.
     - sibling-count() as a later enhancement for counting, once it is safe. It [counts hidden items](rows.md#would-sibling-functions-or-a-hiding-class-help) and miscounted in Firefox 162.
     - Right-to-left text, vertical writing, print and forced colours on the flex line. Which recipe authors and agents write without a class was not measured.
-- [ ] **Round C — Accessibility and robustness.** Reproduce the [contrast](#4-check-contrast-inside-themed-components) and [guide reflow](#3-make-the-guide-respond-to-its-readers) failures in isolated examples or in-memory trials. Check keyboard navigation, focus against actual surfaces, forced colours, browser font preferences and narrow layouts. Include the relevant [responsive checks](#responsive-decisions). Add the unbroken word and the focus indicator at the page edge from [Round A](page.md#fourth-finding--alma-already-decides-the-page-edge). Report failures, candidate remedies and outstanding risks for review before implementation.
+- [x] **Round C — Accessibility and robustness.** Reproduce the [contrast](#4-check-contrast-inside-themed-components) and [guide reflow](#3-make-the-guide-respond-to-its-readers) failures in isolated examples or in-memory trials. Check keyboard navigation, focus against actual surfaces, forced colours, browser font preferences and narrow layouts. Include the relevant [responsive checks](#responsive-decisions). Add the unbroken word and the focus indicator at the page edge from [Round A](page.md#fourth-finding--alma-already-decides-the-page-edge). Report failures, candidate remedies and outstanding risks for review before implementation.
   - **Decision to bring back.** Which failures must be fixed before implementation, which remedy to use for each, and which risks are accepted and recorded.
   - **Test the agreed patterns as well as the prototype.** The page lines, the text group, the wrapping row and the control rules exist only in the study pages. Check them in the [page](page.html), [dashboard](dashboard.html) and [order page](rows.html). Check contrast, focus and guide reflow in the prototype.
   - **Carried over from Rounds A and B.**
@@ -93,7 +95,36 @@ npm test -- --config references/plans/widths.config.cjs
     - Reading and keyboard order when a row wraps unevenly. It followed the source in left-to-right text.
     - Browser font preferences, zoom and text spacing overrides. The studies so far set the root size in CSS.
   - **Out of scope.** Default values and names, which belong to the handoff. The decisions of Rounds A and B stand unless a failure here requires reopening one.
-- [ ] **Design handoff.** Reconcile the approved decisions with the [expectations to revisit](#what-the-checks-establish). Settle the default limit, inset and measure and the names for the page pattern. Settle the row's default minimum with that limit, and its names. List remaining decisions, proposed changes and validation for the first implementation step. Stop for explicit implementation scope before changing the framework or its contracts.
+  - **Decisions.** Agreed on 20 December 2026 after reviewing the [report](access.md), the [isolated cases](access.html) with each remedy on the same content, the [side-by-side view](access-compare.html) of the visual choices and the [checks](access.spec.cjs) in three engines.
+    - **Links and indicators on a coloured card.** A card with a colour of its own hands its text colour to the links and focus indicators inside it. A card on the default surface keeps the page's link colour. Without contrast-color() every card hands on its text colour. On the lavender card in the dark scheme the link and its indicator measured 1.31:1. With the remedy none of 320 sampled card colours fell below 4.5:1. Handing on the text colour in every card and adding a halo in the page colour were the alternatives.
+    - **Controls in a coloured card.** A card keeps its colour to itself. The controls inside it return to their own colours. A section with no paint of its own still passes its colour on. Today a primary button in a coloured card has no fill of its own and a transparent border.
+    - **Field boundary.** A field takes its border from its own text colour, as the hover rule already does. A plain button keeps today's line. The border token measured 1.93:1 on white, and a darker token passed there and failed on a coloured card.
+    - **Long words.** All text breaks a word only when the word cannot fit on a line by itself. The text group needs no rule of its own. This settles the choice Round A deferred. Breaking anywhere was the alternative. It stopped all sideways scrolling and split ordinary words in a table.
+    - **Ordinary elements.** Images, video and form fields stay within their container. A select and a textarea take the page's font. These belong in the reset and base, where ordinary HTML is promised.
+    - **Page edge.** The edge stays opt-in, as Round A decided. The guide's first example, the README's first snippet and the agent skill each show the page region. An automatic inset for a body with no page region was the alternative. It pulled a full-width band in from both edges.
+  - **Fix during implementation.**
+    - A card's edge in forced colours, where its shadow disappears. An outline inside the forced-colours media query restores it with no change to geometry.
+    - Logical sizes on the field and the card. One physical width overflowed by 65px in Firefox in vertical writing.
+    - One print rule that keeps a card and a control on one sheet.
+    - The guide: its own typography in rem, room for the focus indicator in its navigation, a pressed state that survives forced colours and a first example inside a page region. Capping the plain field removed every measured overflow with a 32px font preference, so the guide needs no rule of its own for that. The chapter query remains a layout improvement.
+    - A pressed and a current state in Alma's own vocabulary before the first component that needs one. An outline or a border survives forced colours and a shadow does not.
+  - **Accepted risks.**
+    - A page with no page region starts at the viewport edge and loses one side of a focus indicator there.
+    - A table or an author's own flex row can still be pushed wide by one long word. The guide should show a scrolling wrapper for tables.
+    - A focus indicator on a background Alma cannot see stays with the author. The guide should show color-scheme on a dark band, which took a link there from 2.49:1 to 9.2:1.
+    - Any clipping ancestor cuts a 6px indicator. The guide's navigation is the example.
+    - A field's boundary on a mid-tone surface can stay under 3:1, depending on the amount chosen.
+    - A plain button's border stays under 3:1 on white. Its label identifies it.
+    - On a coloured card only the underline tells a link from the text around it. An author who removes underlines removes that cue.
+    - A page that sets the dark scheme itself printed text at 2.85:1 in Chromium, and role colours are lost without printed backgrounds.
+    - A figure sized by the page's inline size grows very large in vertical writing.
+  - **Not established.** No screen reader was run. Forced colours were emulated in Chromium and Firefox, with no Windows contrast theme. Zoom was modelled as a narrower viewport at a higher pixel ratio. Text-only zoom and Safari's text settings were not tested. A real font preference was set in Firefox and Chromium only. Print was checked in Chromium's PDF output only.
+  - **Deferred.**
+    - How much of the text colour goes into a field's border. At 46% it measured 3.45:1 on white and stayed under 3:1 on 177 of 320 sampled surfaces. At 62% it stayed under on 23 and is much firmer than Bulma's line. Settle it at the handoff.
+    - Every selector and property name, and where each rule sits in Alma's layers. The remedies were unlayered rules in a study page. Check each again where it finally lives.
+    - A tinted link that keeps some of the page's link colour on a coloured card. It was not tried.
+  - **Round C is closed.** The design handoff and implementation remain.
+- [ ] **Design handoff.** Reconcile the approved decisions with the [expectations to revisit](#what-the-checks-establish). Settle the default limit, inset and measure and the names for the page pattern. Settle the row's default minimum with that limit, and its names. Settle how much of the text colour goes into a field's border. List remaining decisions, proposed changes and validation for the first implementation step. Stop for explicit implementation scope before changing the framework or its contracts.
 
 ## Agreed design principles
 
@@ -175,7 +206,7 @@ The 60rem cap first appeared in the experimental [weekend itinerary](layout.html
 
 ### What the checks establish
 
-The review run passed all 117 established checks and 138 exploratory checks across Chromium, Firefox and WebKit. The two suites exercise different CSS. The first protects the current prototype. The second compares isolated alternatives and deliberately reproduces failures. The [page checks](page.spec.cjs) add one complete page for the width, inset, measure, collection and control decisions. The [dashboard](dashboard.spec.cjs) and [row](rows.spec.cjs) checks put the column decisions inside that page region. Themed components have still to be combined with them.
+The review run passed all 117 established checks across Chromium, Firefox and WebKit. Of 195 exploratory checks, 188 passed and 7 were skipped because that engine could not establish the result. The two suites exercise different CSS. The first protects the current prototype. The second compares isolated alternatives and deliberately reproduces failures. The [page checks](page.spec.cjs) add one complete page for the width, inset, measure, collection and control decisions. The [dashboard](dashboard.spec.cjs) and [row](rows.spec.cjs) checks put the column decisions inside that page region. The [accessibility checks](access.spec.cjs) put a link, a focused control and a field on coloured cards and run the agreed patterns in right-to-left text, vertical writing, forced colours, enlarged text and print.
 
 When implementation begins, revisit these [expectations](../tests.yaml) alongside the [implementation notes](../implementations.md).
 
@@ -184,6 +215,7 @@ When implementation begins, revisit these [expectations](../tests.yaml) alongsid
 - **Ordinary columns.** Replace columns-grid with checks on the relationship: equal shares, a stated share beside unsized items and wrapping in source order. Replace the 48 threshold in columns-stack-narrow with the item minimum and one-at-a-time wrapping. Extend columns-sized-fraction to thirds and quarters and review its lone half. Review columns-two-halves, where an unsized third item now fills the next line. Keep columns-unsized-equal, columns-gap-length and bulma-class-names. The [implementation notes](../implementations.md#column-tracks) on containment no longer apply to a flex line.
 - **Page composition.** Keep container-width, since the container still adds no padding. Review it if the default limit changes. Add expectations for the page lines: one inset per region, children on shared lines, a full child reaching both edges and a nested region that adds no inset. Add the text group’s measure and its handling of an unbroken word. Extend focus-visible to a control at the page edge.
 - **Controls.** Keep the ordinary geometry checks. Extend cluster-wrap, keyboard-operation and focus-visible to a translated action wider than its own line. Verify the full label, control bounds, input editing and focus against the actual surrounding surface.
+- **Accessibility.** Extend contrast-built-in and contrast-custom from button labels to a link, a focus indicator and a field boundary on a card, on all three colour paths. Review colour-local-scope, since a card no longer passes its colour to its controls. Name the surfaces in focus-visible. Add select, textarea and the cap on fields and media to normalisation-consistent. Add expectations for a long word at 320px and for boundaries and indicators in forced colours. The [report](access.md#expectations-this-would-affect) lists each one.
 
 ### How to decide
 
@@ -230,17 +262,21 @@ These are sample measurements. Wording, typeface, script and wrapping all affect
 
 With Firefox’s default font set to 32px, Alma’s ordinary button text grew to 32px. Desktop navigation and descriptions stayed at 15px and source text at 13px. At a 1030px viewport the native name input had a 704px preview. Increasing the viewport to 1031px activated the two-pane example layout, leaving a 352px preview with 130px of overflow.
 
+The [accessibility study](access.md#eighth-finding--the-guide) reproduced this with a real 32px preference and tried the remedies in memory at eight widths. Capping the field alone removed the overflow, and [Round C](#later-rounds) put that cap in the framework's base. The chapter query alone did not remove it at 320 and 390px. The guide itself is unchanged.
+
 - [ ] Move guide typography and shared spacing to rem. Use em for details that should follow local text. Check the sticky header, navigation, scroll offsets, copy controls, source listings and property reference together.
 - [ ] Give the [plain text input](../../styleguide.html#html) a maximum inline size of 100% in the example or in a carefully scoped base rule. Keep the copied markup faithful and preserve native behaviour. Avoid a guide-only rule that changes controls inside previews.
 - [ ] Let each chapter’s available inline size decide when the example and source fit side by side. Start with one track and trial two above 44rem. Preserve deliberately wide examples, move divider and corner changes with the layout and handle the introductory illustration separately. Remove the duplicated details and summary rules at 1030px.
-- [ ] Repeat the trial at 320, 390, 800, 801, 1030, 1031, 1280 and 1440px with 16, 20 and 32px roots. Combining the input cap and chapter query removed the measured page and input-preview overflow in these cases. Also check actual browser font preferences, [text enlargement](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) and [reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html).
+- [x] Repeat the trial at 320, 390, 800, 801, 1030, 1031, 1280 and 1440px with 16, 20 and 32px roots. Combining the input cap and chapter query removed the measured page and input-preview overflow in these cases. Also check actual browser font preferences, [text enlargement](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) and [reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html).
 
 ## 4. Check contrast inside themed components
 
 Inserting an ordinary link in the [lavender Lisbon card](../../styleguide.html#cards) gave the card text 15.81:1 contrast in both schemes. The link and its outline had 4.83:1 in light mode and 1.31:1 in dark mode. Both use the page’s focus colour while the card keeps its pale background. The light input border measured 1.93:1 against white.
 
-- [ ] Add a card with an inline link and a focusable control. Try light and dark surfaces in both schemes, including the colour fallbacks. Compare an underlined link inheriting the card’s text colour with a separate local link colour.
-- [ ] Test focus indicators against the surrounding surface. Check 4.5:1 for ordinary text and 3:1 for the focus indicator. Assess the input boundary wherever it identifies the field, following [non-text contrast guidance](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
+The [accessibility study](access.md) completed the first two experiments and exercised the third. The failure is wider than this card. Without contrast-color() every card fails in the dark scheme, and a primary button inside any coloured card loses its fill. The [Round C decisions](#later-rounds) record the remedies. The prototype and the established checks are unchanged.
+
+- [x] Add a card with an inline link and a focusable control. Try light and dark surfaces in both schemes, including the colour fallbacks. Compare an underlined link inheriting the card’s text colour with a separate local link colour.
+- [x] Test focus indicators against the surrounding surface. Check 4.5:1 for ordinary text and 3:1 for the focus indicator. Assess the input boundary wherever it identifies the field, following [non-text contrast guidance](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
 - [ ] Exercise forced colours and keyboard navigation. Extend the [colour checks](../../tests/colour.spec.cjs) beyond button labels and the [guide checks](../../tests/guide.spec.cjs) beyond the presence of a solid outline.
 
 ## 5. Retain the useful exceptions
@@ -268,7 +304,7 @@ Alma has no media queries. Flexbox wraps controls, Grid fits collections and a n
 
 - [ ] Compare the free [Switcher](https://every-layout.dev/layouts/switcher/) and [Sidebar](https://every-layout.dev/layouts/sidebar/) patterns with the existing study. Try a two-panel layout, a narrow nested form and a dense row. Record when wrapping alone suffices and when several descendants need to change together. Keep the known case where eleven neighbours beside a half get about 4.4px each visible in the study.
 - [ ] Use [Repeat, Auto, MinMax](https://web.dev/articles/one-line-layouts) as a reference for the existing grid. Prioritise examples that compare intrinsic sizing with a container query on the same content, including the effect of containment on a flex item’s intrinsic size.
-- [ ] Try logical sizes on controls and cards with actual vertical writing and right-to-left examples. Keep rem for the shared type and spacing scales, em for local proportions and lh for gaps tied to a line. Revisit rlh only if the root line height becomes intentional.
+- [x] Try logical sizes on controls and cards with actual vertical writing and right-to-left examples. The [accessibility study](access.md#seventh-finding--the-agreed-patterns-held) did. Keep rem for the shared type and spacing scales, em for local proportions and lh for gaps tied to a line. Revisit rlh only if the root line height becomes intentional.
 - [ ] Test cap for icons, ch for numeric fields and dynamic or small viewport units when a full-height component exists. Evaluate text trimming and content-sized fields as enhancements against the release support policy. Check fluid headings at enlarged text sizes before changing the current rem scale.
 
 ### Should a gallery balance its rows?
