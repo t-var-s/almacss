@@ -50,6 +50,10 @@ The styleguide starts as a single page and can grow into several pages as Alma c
 
 The first version of the styleguide covers a button, a text input, a card, a row of columns and a grid. These examples are a proposed starting point. The first release may cover a different set of components.
 
+### Interactions without JavaScript
+
+While Alma is not exhaustive in providing every kind of interface element, it should leverage all the modern HTML/CSS affordances that provide interactions without the need for JavaScript. This includes accordions, modals, close buttons, popovers, carousels, masonries, etc.
+
 ## Building your own Alma with an agent
 
 Alma is also a framework for building your own CSS framework with an agent. Alma ships an agent skill in the open Agent Skills format that explains how, starting with getting Alma’s stylesheet and styleguide into a project, and following the same process used to develop Alma itself.
