@@ -1,8 +1,6 @@
 # Alma
 
-Draft for review · 17 December 2026
-
-Alma is an open-source CSS framework for people who want to start with familiar, well-proportioned controls and layouts, then make the design their own. A developer should be able to link a stylesheet, add classes to ordinary HTML and customise the result in their own CSS. With an LLM agent, Alma also becomes a starting point for building your own CSS framework. The agent changes Alma itself, and a styleguide keeps the whole design in view.
+Alma is a modern no-build CSS framework for people who want to start with familiar, well-proportioned controls and layouts that they can override as needed. With an LLM agent, Alma also becomes a starting point for building your own CSS framework. 
 
 ## What Alma should feel like
 
