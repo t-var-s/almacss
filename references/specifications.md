@@ -48,7 +48,7 @@ The styleguide starts as a single page and can grow into several pages as Alma c
 
 ### First version
 
-The first version of the styleguide covers a button, a text input, a card, a row of columns and a grid. These examples are a proposed starting point. The first release may cover a different set of components.
+The first version of the styleguide covers a button, a text input, a card, a row of columns and a grid. These examples are a proposed starting point. The first release may cover a different set of components. Alma should attempt to have element coverage close to that of Bulma.
 
 ### Interactions without JavaScript
 
