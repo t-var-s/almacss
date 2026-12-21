@@ -6,7 +6,7 @@ Question 10 of the [CSS review](css-review.md) · Direction agreed
 
 ## What we are trying to preserve
 
-The [specification](../specifications.md#what-alma-should-feel-like) calls for Bulma’s familiar control proportions, a comfortable pairing of field and button, and usable controls as typography changes. The [prototype](../../alma.css) has set both heights to 2.5em and kept button text on one line since 2e84852. The [cluster expectation](../tests.yaml) already gives a field the whole first line when the action cannot fit beside it.
+The [specification](../specifications.md#what-alma-should-feel-like) calls for Bulma’s familiar control proportions, a comfortable pairing of field and button, and usable controls as typography changes. The [prototype](prototype.css) has set both heights to 2.5em and kept button text on one line since 2e84852. The [cluster expectation](../tests.yaml) already gives a field the whole first line when the action cannot fit beside it.
 
 Bulma 1.0.4 sets a [shared height of 2.5em](https://github.com/jgthms/bulma/blob/c5cd04baf0258cfcc77b4e8610488a0d439effa2/sass/utilities/controls.scss#L11-L15). Its [button](https://github.com/jgthms/bulma/blob/c5cd04baf0258cfcc77b4e8610488a0d439effa2/sass/elements/button.scss#L197-L220) overrides this with automatic height but retains nowrap. One 1.5em line plus 0.5em above and below, including the borders, already produces 2.5em. A single screenshot cannot tell us whether the height is fixed, automatic or a minimum.
 
@@ -58,7 +58,9 @@ The [checks](controls.spec.cjs) cover 360 combinations per engine across Chromiu
 
 At a 16px root the four ordinary input and button sizes retained 30, 40, 50 and 60px heights. The minimum-height trial matched the widths, heights and top and left padding of the eight reference controls in Bulma 1.0.4 within 1px. The 15 control examples from the guide’s Buttons and Inputs sections also matched their prototype measurements within 1px when rendered individually in a wide fixture. The comparison uses the local copies of Bulma and Allo from the project's comparison workflow.
 
-Run npm test -- --config references/plans/widths.config.cjs controls.spec.cjs to reproduce. The prototype, guide and established expectations are unchanged.
+Run npm test -- --config references/plans/widths.config.cjs controls.spec.cjs to reproduce. The prototype, guide and established expectations were unchanged by this study.
+
+Since the third implementation step the study loads [prototype.css](prototype.css), a copy of the stylesheet at e91e726, because the framework has adopted the minimum and the wrapping label. The fixed height and the single line that the study compares against exist only in that copy.
 
 ## What would change the decision?
 

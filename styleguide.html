@@ -326,10 +326,19 @@
             </div>
           </div>
         </div>
+        <p class="note">A label stays on one line while it has room. In a narrow space it wraps and the button grows, so no word is cut off. A link wraps the same way.</p>
+        <div class="example">
+          <div class="preview">
+            <div class="buttons" style="max-inline-size: 13rem">
+              <button class="button is-primary">Save changes and continue</button>
+              <a class="button" href="#buttons">Back to the previous page</a>
+            </div>
+          </div>
+        </div>
       </section>
       <section class="chapter" id="inputs">
         <h2>Inputs</h2>
-        <p class="note">Text fields share the button’s height and type scale. Try typing, selecting text and moving between the fields.</p>
+        <p class="note">Text fields share the button’s minimum height and type scale. Try typing, selecting text and moving between the fields.</p>
         <div class="example">
           <div class="preview">
             <label for="email">Email address</label>
@@ -342,6 +351,15 @@
             <p><input class="input is-medium" aria-label="Medium" value="Medium"></p>
             <p><input class="input is-large" aria-label="Large" value="Large"></p>
             <p><input class="input" aria-label="Disabled" value="Disabled" disabled></p>
+          </div>
+        </div>
+        <p class="note">In a <code>cluster</code> the action moves below its field before its label wraps. The field keeps a single line.</p>
+        <div class="example">
+          <div class="preview">
+            <form class="cluster" style="max-inline-size: 13rem">
+              <input class="input" aria-label="Delivery note" placeholder="Delivery note">
+              <button class="button is-primary" type="button">Save changes and continue</button>
+            </form>
           </div>
         </div>
       </section>

@@ -171,8 +171,24 @@ expectations:
       With enough room, a cluster centres controls across the line and a direct
       input fills the space left by the action and the gap. If the action's
       natural width plus the gap and a 14rem input exceed the available width,
-      the action moves below the input, which fills its line. Source order
-      and native form behaviour are preserved.
+      the action moves below the input, which fills its line. An action wider
+      than its own line then wraps its label inside the button, and the input
+      keeps a single line. Source order and native form behaviour are preserved.
+
+  - id: control-minimum
+    title: Controls grow from a 2.5em minimum
+    grounded_in: [specifications.md#what-alma-should-feel-like, implementations.md#controls]
+    status: ready
+    expectation: >-
+      With one line of text a button and a single-line input are 2.5em tall at
+      every size, which is 30, 40, 50 and 60px at a 16px root. A tighter line
+      height does not make them shorter. A button's label stays on one line
+      while it has room. When the button's own line is too narrow the label
+      wraps, the button grows, and no part of the label leaves it. That
+      includes a word with nowhere to break and a 200% root size. A link and
+      a submit input with the button class wrap the same way, and every
+      wrapped line is centred. Beside text in a flex row that does not wrap,
+      a button keeps its natural width and one line while the text gives way.
 
   - id: grid-fit
     title: A collection fits as many equal columns as its width allows
@@ -295,7 +311,8 @@ expectations:
       Enabled controls follow native keyboard navigation in document order.
       Use the platform’s full keyboard navigation keys, including Option+Tab
       in macOS WebKit when Tab skips native buttons. Buttons activate with
-      Space and text inputs accept keyboard edits.
+      Space and text inputs accept keyboard edits. A button whose label has
+      wrapped is reached and activated the same way.
 
   - id: focus-visible
     title: Focus is visible
@@ -304,7 +321,8 @@ expectations:
     expectation: >-
       An interactive element focused with the keyboard shows a focus indicator that
       differs visibly from its unfocused state, on the page, inside a default
-      card and inside a coloured card, in both schemes.
+      card and inside a coloured card, in both schemes. A button whose label
+      has wrapped shows the whole indicator.
     threshold: >-
       The indicator has a contrast ratio of at least 3:1 against adjacent colours,
       following WCAG 1.4.11 non-text contrast.
@@ -332,6 +350,27 @@ expectations:
       visible boundary and a focused element keeps a visible indicator. A
       card, whose edge is otherwise a shadow, draws an outline that leaves its
       size unchanged.
+
+  - id: writing-modes
+    title: Controls and cards follow the writing mode
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#controls]
+    status: ready
+    expectation: >-
+      In vertical writing a field runs the length of its line and stays 2.5em
+      thick. A button keeps its 2.5em minimum across its lines and wraps a
+      label longer than its line. A card is held to its container's inline
+      size. Nothing leaves the group that holds them.
+
+  - id: print-whole
+    title: Print keeps a card and a control whole
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#controls]
+    status: provisional
+    expectation: >-
+      In print a card, a button and a field each ask not to be split between
+      sheets. One that fits on a sheet is printed whole.
+    threshold: >-
+      The declaration is read in all three engines. The printed result was
+      measured in Chromium's PDF output only.
 
   - id: reduced-motion
     title: Reduced motion is respected

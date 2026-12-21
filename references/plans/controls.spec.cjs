@@ -115,8 +115,9 @@ test('compare ordinary sizes with the pinned Bulma controls and the guide',async
     })
   }
   const bulma=await measure('dist/bulma.css')
-  const prototype=await measure('alma.css')
-  const actual=await measure('alma.css',true)
+  // The stylesheet at e91e726. The framework adopted the trial rules in the third implementation step.
+  const prototype=await measure('references/plans/prototype.css')
+  const actual=await measure('references/plans/prototype.css',true)
   console.log(browserName,'pairs',actual.slice(0,8),'guide examples',guide.length)
   expect(actual.slice(0,8).map(([h])=>h)).toEqual([30,30,40,40,50,50,60,60])
   for (const [i,row] of actual.entries()) for (const [j,value] of row.entries()) {
