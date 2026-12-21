@@ -186,6 +186,32 @@ test('following a chapter link brings its heading clear of the sticky bar and na
   }
 })
 
+test('the guide’s outline never skips a level on the way down, with or without scripting', async ({ page, browser }) => {
+  const outline = page => page.evaluate(() => [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')]
+    .map(heading => ({ level: +heading.localName[1], text: heading.textContent.trim(), chapter: heading.closest('.chapter')?.id })))
+  const bare = await browser.newPage({ javaScriptEnabled: false })
+  await bare.goto(guide)
+  for (const [label, found] of [['script', await outline(page)], ['no script', await outline(bare)]]) {
+    // Every chapter, its parts and the headings inside its examples take part.
+    expect(found.filter(heading => heading.level === 2).length, label).toBeGreaterThan(8)
+    expect(found.filter(heading => heading.level === 4).length, label).toBeGreaterThan(8)
+    // HTML elements shows each level once, in order.
+    const scale = found.filter(h => h.chapter === 'html' && /^Heading [1-6]$/.test(h.text))
+    expect(scale, label).toEqual([1, 2, 3, 4, 5, 6].map(level => ({ chapter: 'html', level, text: 'Heading ' + level })))
+    const skips = found.flatMap((heading, i) => i && heading.level > found[i - 1].level + 1
+      ? [`h${found[i - 1].level} → h${heading.level} ${heading.text}`] : [])
+    expect(skips, label).toEqual([])
+    expect(found.filter(h => h.chapter === 'cards').map(h => [h.level, h.text]), label).toEqual([
+      [2, 'Cards'], [3, 'A local override'], [4, 'Lisbon'], [4, 'Porto'], [3, 'Links and controls'],
+    ])
+  }
+  const sources = await page.locator('#cards .source code').allTextContents()
+  expect(sources[0]).toContain('<h4>Lisbon</h4>')
+  expect(sources[0]).toContain('<h4>Porto</h4>')
+  expect(sources.join('')).not.toContain('<h3')
+  await bare.close()
+})
+
 // Characters on each rendered line of the guide's own running text, without the last line of each paragraph.
 const lines = page => page.evaluate(() => {
   const found = { blocks: 0, full: [], longest: 0, wide: [], foreign: [] }

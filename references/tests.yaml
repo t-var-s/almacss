@@ -879,6 +879,21 @@ expectations:
       and a 200% root, at 320 by 680px, on both sides of the navigation's
       change at 390px tall and at 1280 by 800px.
 
+  - id: styleguide-outline
+    title: The guide's outline never skips a level on the way down
+    grounded_in: [specifications.md#accessibility-and-appearance, specifications.md#styleguide, implementations.md#the-guides-own-chrome]
+    status: ready
+    expectation: >-
+      With and without scripting, every h1 to h6 in the guide, including
+      the headings inside its examples, is at most one level below the
+      heading before it. The HTML elements chapter still shows Heading 1
+      to Heading 6 once each, in order. The Cards chapter opens with its
+      note, then has an h3 for each of its two examples, A local override
+      and Links and controls, the second before its note. Lisbon and Porto
+      are h4 in the first example, in the copied HTML and in the Cards
+      examples the comparison extracts. The chapter's h3 headings stay out
+      of the copied HTML.
+
   - id: styleguide-focus-clear
     title: A control reached with the keyboard clears the guide's sticky chrome
     grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#the-guides-own-chrome]

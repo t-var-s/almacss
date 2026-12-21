@@ -798,6 +798,9 @@ test('the Bulma comparison keeps its original examples and leaves the recipes ou
   await bare.goto(guide)
   const count = await bare.evaluate(() => ({ all: document.querySelectorAll('#columns .preview').length, recipes: document.querySelectorAll('#columns [data-recipe] > .preview').length }))
   const found = await bare.evaluate(comparisonExamples)
+  expect(found.cards[0]).toContain('<h4>Lisbon</h4>')
+  expect(found.cards[0]).toContain('<h4>Porto</h4>')
+  expect(found.cards.join('')).not.toContain('<h3')
   expect(count.recipes).toBe(recipes.filter(name => chapters[name] === 'columns').length)
   // The four rows of the original chapter, starting with a quarter beside three quarters.
   expect(found.columns).toHaveLength(4)
