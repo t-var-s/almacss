@@ -120,7 +120,12 @@ test('a cluster wraps the action in source order and preserves native form contr
   expect(input.y).toBeCloseTo(button.y, 0)
   expect(input.width).toBeGreaterThan(button.width)
   await reset.evaluate(el => el.textContent = 'Restore the original note')
-  expect((await field.boundingBox()).width).toBe(380)
+  // Read the layout box itself. Playwright's boundingBox can differ from it by a rounding error at fractional positions.
+  const fills = await field.evaluate(el => {
+    const [box, row] = [el.getBoundingClientRect(), el.closest('form').getBoundingClientRect()]
+    return { width: box.width, left: box.left === row.left, right: box.right === row.right }
+  })
+  expect(fills).toEqual({ width: 380, left: true, right: true })
   expect((await reset.boundingBox()).y).toBeGreaterThan(input.y + input.height)
   const original = await field.inputValue()
   await field.fill('Meet at the station')

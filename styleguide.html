@@ -21,8 +21,9 @@
       --top: 4.75rem;
       scroll-padding-top: calc(var(--top) + 2rem);
     }
-    body { background: var(--paper); color: var(--ink) }
-    .wrap { width: min(91%, 1336px); margin-inline: auto }
+    /* The body is an Alma page region. The bar reaches both edges, and its contents and the shell
+       share the content lines. 4% of the window up to 83.5rem, which is 1336px at the default size. */
+    body { background: var(--paper); color: var(--ink); --alma-page-inset: 4%; --alma-page-limit: 83.5rem }
     .bar {
       position: sticky; top: 0; z-index: 3;
       background: var(--paper); border-bottom: 1px solid var(--line);
@@ -81,7 +82,8 @@
       min-height: 214px; justify-content: space-between; gap: 24px;
       padding-block: 48px; border-bottom: 1px solid var(--line);
     }
-    .intro h1 { font-size: clamp(3rem, 5vw, 4.75rem); letter-spacing: -0.04em; line-height: 1; margin: 0 0 16px; font-weight: 680 }
+    .intro .stack { --alma-gap: 16px }
+    .intro h1 { font-size: clamp(3rem, 5vw, 4.75rem); letter-spacing: -0.04em; line-height: 1; margin: 0; font-weight: 680 }
     .intro p, .note { color: var(--muted); margin: 0; text-wrap: pretty }
     .intro p { font-size: 1.0625rem }
     .art { width: 37%; max-width: 380px; flex: none; color: var(--ink) }
@@ -97,7 +99,9 @@
       border: 1px solid var(--line); border-radius: 14px; margin-top: 22px;
       background: var(--alma-page);
     }
+    /* The examples keep Alma's own page settings, whatever the guide's region uses. */
     .preview {
+      --alma-page-inset: initial; --alma-page-limit: initial;
       --gutter: clamp(22px, 2.45vw, 38px);
       min-width: 0; padding: var(--gutter); align-self: center;
       color: var(--alma-text);
@@ -131,8 +135,15 @@
     #grid .preview { justify-self: center; box-sizing: content-box; width: calc(100% - 2 * var(--gutter)) }
     .tokens { display: grid; grid-template-columns: max-content 1fr; margin-top: 24px; font-size: 0.9375rem }
     .tokens > * { margin: 0; padding: 12px 12px 12px 0; border-top: 1px solid var(--line) }
-    .tokens dt { font: 0.875rem/1.65 var(--alma-mono); color: var(--hot) }
+    .tokens dt { font: 0.875rem/1.65 var(--alma-mono); color: var(--hot); overflow-wrap: anywhere }
     .tokens dd { color: var(--muted) }
+    /* A chapter too narrow for names beside their descriptions puts each name above its own, as the narrow layout does. */
+    #properties { container-type: inline-size }
+    @container (max-width: 32rem) {
+      .tokens dt { padding-inline-end: 0 }
+      .tokens { grid-template-columns: 1fr }
+      .tokens dd { border: none; padding-top: 0 }
+    }
     /* 1030, 800 and 540px at the default size. In em they follow the reader's font size as zoom does. */
     @media (max-width: 64.375em) {
       .example { grid-template-columns: 1fr }
@@ -173,7 +184,7 @@
     }
   </style>
 </head>
-<body id="top">
+<body id="top" class="page">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <g id="petal"><rect x="-7" y="-48" width="14" height="36" rx="7"/></g>
@@ -186,8 +197,8 @@
       <symbol id="duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
     </defs>
   </svg>
-  <header class="bar">
-    <div class="wrap">
+  <header class="bar is-full">
+    <div>
       <a class="brand" href="#top">
         <svg width="40" height="40" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#bloom" fill="var(--accent)"/></svg>Alma
       </a>
@@ -201,7 +212,7 @@
       </div>
     </div>
   </header>
-  <div class="wrap shell">
+  <div class="shell">
     <nav class="nav" aria-label="Styleguide sections">
       <b>Foundations</b>
       <a href="#html" aria-current="location"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8V4h16v4M12 4v16m-4 0h8"/></svg>HTML elements</a>
@@ -220,7 +231,7 @@
     </nav>
     <main>
       <div class="intro">
-        <div>
+        <div class="stack">
           <h1>Styleguide</h1>
           <p>Explore Alma’s styles and copy the HTML.</p>
         </div>
@@ -429,8 +440,10 @@
       </section>
       <section class="chapter" id="page">
         <h2>Page</h2>
-        <p class="note prose">A <code>page</code> region keeps its content off the edge and inside a limit of 72rem. Its children share one start and one end. Give a child <code>is-wide</code> to use the room inside the edge, or <code>is-full</code> to reach both edges. A <code>prose</code> group keeps its lines to a comfortable 32em and sets one paragraph 1em from the next.</p>
-        <p class="note prose">This region sets a 40rem limit so the three widths show in a small preview. It is also a <code>stack</code>, which spaces its children.</p>
+        <div class="note prose">
+          <p>A <code>page</code> region keeps its content off the edge and inside a limit of 72rem. Its children share one start and one end. Give a child <code>is-wide</code> to use the room inside the edge, or <code>is-full</code> to reach both edges. A <code>prose</code> group keeps its lines to a comfortable 32em and sets one paragraph 1em from the next.</p>
+          <p>This region sets a 40rem limit so the three widths show in a small preview. It is also a <code>stack</code>, which spaces its children.</p>
+        </div>
         <div class="example wide">
           <div class="preview flush">
             <div class="page stack" style="--alma-page-limit: 40rem">
@@ -455,8 +468,10 @@
       </section>
       <section class="chapter" id="composition">
         <h2>Composition</h2>
-        <p class="note prose">A <code>container</code> centres content inside another layout and limits its width to 60rem. A <code>stack</code> places items vertically. A <code>cluster</code> wraps a row of items onto new lines.</p>
-        <p class="note prose">Adjust <code>--alma-gap</code> on the stack. It spaces the stack’s own items. The columns and the cluster inside keep their own gap, and card padding stays the same. To make a nested layout follow its parent, set its <code>--alma-gap</code> to <code>inherit</code>.</p>
+        <div class="note prose">
+          <p>A <code>container</code> centres content inside another layout and limits its width to 60rem. A <code>stack</code> places items vertically. A <code>cluster</code> wraps a row of items onto new lines.</p>
+          <p>Adjust <code>--alma-gap</code> on the stack. It spaces the stack’s own items. The columns and the cluster inside keep their own gap, and card padding stays the same. To make a nested layout follow its parent, set its <code>--alma-gap</code> to <code>inherit</code>.</p>
+        </div>
         <div class="spacing">
           <label for="gap">Gap</label>
           <input type="range" id="gap" min="0" max="3" step="0.25" value="1">
@@ -497,6 +512,10 @@
             <div class="columns">
               <div class="column is-one-third"><div class="card card-content">One third</div></div>
               <div class="column is-two-thirds"><div class="card card-content">Two thirds</div></div>
+            </div>
+            <div class="columns">
+              <div class="column is-one-quarter"><div class="card card-content">One quarter</div></div>
+              <div class="column is-three-quarters"><div class="card card-content">Three quarters</div></div>
             </div>
             <div class="columns">
               <div class="column is-one-quarter"><div class="card card-content">One quarter</div></div>
@@ -542,8 +561,10 @@
       </section>
       <section class="chapter" id="grid">
         <h2>Grid</h2>
-        <p class="note prose">Use <code>grid</code> for a collection. It fits as many equal columns as the available width allows. Each column starts at 14rem and can shrink to fit a narrower space.</p>
-        <p class="note prose">Resize the preview or change <code>--alma-column-min</code>. Watch how the last row stays aligned with the first.</p>
+        <div class="note prose">
+          <p>Use <code>grid</code> for a collection. It fits as many equal columns as the available width allows. Each column starts at 14rem and can shrink to fit a narrower space.</p>
+          <p>Resize the preview or change <code>--alma-column-min</code>. Watch how the last row stays aligned with the first.</p>
+        </div>
         <div class="grid-controls">
           <div class="spacing">
             <label for="grid-width">Preview width</label>

@@ -622,7 +622,8 @@ expectations:
     expectation: >-
       Styleguide pages link Alma's source stylesheet unchanged. Each example's
       computed styles match the same markup on a page that links only Alma's
-      stylesheet.
+      stylesheet, including overflow-wrap and every public custom property,
+      so the guide's own page region and layouts reach none of them.
 
   - id: styleguide-scheme-switch
     title: Readers can switch colour schemes
@@ -670,9 +671,43 @@ expectations:
       near the 66 characters the measure aims for and no line passes 80. The
       measure follows a larger root size, and in a window narrower than the
       measure the text takes the available width with no sideways scrolling.
+      Two consecutive notes are one prose group, with one paragraph 1em from
+      the next at the default and a doubled root size.
     threshold: >-
       A measure of 32em. Full lines average between 50 and 72 characters in
       the fonts the checks run with.
+
+  - id: styleguide-layout
+    title: The styleguide's layout uses Alma's page region
+    grounded_in: [specifications.md#styleguide, implementations.md#the-guides-own-chrome]
+    status: ready
+    expectation: >-
+      The styleguide's body is an Alma page region. Its bar reaches both edges
+      of the window and its contents and the shell share the region's content
+      lines, 4% of the window from each edge up to a limit of 83.5rem, from
+      320 to 1700px at the default, 125% and 200% root sizes, with no
+      sideways scrolling. The bar and the navigation stay in view while the
+      reader scrolls to the last chapter. The bar comes before the
+      navigation and the navigation before the chapters, on screen and in
+      source order, and every keyboard stop through the whole guide comes
+      later in the source than the one before it. Where the reference
+      chapter is at most 32rem wide each property name sits above its
+      description and has the full width available. At 320px with a doubled
+      root the current names fit on one line in the tested fonts.
+
+  - id: styleguide-preview-room
+    title: A wide preview holds Bulma's tightest rows
+    grounded_in: [specifications.md#styleguide, implementations.md#columns, implementations.md#the-guides-own-chrome]
+    status: provisional
+    expectation: >-
+      From a 1280px window at the default size every wide preview is at
+      least 840px wide. The first Columns example shows a quarter beside
+      three quarters, and that row and every other row in the example keep
+      their columns on one line. A half beside two neighbours placed in the
+      same preview also stays on one line.
+    threshold: >-
+      840px is what a half beside two neighbours and a quarter beside three
+      quarters need at the row's 12rem minimum and 1.5rem gap.
 
   - id: styleguide-standalone
     title: The styleguide works as standalone HTML

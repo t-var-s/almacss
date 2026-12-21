@@ -190,3 +190,40 @@ test('mobile navigation reaches each example and the source link opens Alma', as
   await expect(page).toHaveURL(new URL('alma.css', guide).href)
   await expect(page.locator('body')).toContainText('@layer alma.reset')
 })
+
+test('each live example computes as it would on a page that links only Alma', async ({ page }) => {
+  // The guide's own region and layouts sit around the examples. Nothing they set may reach inside,
+  // including inherited custom properties and the overflow-wrap a layout gives its direct children.
+  const names = [...new Set(css.match(/--alma-[\w-]+/g))]
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(guide)
+    const differences = await page.evaluate(names => {
+      document.querySelector('details').open = true
+      const properties = ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'color', 'backgroundColor', 'borderRadius', 'display',
+        'margin', 'padding', 'boxSizing', 'gap', 'flexWrap', 'overflowWrap']
+      // Sizes are compared to half a pixel, since a width written back as a length can round differently.
+      const measure = example => [...example.querySelectorAll('*')].map(element => {
+        const style = getComputedStyle(element)
+        return { styles: [...properties.map(key => style[key]), ...names.map(name => name + ':' + style.getPropertyValue(name).trim())].join(' '),
+          sizes: [style.width, ...style.gridTemplateColumns.split(' ')].map(parseFloat).filter(Number.isFinite) }
+      })
+      const same = (a, b) => a.styles === b.styles && a.sizes.length === b.sizes.length && a.sizes.every((size, i) => Math.abs(size - b.sizes[i]) <= 0.5)
+      const examples = [...document.querySelectorAll('.preview')]
+      const widths = examples.map(example => {
+        const style = getComputedStyle(example)
+        return example.getBoundingClientRect().width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      })
+      const markup = examples.map(example => example.innerHTML)
+      const before = examples.map(measure)
+      // The same markup at the same widths, directly in a body with Alma's stylesheet and nothing else.
+      for (const style of document.querySelectorAll('style')) style.remove()
+      document.documentElement.removeAttribute('style')
+      document.body.removeAttribute('class')
+      document.body.replaceChildren(...markup.map((html, i) => Object.assign(document.createElement('div'), { innerHTML: html, style: 'width: ' + widths[i] + 'px' })))
+      const after = [...document.body.children].map(measure)
+      return before.flatMap((rows, i) => rows.flatMap((row, j) => same(row, after[i][j]) ? [] : [{ example: i, guide: row, bare: after[i][j] }]))
+    }, names)
+    expect(differences, String(width)).toEqual([])
+  }
+})
