@@ -795,8 +795,31 @@ expectations:
     expectation: >-
       Each link of the styleguide's navigation, reached with the keyboard,
       shows its whole focus indicator inside the navigation's scrolling box,
-      both as a sidebar and as a strip that scrolls sideways. A link that
-      takes focus while partly outside the strip is brought fully into view.
+      both as a sidebar and as a strip that scrolls sideways. When a link
+      takes focus partly outside the navigation, the guide's script scrolls
+      only the navigation to reveal it.
+
+  - id: styleguide-navigation-layout
+    title: The styleguide's navigation keeps its link in view when the layout changes
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#the-guides-own-chrome]
+    status: ready
+    expectation: >-
+      When the window is resized, the navigation shows the link that has
+      keyboard focus, with its whole indicator. With no link focused it shows
+      the current chapter's link. This holds from 817 to 816px at 740px tall
+      and from 816 by 740 to 817 by 390px, at the default and a 200% root,
+      before and after following the link with Enter. Reading into a new
+      chapter shows its link in the strip and in a sidebar too short for all
+      links. Even when a label ends between pixels, the link and its indicator
+      show in full if they fit. Otherwise their start stays visible. The
+      guide's script scrolls only the navigation. Focus and the fragment
+      stay as they were and the browser can reflow the page. A visible
+      link stays put. Scrolling within the same chapter leaves the
+      navigation where the reader put it.
+    threshold: >-
+      At most 0.5px outside the navigation or window on either edge when
+      the link fits, and on the start edge otherwise. Include the 6px
+      indicator when the link has keyboard focus.
 
   - id: styleguide-measure
     title: The styleguide's own running text keeps Alma's measure

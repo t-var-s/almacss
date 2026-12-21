@@ -439,6 +439,184 @@ test('every link in the guide’s navigation shows its whole focus indicator', a
   }
 })
 
+// How far a navigation link, and its indicator while it has focus, lies outside the navigation's scrollport or the window.
+const navHidden = el => {
+  const style = getComputedStyle(el)
+  const reach = el !== document.activeElement || style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset))
+  const box = el.getBoundingClientRect()
+  const nav = el.closest('.nav')
+  const frame = nav.getBoundingClientRect()
+  const left = frame.left + nav.clientLeft, top = frame.top + nav.clientTop
+  const view = document.documentElement
+  return Math.max(left - box.left, box.right - left - nav.clientWidth, top - box.top, box.bottom - top - nav.clientHeight,
+    -box.left, box.right - view.clientWidth, -box.top, box.bottom - view.clientHeight) + reach
+}
+// Records every way the guide's script could move the window, so native reflow can be told apart from a correction.
+const watchWindow = page => page.evaluate(() => {
+  const moves = window.windowMoves = []
+  for (const name of ['scroll', 'scrollTo', 'scrollBy']) {
+    const original = window[name]
+    window[name] = function (...args) { moves.push(name); return original.apply(this, args) }
+  }
+  const into = Element.prototype.scrollIntoView
+  Element.prototype.scrollIntoView = function (...args) { moves.push('scrollIntoView'); return into.apply(this, args) }
+  for (const name of ['scrollTop', 'scrollLeft']) {
+    const own = Object.getOwnPropertyDescriptor(Element.prototype, name)
+    for (const root of [document.documentElement, document.body]) Object.defineProperty(root, name, {
+      configurable: true, get() { return own.get.call(this) }, set(value) { moves.push(name); own.set.call(this, value) },
+    })
+  }
+})
+
+test('a change of layout keeps the navigation’s focused or current link in view without moving the page', async ({ page, browserName }) => {
+  test.setTimeout(120_000)
+  const properties = page.locator('.nav a[href="#properties"]')
+  const state = () => page.evaluate(() => ({ y: scrollY, hash: location.hash, active: document.activeElement.getAttribute('href'),
+    current: document.querySelector('.nav [aria-current]').getAttribute('href'), moves: window.windowMoves }))
+  // The link with focus, which Chromium drops on following a fragment, or else the current chapter's.
+  const shown = () => page.locator('.nav a:focus, .nav:not(:has(a:focus)) a[aria-current]').evaluate(navHidden)
+  // A new width reflows the page, which can bring another chapter under the marker, and WebKit's own focus scrolling
+  // can leave the window a few pixels down. Only the browser may move the window, and a window at the top stays there.
+  const still = (before, reflow) => ({ ...before, y: before.y ? expect.any(Number) : 0, ...reflow && { current: expect.any(String) } })
+  const open = async (size, root) => {
+    await page.setViewportSize(size)
+    await page.goto(guide)
+    await page.evaluate(root => document.documentElement.style.fontSize = root, root)
+    await settle(page)
+  }
+  const keyboard = async () => {
+    await page.locator('.nav a[href="#grid"]').focus()
+    await page.keyboard.press(next(browserName))
+    await expect(properties).toBeFocused()
+    await settle(page)
+  }
+  // The strip and the short sidebar, in both directions.
+  for (const root of ['', '200%']) for (const [from, to] of [[{ width: 817, height: 740 }, { width: 816, height: 740 }], [{ width: 816, height: 740 }, { width: 817, height: 390 }]]) {
+    const label = (root || '100%') + ' ' + from.width + 'x' + from.height + ' to ' + to.width + 'x' + to.height
+
+    // Keyboard focus on a link other than the current chapter's wins, and its whole indicator shows.
+    await open(from, root)
+    await keyboard()
+    await watchWindow(page)
+    const focused = await state()
+    expect(focused.current, label).toBe('#html')
+    await page.setViewportSize(to)
+    await settle(page)
+    expect(await properties.evaluate(navHidden), label + ' focused').toBeLessThanOrEqual(0.5)
+    expect(await state(), label + ' focused').toEqual(still(focused))
+
+    // After following a link with Enter, its link stays in view however the page reflows.
+    await open(from, root)
+    await keyboard()
+    await page.keyboard.press('Enter')
+    await expect(properties).toHaveAttribute('aria-current', 'location')
+    await settle(page)
+    await watchWindow(page)
+    const followed = await state()
+    await page.setViewportSize(to)
+    await settle(page)
+    expect(await shown(), label + ' followed').toBeLessThanOrEqual(0.5)
+    expect(await state(), label + ' followed').toEqual(still(followed, true))
+
+    // With no focus in the navigation, the current chapter's link comes into view.
+    await open(from, root)
+    await page.evaluate(() => document.querySelector('#properties').scrollIntoView())
+    await expect(properties).toHaveAttribute('aria-current', 'location')
+    await settle(page)
+    await watchWindow(page)
+    const reading = await state()
+    await page.setViewportSize(to)
+    await settle(page)
+    expect(await shown(), label + ' reading').toBeLessThanOrEqual(0.5)
+    expect(await state(), label + ' reading').toEqual(still(reading, true))
+  }
+})
+
+test('a navigation link that only just fits shows whole, and one too long shows its start', async ({ page, browserName }) => {
+  test.setTimeout(60_000)
+  const grid = page.locator('.nav a[href="#grid"]')
+  // How far the link's start, with its indicator while it has focus, lies before the navigation's.
+  const start = el => {
+    const style = getComputedStyle(el)
+    const reach = el !== document.activeElement ? 0 : parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset))
+    const nav = el.closest('.nav')
+    return nav.getBoundingClientRect().left + nav.clientLeft - (el.getBoundingClientRect().left - reach)
+  }
+  // Translated labels can put both edges between pixels. Leave room for just the link, just its ring, or neither.
+  for (const spare of [12, 12.125, 13, 0.125, -40]) {
+    const label = spare + 'px to spare'
+    await page.setViewportSize({ width: 320, height: 680 })
+    await page.goto(guide)
+    await grid.evaluate((el, spare) => {
+      el.style.width = el.closest('.nav').clientWidth - spare + 'px'
+      if (!Number.isInteger(spare)) el.style.marginInlineStart = '0.75px'
+    }, spare)
+
+    // Keyboard focus in the sidebar, then the strip.
+    await page.setViewportSize({ width: 817, height: 680 })
+    await page.locator('.nav a[href="#columns"]').focus()
+    await page.keyboard.press(next(browserName))
+    await expect(grid).toBeFocused()
+    expect(await grid.evaluate(el => [getComputedStyle(el).outlineStyle, parseFloat(getComputedStyle(el).outlineWidth) + Math.max(0, parseFloat(getComputedStyle(el).outlineOffset))]), label).toEqual(['solid', 6])
+    await settle(page)
+    await watchWindow(page)
+    await page.setViewportSize({ width: 320, height: 680 })
+    await settle(page)
+    expect(await grid.evaluate(spare >= 12 ? navHidden : start), label + ' focused').toBeLessThanOrEqual(0.5)
+    expect(await page.evaluate(() => window.windowMoves), label + ' focused').toEqual([])
+
+    // Without focus, as the current chapter's link, on reaching the chapter and on a resize.
+    await page.evaluate(() => { document.activeElement.blur(); document.querySelector('#grid').scrollIntoView() })
+    await expect(grid).toHaveAttribute('aria-current', 'location')
+    await settle(page)
+    await page.evaluate(() => window.windowMoves.length = 0)
+    expect(await grid.evaluate(spare >= 0 ? navHidden : start), label + ' current').toBeLessThanOrEqual(0.5)
+    await page.locator('.nav').evaluate(nav => nav.scrollTo(0, 0))
+    await page.setViewportSize({ width: 321, height: 680 })
+    await settle(page)
+    expect(await grid.evaluate(spare >= 0 ? navHidden : start), label + ' current resized').toBeLessThanOrEqual(0.5)
+    expect(await page.evaluate(() => window.windowMoves), label + ' current').toEqual([])
+  }
+})
+
+test('reading into a chapter shows its link once, and the navigation stays where the reader scrolled it', async ({ page }) => {
+  test.setTimeout(60_000)
+  const position = () => page.locator('.nav').evaluate(nav => [nav.scrollLeft, nav.scrollTop])
+  for (const root of ['', '200%']) for (const [width, height] of [[375, 800], [817, 390]]) {
+    const label = (root || '100%') + ' ' + width + 'x' + height
+    await page.setViewportSize({ width, height })
+    await page.goto(guide)
+    await page.evaluate(root => document.documentElement.style.fontSize = root, root)
+    await settle(page)
+    for (const hash of ['#columns', '#grid']) {
+      const link = page.locator(`.nav a[href="${hash}"]`)
+      // Reaching the chapter marks its link and shows it, without moving the page.
+      const y = await page.evaluate(hash => { document.querySelector(hash).scrollIntoView(); return scrollY }, hash)
+      await expect(link, label + ' ' + hash).toHaveAttribute('aria-current', 'location')
+      await settle(page)
+      expect(await page.evaluate(() => scrollY), label + ' ' + hash).toBe(y)
+      expect(await link.evaluate(navHidden), label + ' ' + hash).toBeLessThanOrEqual(0.5)
+      // A taller window leaves a link that already shows where it is.
+      const shown = await position()
+      await page.setViewportSize({ width, height: height + 40 })
+      await settle(page)
+      expect(await position(), label + ' ' + hash + ' taller').toEqual(shown)
+      await page.setViewportSize({ width, height })
+      await settle(page)
+      // The reader scrolls the navigation away from it, then reads on within the same chapter.
+      await page.locator('.nav').evaluate(nav => nav.scrollTo(0, 0))
+      expect(await link.evaluate(navHidden), label + ' ' + hash + ' away').toBeGreaterThan(0)
+      const away = await position()
+      for (let i = 0; i < 3; i++) {
+        await page.evaluate(() => scrollBy(0, 20))
+        await settle(page)
+      }
+      await expect(link, label + ' ' + hash).toHaveAttribute('aria-current', 'location')
+      expect(await position(), label + ' ' + hash + ' reading on').toEqual(away)
+    }
+  }
+})
+
 test('the pressed scheme button stays visible in forced colours', async ({ page }) => {
   const light = page.getByRole('button', { name: 'Light', exact: true })
   const dark = page.getByRole('button', { name: 'Dark', exact: true })

@@ -901,9 +901,14 @@
     }
 
     // A link that takes focus while partly outside the navigation is brought into view, with room for its indicator.
-    document.querySelector('.nav').addEventListener('focusin', event => {
-      event.target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-    })
+    const nav = document.querySelector('.nav')
+    const links = [...nav.querySelectorAll('a')]
+    nav.addEventListener('focusin', ({ target }) => { if (links.includes(target)) reveal(target) })
+
+    function outlineReach(element) {
+      const style = getComputedStyle(element)
+      return style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset))
+    }
 
     // A control reached with the keyboard shows its whole indicator between the sticky chrome above it and the
     // bottom of the window. The browser scrolls it into view first, a frame late in WebKit, and the page then
@@ -914,8 +919,7 @@
     document.querySelector('main').addEventListener('focusin', ({ target }) => {
       if (!pointer) requestAnimationFrame(() => requestAnimationFrame(() => {
         if (document.activeElement !== target || !target.matches(':focus-visible')) return
-        const style = getComputedStyle(target)
-        const reach = style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset))
+        const reach = outlineReach(target)
         const box = target.getBoundingClientRect()
         const chrome = [...document.querySelectorAll('.bar, .nav')].map(part => part.getBoundingClientRect())
           .filter(part => part.left < box.right + reach && part.right > box.left - reach)
@@ -926,21 +930,44 @@
       }))
     })
 
-    const links = [...document.querySelectorAll('.nav a')]
-    function markSection() {
+    // Scrolls only the navigation, by the least that shows a link, or the whole indicator of one with focus. A link that
+    // already shows stays where it is. The scroll padding keeps it clear of the edge where there is room for it. A link
+    // that only just fits shares the room on both sides, and one too long shows its start.
+    function reveal(link) {
+      const reach = link === document.activeElement ? outlineReach(link) : 0
+      const padding = getComputedStyle(nav)
+      const frame = nav.getBoundingClientRect(), box = link.getBoundingClientRect()
+      function by(start, end, edge, room, before, after) {
+        if (start - reach >= edge && end + reach <= edge + room) return 0
+        const spare = room - (end - start)
+        if (before + after > spare) {
+          if (spare < 2 * reach) return start - reach - edge
+          before = after = spare / 2
+        }
+        if (start - before < edge) return start - before - edge
+        return end + after - edge - room
+      }
+      const x = by(box.left, box.right, frame.left + nav.clientLeft, nav.clientWidth, parseFloat(padding.scrollPaddingLeft), parseFloat(padding.scrollPaddingRight))
+      const y = by(box.top, box.bottom, frame.top + nav.clientTop, nav.clientHeight, parseFloat(padding.scrollPaddingTop), parseFloat(padding.scrollPaddingBottom))
+      // WebKit can truncate a fractional distance, cutting an indicator that only just fits.
+      if (x || y) nav.scrollBy(Math.round(x), Math.round(y))
+    }
+
+    // Reveal a link on resize or a change of chapter. Within a chapter leave the navigation where the reader put it.
+    function markSection(resized) {
       const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2
       // 155px at the default size, just past where a chapter stops when its link is followed.
       const line = 9.6875 * parseFloat(getComputedStyle(document.documentElement).fontSize)
       const current = end ? links.at(-1) : links.filter(link => document.querySelector(link.hash).getBoundingClientRect().top <= line).pop() || links[0]
-      if (current.hasAttribute('aria-current')) return
-      for (const link of links) link.removeAttribute('aria-current')
-      current.setAttribute('aria-current', 'location')
-      const nav = current.parentNode
-      if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = current.offsetLeft - 16
+      if (!current.hasAttribute('aria-current')) {
+        for (const link of links) link.removeAttribute('aria-current')
+        current.setAttribute('aria-current', 'location')
+      } else if (!resized) return
+      reveal(links.includes(document.activeElement) ? document.activeElement : current)
     }
-    addEventListener('resize', markSection)
-    addEventListener('scroll', markSection, {passive: true})
-    markSection()
+    addEventListener('resize', () => markSection(true))
+    addEventListener('scroll', () => markSection(false), {passive: true})
+    markSection(true)
   </script>
 </body>
 </html>
