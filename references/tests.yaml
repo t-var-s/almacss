@@ -659,6 +659,21 @@ expectations:
       both as a sidebar and as a strip that scrolls sideways. A link that
       takes focus while partly outside the strip is brought fully into view.
 
+  - id: styleguide-measure
+    title: The styleguide's own running text keeps Alma's measure
+    grounded_in: [specifications.md#styleguide, implementations.md#the-guides-own-chrome]
+    status: ready
+    expectation: >-
+      Every note and every property description in the styleguide is an Alma
+      prose group, so none is wider than the measure of its own text, and the
+      measure holds with the guide's own styles turned off. Full lines stay
+      near the 66 characters the measure aims for and no line passes 80. The
+      measure follows a larger root size, and in a window narrower than the
+      measure the text takes the available width with no sideways scrolling.
+    threshold: >-
+      A measure of 32em. Full lines average between 50 and 72 characters in
+      the fonts the checks run with.
+
   - id: styleguide-standalone
     title: The styleguide works as standalone HTML
     grounded_in: [implementations.md#styleguide-tooling, implementations.md#agent-skill]

@@ -86,6 +86,68 @@ test('the guide’s own text keeps its sizes at the default and doubles with the
   }
 })
 
+// Characters on each rendered line of the guide's own running text, without the last line of each block.
+const lines = page => page.evaluate(() => {
+  const found = { blocks: 0, full: [], longest: 0, wide: [], foreign: [] }
+  for (const el of document.querySelectorAll('.note, .tokens dd')) {
+    found.blocks++
+    const style = getComputedStyle(el)
+    const box = el.getBoundingClientRect()
+    const measure = 32 * parseFloat(style.fontSize)
+    if (box.width > measure + 0.5) found.wide.push(el.textContent.trim().slice(0, 24))
+    if (Math.abs(parseFloat(style.maxInlineSize) - measure) > 0.5) found.foreign.push(el.textContent.trim().slice(0, 24))
+    const rows = new Map()
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+    for (let node; (node = walker.nextNode());) for (let i = 0; i < node.length; i++) {
+      const range = document.createRange()
+      range.setStart(node, i)
+      range.setEnd(node, i + 1)
+      const rect = range.getClientRects()[0]
+      if (!rect) continue
+      const row = Math.floor((rect.top + rect.height / 2 - box.top) / parseFloat(style.lineHeight))
+      rows.set(row, (rows.get(row) || '') + node.data[i])
+    }
+    const counts = [...rows.values()].map(text => text.trim().length)
+    found.full.push(...counts.slice(0, -1))
+    found.longest = Math.max(found.longest, ...counts)
+  }
+  found.average = found.full.reduce((sum, count) => sum + count, 0) / found.full.length
+  found.scroll = document.documentElement.scrollWidth - document.documentElement.clientWidth
+  return found
+})
+
+test('the guide’s own running text keeps Alma’s measure', async ({ page }) => {
+  for (const width of [1700, 1280, 801]) {
+    await page.setViewportSize({ width, height: 900 })
+    const found = await lines(page)
+    const label = String(width)
+    expect(found.blocks, label).toBeGreaterThanOrEqual(40)
+    // No note or description is wider than 32em of its own text, about 66 characters a line.
+    expect(found.wide, label).toEqual([])
+    expect(found.average, label).toBeGreaterThan(50)
+    expect(found.average, label).toBeLessThanOrEqual(72)
+    expect(found.longest, label).toBeLessThanOrEqual(80)
+  }
+  // The measure is Alma's prose group, not a length of the guide's own: it holds with the guide's styles off.
+  await page.evaluate(() => document.querySelector('style').disabled = true)
+  expect((await lines(page)).foreign).toEqual([])
+  await page.evaluate(() => document.querySelector('style').disabled = false)
+
+  // It follows the text, and gives way where the window is narrower.
+  await page.evaluate(() => document.documentElement.style.fontSize = '125%')
+  await page.setViewportSize({ width: 1700, height: 900 })
+  const larger = await lines(page)
+  expect(larger.wide).toEqual([])
+  expect(larger.longest).toBeLessThanOrEqual(80)
+  await page.evaluate(() => document.documentElement.style.fontSize = '')
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 800 })
+    const narrow = await lines(page)
+    expect(narrow.wide, String(width)).toEqual([])
+    expect(narrow.scroll, String(width)).toBe(0)
+  }
+})
+
 test('the guide follows a 32px font preference and reflows', async ({ browserName }) => {
   test.skip(browserName === 'webkit', 'Playwright’s WebKit has no default font size setting to drive')
   test.setTimeout(120_000)

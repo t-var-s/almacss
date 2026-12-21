@@ -322,13 +322,15 @@ A browser test holds the preview content widths fixed, disables the guide’s in
 
 ### The guide's own chrome
 
-The guide's bar, navigation, notes and source listings are styled by the page's own style element, outside Alma's layers. Three rules keep that chrome as accessible as the examples it frames. The [chrome checks](../tests/chrome.spec.cjs) cover each.
+The guide's bar, navigation, notes and source listings are styled by the page's own style element, outside Alma's layers. These rules keep that chrome as accessible as the examples it frames, and have it follow what it teaches. The [chrome checks](../tests/chrome.spec.cjs) cover each.
 
 - **Text in rem, layout changes in em.** Every font size is in rem, and so are the three lengths that must grow with the text: the height of the bar, the width of the sidebar and the scroll offsets. The three media queries are in em, at 64.375, 50 and 33.75em, which are the former 1030, 800 and 540px. [Media queries in em use the browser's font size](https://www.w3.org/TR/mediaqueries-4/#units) and ignore the page's own root rule, so a reader with a 32px preference gets the 800px layout up to 1600px, as full-page zoom would give. Borders, icons, radii and paddings stay in pixels. At the default size the wide layout is the same picture as before, pixel for pixel in all three engines. The narrow layout keeps every box where it was and differs only at the two ends of the navigation strip.
 - **Two sizes stop growing where room runs out.** In the narrow layout the brand is capped at 8.5vw and the title at 12vw. At a 320px window with a 200% root the brand would otherwise meet the scheme control, and the title would run under the illustration beside it.
 - **Icons beside text grow with it.** The brand's mark is sized in em and the icons in the navigation and the source link in rem. The scheme buttons and the copy buttons hold no text and keep their 32px.
 - **Room for the indicator.** The navigation scrolls, so its box clips. It takes 6px of inline padding and the same negative margin, which leaves its links where they were and gives the 6px a focus indicator needs. As a strip, Chromium and WebKit leave a link that is already partly visible where it is when it takes focus. A focusin listener calls scrollIntoView with the nearest alignment, and a scroll padding of 8px keeps the link clear of the edge at whole-pixel scroll positions. Firefox also stops on the scrolling navigation itself before its first link.
 - **A pressed state without colour.** The scheme control marks its pressed button with a fill and a shadow. Forced colours remove both, so inside that media query the pressed button takes a 2px border in ButtonText. Alma still has no pressed or current state of its own, which stays open in the [review plan](plans/css-review.md#open-decisions).
+
+- **Running text at Alma's measure.** Each note and each property description has the prose class, so the [text group](#text-group) gives it 32em of its own text, 480px at the guide's 15px. The guide's own limit of 72ch is gone. With it the notes averaged 86 to 96 characters on full lines and reached 102, and the descriptions averaged up to 121 and reached 127 at a 1700px window. They now average 59 to 66 and reach 74 at most. WebKit breaks its lines earlier under text-wrap set to pretty, which is the 59. Where the window is wider than the measure the page is 4 to 5% taller, 14469px for 13775px at a 1440px window and 16868px for 16192px at 800px. At 390px the window is already narrower than the measure and nothing moves. This is the first of Alma's classes the chrome uses. The [specification](specifications.md#styleguide) asks its layout to use Alma's components where it can, and the page region and the stack are not used yet.
 
 The marker for the current chapter reads its threshold in rem, 155px at the default size, so it keeps pace with the scroll offsets.
 
@@ -387,7 +389,7 @@ Playwright Test runs the [browser suite](../tests) against the file on disk. The
 
 Continuous integration can run these same scripts when a provider is chosen.
 
-On 21 December 2026 the suite had 162 checks across the three engines. 160 passed and 2 were skipped in WebKit, which has no font size setting to drive and does not paint forced colours under emulation. The Baseline check reported the three warnings described under [browser support](#browser-support).
+On 21 December 2026 the suite had 165 checks across the three engines. 163 passed and 2 were skipped in WebKit, which has no font size setting to drive and does not paint forced colours under emulation. The Baseline check reported the three warnings described under [browser support](#browser-support).
 
 ### Finishing a change
 

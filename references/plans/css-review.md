@@ -5,7 +5,7 @@
 The design review of December 2026 is complete. Everything it decided and implemented now lives in the project's own documents, and this file keeps only what is still open.
 
 - **Decisions.** The [implementation notes](../implementations.md) open with the [nine agreed principles](../implementations.md#design-principles) and describe each decision in the section it belongs to, with what it costs and what was measured.
-- **Expectations.** [tests.yaml](../tests.yaml) holds what must hold, 57 expectations in all.
+- **Expectations.** [tests.yaml](../tests.yaml) holds what must hold, 58 expectations in all.
 - **Evidence.** The studies in this folder stay as they are. The notes explain [how to run them](../implementations.md#studies) and which ones load a copy of the prototype.
 - **History.** The [record](#record) lists the rounds and the steps with their commits.
 
@@ -41,7 +41,8 @@ Decisions that named an example the styleguide does not show yet, and work on th
 - [ ] **A dark band that sets its own scheme.** A focus indicator on a background Alma cannot see stays with the author, and the accessibility review asked the guide to show color-scheme on a dark band, which took a link there from 2.49:1 to 9.2:1.
 - [ ] **A collection that keeps its scale, and a figure with a height limit.** Both stay with the author and the page review asked for an example of each: a filtered collection whose one result does not grow to its line, and a figure at both edges that stops growing taller.
 - [ ] **A mark for an element outside the core.** A way to say that an element needs a feature that is only newly available, and to name it. Nothing needs the mark today. Design it with the first element that does, and keep it out of the copied HTML.
-- [ ] **The guide's own measure.** Its notes are limited to 72ch. The 14 notes measured 87 to 95 characters on full lines, and the longest line reached 100. With 32em at 1rem they came to 59 to 66 and 72. The specification asks the guide's layout to use Alma's own components where it can, and the guide's chrome uses none of the page region, the prose group or the stack.
+- [ ] **The guide's layout on Alma's own classes.** The specification asks the guide's layout to use Alma's components where it can. Its notes and property descriptions are now prose groups, which the [notes](../implementations.md#the-guides-own-chrome) describe. Its shell, chapters and examples still use none of the page region or the stack.
+- [ ] **Two notes in a row.** The guide gives a note no margin, so two consecutive notes read as one paragraph with a line break. The Page, Composition and Grid chapters each open with such a pair. A prose group would set them 1em apart.
 - [ ] **Let each chapter decide when the source sits beside its example.** Start with one track and try two above 44rem of the chapter's own inline size. Preserve deliberately wide examples, move the divider and corner changes with the layout and handle the introductory illustration separately.
 - [ ] **The guide's 50em and 33.75em changes.** Review them once the example layout no longer depends on the window. Resize across the navigation change: at 800, 801 and 812px the full-width grid measured 682, 462 and 472px, going from two columns to one and back to two. A navigation change at 52em kept two columns either side in all three engines at the default size. Recheck with larger text first.
 - [ ] **Previews 9px short at a 1280px window.** A half beside two neighbours, and a quarter beside three quarters, need an 840px row at 12rem. The guide's previews are 831px there, so its examples avoid both rows.

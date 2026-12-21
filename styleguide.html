@@ -88,7 +88,8 @@
     .chapter { margin-top: 46px; min-width: 0 }
     .chapter + .chapter { margin-top: 64px }
     .chapter > h2 { font-size: 1.875rem; letter-spacing: -0.04em; margin: 0 0 10px }
-    .note { max-width: 72ch; font-size: 0.9375rem }
+    /* Notes and property descriptions are Alma prose groups, which gives them their measure. */
+    .note { font-size: 0.9375rem }
     .chapter > details, .example + .note { margin-top: 20px }
     .chapter > details > summary { cursor: pointer; color: var(--muted); font-weight: 500; font-size: 0.9375rem }
     .example {
@@ -232,7 +233,7 @@
       </div>
       <section class="chapter" id="html">
         <h2>HTML elements</h2>
-        <p class="note">Start with ordinary HTML. The elements need no classes. Put them in a <code>page</code> region, which is often the body, to keep them off the edge of the window.</p>
+        <p class="note prose">Start with ordinary HTML. The elements need no classes. Put them in a <code>page</code> region, which is often the body, to keep them off the edge of the window.</p>
         <div class="example">
           <div class="preview flush">
             <div class="page">
@@ -261,14 +262,14 @@
             <textarea id="message" rows="3" placeholder="Anything we should know?"></textarea>
           </div>
         </div>
-        <p class="note">Images, video and form fields stay within their container. A long word breaks only when it cannot fit on a line by itself.</p>
+        <p class="note prose">Images, video and form fields stay within their container. A long word breaks only when it cannot fit on a line by itself.</p>
         <div class="example">
           <div class="preview">
             <p>Checksum 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08</p>
             <img alt="A river at dawn" width="960" height="240" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 2'%3E%3Cpath fill='%23f6c696' d='M0 0h8v2H0z'/%3E%3Cpath fill='%233f7f86' d='M0 1.2q2-.5 4 0t4 0V2H0z'/%3E%3C/svg%3E">
           </div>
         </div>
-        <p class="note">A table cannot break a long word without splitting ordinary ones. Let it scroll inside a labelled region that the keyboard can reach.</p>
+        <p class="note prose">A table cannot break a long word without splitting ordinary ones. Let it scroll inside a labelled region that the keyboard can reach.</p>
         <div class="example">
           <div class="preview">
             <div role="region" aria-label="Editions" tabindex="0" style="overflow-x: auto">
@@ -301,7 +302,7 @@
       </section>
       <section class="chapter" id="colours">
         <h2>Colours</h2>
-        <p class="note">Pick a colour, then hover and press the button. Dark labels take a tint from the background. Darker buttons use white text.</p>
+        <p class="note prose">Pick a colour, then hover and press the button. Dark labels take a tint from the background. Darker buttons use white text.</p>
         <label class="picker">Custom colour <input type="color" value="#ff7346"><output>#ff7346</output></label>
         <div class="example">
           <div class="preview">
@@ -311,7 +312,7 @@
             </div>
           </div>
         </div>
-        <p class="note">Set the colour on a parent to theme a whole section. You can also choose the text colour yourself.</p>
+        <p class="note prose">Set the colour on a parent to theme a whole section. You can also choose the text colour yourself.</p>
         <div class="example">
           <div class="preview">
             <div class="buttons" style="--alma-color: #e7dffc; --alma-color-text: #29184b">
@@ -323,7 +324,7 @@
       </section>
       <section class="chapter" id="buttons">
         <h2>Buttons</h2>
-        <p class="note">Use a colour modifier for the button’s role. Tab to focus, then press Space to try the active state.</p>
+        <p class="note prose">Use a colour modifier for the button’s role. Tab to focus, then press Space to try the active state.</p>
         <div class="example">
           <div class="preview">
             <div class="buttons">
@@ -346,7 +347,7 @@
             </div>
           </div>
         </div>
-        <p class="note">A label stays on one line while it has room. In a narrow space it wraps and the button grows, so no word is cut off. A link wraps the same way.</p>
+        <p class="note prose">A label stays on one line while it has room. In a narrow space it wraps and the button grows, so no word is cut off. A link wraps the same way.</p>
         <div class="example">
           <div class="preview">
             <div class="buttons" style="max-inline-size: 13rem">
@@ -358,7 +359,7 @@
       </section>
       <section class="chapter" id="inputs">
         <h2>Inputs</h2>
-        <p class="note">Text fields share the button’s minimum height and type scale. Try typing, selecting text and moving between the fields.</p>
+        <p class="note prose">Text fields share the button’s minimum height and type scale. Try typing, selecting text and moving between the fields.</p>
         <div class="example">
           <div class="preview">
             <label for="email">Email address</label>
@@ -373,7 +374,7 @@
             <p><input class="input" aria-label="Disabled" value="Disabled" disabled></p>
           </div>
         </div>
-        <p class="note">In a <code>cluster</code> the action moves below its field before its label wraps. The field keeps a single line.</p>
+        <p class="note prose">In a <code>cluster</code> the action moves below its field before its label wraps. The field keeps a single line.</p>
         <div class="example">
           <div class="preview">
             <form class="cluster" style="max-inline-size: 13rem">
@@ -385,7 +386,7 @@
       </section>
       <section class="chapter" id="cards">
         <h2>Cards</h2>
-        <p class="note">Set properties on one card to change its colour and corners. The next card keeps the defaults.</p>
+        <p class="note prose">Set properties on one card to change its colour and corners. The next card keeps the defaults.</p>
         <div class="example">
           <div class="preview">
             <article class="card" style="--alma-color: #e2dbff; --alma-radius: 0.75rem">
@@ -402,7 +403,7 @@
             </article>
           </div>
         </div>
-        <p class="note">A card with a colour of its own lends its text colour to the links and focus indicators inside it. Its buttons and fields keep their own colours. Tab through both cards in each scheme.</p>
+        <p class="note prose">A card with a colour of its own lends its text colour to the links and focus indicators inside it. Its buttons and fields keep their own colours. Tab through both cards in each scheme.</p>
         <div class="example">
           <div class="preview">
             <article class="card" style="--alma-color: #e2dbff">
@@ -428,8 +429,8 @@
       </section>
       <section class="chapter" id="page">
         <h2>Page</h2>
-        <p class="note">A <code>page</code> region keeps its content off the edge and inside a limit of 72rem. Its children share one start and one end. Give a child <code>is-wide</code> to use the room inside the edge, or <code>is-full</code> to reach both edges. A <code>prose</code> group keeps its lines to a comfortable 32em and sets one paragraph 1em from the next.</p>
-        <p class="note">This region sets a 40rem limit so the three widths show in a small preview. It is also a <code>stack</code>, which spaces its children.</p>
+        <p class="note prose">A <code>page</code> region keeps its content off the edge and inside a limit of 72rem. Its children share one start and one end. Give a child <code>is-wide</code> to use the room inside the edge, or <code>is-full</code> to reach both edges. A <code>prose</code> group keeps its lines to a comfortable 32em and sets one paragraph 1em from the next.</p>
+        <p class="note prose">This region sets a 40rem limit so the three widths show in a small preview. It is also a <code>stack</code>, which spaces its children.</p>
         <div class="example wide">
           <div class="preview flush">
             <div class="page stack" style="--alma-page-limit: 40rem">
@@ -450,12 +451,12 @@
             </div>
           </div>
         </div>
-        <p class="note">A full child lays out its own children on the same lines and adds no inset. Set <code>--alma-page-limit</code> and <code>--alma-page-inset</code> on the region, and <code>--alma-measure</code> on the prose. Each direct child of a region fills its lines, so put a button or a link inside a paragraph or a group.</p>
+        <p class="note prose">A full child lays out its own children on the same lines and adds no inset. Set <code>--alma-page-limit</code> and <code>--alma-page-inset</code> on the region, and <code>--alma-measure</code> on the prose. Each direct child of a region fills its lines, so put a button or a link inside a paragraph or a group.</p>
       </section>
       <section class="chapter" id="composition">
         <h2>Composition</h2>
-        <p class="note">A <code>container</code> centres content inside another layout and limits its width to 60rem. A <code>stack</code> places items vertically. A <code>cluster</code> wraps a row of items onto new lines.</p>
-        <p class="note">Adjust <code>--alma-gap</code> on the stack. It spaces the stack’s own items. The columns and the cluster inside keep their own gap, and card padding stays the same. To make a nested layout follow its parent, set its <code>--alma-gap</code> to <code>inherit</code>.</p>
+        <p class="note prose">A <code>container</code> centres content inside another layout and limits its width to 60rem. A <code>stack</code> places items vertically. A <code>cluster</code> wraps a row of items onto new lines.</p>
+        <p class="note prose">Adjust <code>--alma-gap</code> on the stack. It spaces the stack’s own items. The columns and the cluster inside keep their own gap, and card padding stays the same. To make a nested layout follow its parent, set its <code>--alma-gap</code> to <code>inherit</code>.</p>
         <div class="spacing">
           <label for="gap">Gap</label>
           <input type="range" id="gap" min="0" max="3" step="0.25" value="1">
@@ -485,7 +486,7 @@
       </section>
       <section class="chapter" id="columns">
         <h2>Columns</h2>
-        <p class="note">Columns share their row equally. Give a column <code>is-half</code>, <code>is-one-third</code>, <code>is-two-thirds</code>, <code>is-one-quarter</code> or <code>is-three-quarters</code> and its neighbours share the rest. The row sizes its direct children, so Bulma’s <code>column</code> class is optional.</p>
+        <p class="note prose">Columns share their row equally. Give a column <code>is-half</code>, <code>is-one-third</code>, <code>is-two-thirds</code>, <code>is-one-quarter</code> or <code>is-three-quarters</code> and its neighbours share the rest. The row sizes its direct children, so Bulma’s <code>column</code> class is optional.</p>
         <div class="example wide">
           <div class="preview">
             <div class="columns">
@@ -504,7 +505,7 @@
             </div>
           </div>
         </div>
-        <p class="note">A column is never narrower than 12rem. One that does not fit moves to the next line, and each line shares its own width. In this 34rem row the half and one neighbour share the first line and the other neighbour takes the second.</p>
+        <p class="note prose">A column is never narrower than 12rem. One that does not fit moves to the next line, and each line shares its own width. In this 34rem row the half and one neighbour share the first line and the other neighbour takes the second.</p>
         <div class="example wide">
           <div class="preview">
             <div class="columns" style="max-inline-size: 34rem">
@@ -514,7 +515,7 @@
             </div>
           </div>
         </div>
-        <p class="note">Each nested row measures its own space. The name fields can stack while the email field stays alongside them. The outer gap is one line of the row’s text (<code>1lh</code>). The inner gap is <code>1rem</code>.</p>
+        <p class="note prose">Each nested row measures its own space. The name fields can stack while the email field stays alongside them. The outer gap is one line of the row’s text (<code>1lh</code>). The inner gap is <code>1rem</code>.</p>
         <div class="example wide">
           <div class="preview">
             <form class="columns" style="--alma-gap: 1lh">
@@ -528,7 +529,7 @@
             </form>
           </div>
         </div>
-        <p class="note">Set <code>--alma-column-min</code> on a row to change its minimum. A postcode needs less than 12rem, so this row takes 8rem and the quarter stays beside the street in a narrower space.</p>
+        <p class="note prose">Set <code>--alma-column-min</code> on a row to change its minimum. A postcode needs less than 12rem, so this row takes 8rem and the quarter stays beside the street in a narrower space.</p>
         <div class="example wide">
           <div class="preview">
             <form class="columns" style="--alma-column-min: 8rem">
@@ -537,12 +538,12 @@
             </form>
           </div>
         </div>
-        <p class="note">Each line of a row is laid out by itself, so columns on different lines do not line up. Use the <a href="#grid">grid</a> when they should. To keep a row on one line at any width, set <code>flex-wrap</code> to <code>nowrap</code> on it.</p>
+        <p class="note prose">Each line of a row is laid out by itself, so columns on different lines do not line up. Use the <a href="#grid">grid</a> when they should. To keep a row on one line at any width, set <code>flex-wrap</code> to <code>nowrap</code> on it.</p>
       </section>
       <section class="chapter" id="grid">
         <h2>Grid</h2>
-        <p class="note">Use <code>grid</code> for a collection. It fits as many equal columns as the available width allows. Each column starts at 14rem and can shrink to fit a narrower space.</p>
-        <p class="note">Resize the preview or change <code>--alma-column-min</code>. Watch how the last row stays aligned with the first.</p>
+        <p class="note prose">Use <code>grid</code> for a collection. It fits as many equal columns as the available width allows. Each column starts at 14rem and can shrink to fit a narrower space.</p>
+        <p class="note prose">Resize the preview or change <code>--alma-column-min</code>. Watch how the last row stays aligned with the first.</p>
         <div class="grid-controls">
           <div class="spacing">
             <label for="grid-width">Preview width</label>
@@ -584,29 +585,29 @@
       </section>
       <section class="chapter" id="properties">
         <h2>CSS properties</h2>
-        <p class="note">Set these on <code>:root</code> to customise your site. Set a component property closer to the element for a local change. The last two belong to one layout, so set them on that layout.</p>
+        <p class="note prose">Set these on <code>:root</code> to customise your site. Set a component property closer to the element for a local change. The last two belong to one layout, so set them on that layout.</p>
         <dl class="tokens">
-          <dt>--alma-color</dt><dd>Local background for buttons, inputs and cards. Takes precedence over colour modifiers. Use an opaque colour. A section passes it to everything inside. A card keeps it to itself.</dd>
-          <dt>--alma-color-text</dt><dd>Optional text colour for all states. Check its contrast after overriding the automatic choice.</dd>
-          <dt>--alma-primary</dt><dd>Primary button, azure blue by default</dd>
-          <dt>--alma-info</dt><dd>Information button</dd>
-          <dt>--alma-success</dt><dd>Success button</dd>
-          <dt>--alma-warning</dt><dd>Warning button</dd>
-          <dt>--alma-danger</dt><dd>Danger button</dd>
-          <dt>--alma-font</dt><dd>Body and control typeface</dd>
-          <dt>--alma-mono</dt><dd>Code and preformatted text</dd>
-          <dt>--alma-page</dt><dd>Page background</dd>
-          <dt>--alma-text</dt><dd>Body text</dd>
-          <dt>--alma-surface</dt><dd>Default control and card background</dd>
-          <dt>--alma-border</dt><dd>Border of a plain button. A field draws its border from its own text colour.</dd>
-          <dt>--alma-focus</dt><dd>Focus ring and inline links. Inside a coloured card both take the card’s text colour.</dd>
-          <dt>--alma-radius</dt><dd>Corner radius of controls. Cards use twice this value.</dd>
-          <dt>--alma-space</dt><dd>Block spacing, card padding and the default layout gap. Defaults to 1.5rem.</dd>
-          <dt>--alma-page-limit</dt><dd>Widest the content of a page region may be. Defaults to 72rem. Use 100% for no limit.</dd>
-          <dt>--alma-page-inset</dt><dd>Space a page region keeps at each edge. Defaults to the smaller of 4% and 1.5rem.</dd>
-          <dt>--alma-measure</dt><dd>Longest line in a prose group. Defaults to 32em, about 66 characters.</dd>
-          <dt>--alma-gap</dt><dd>Space between the items of one stack, cluster, row of columns, grid or button group. Set it on that layout and use a nonnegative length. The layouts inside keep their own gap. Button groups default to 0.75rem.</dd>
-          <dt>--alma-column-min</dt><dd>Preferred minimum column width in a grid or a row of columns. Set it on that grid or row and use a positive length. Defaults to 14rem in a grid and 12rem in a row, and never forces a column wider than its layout.</dd>
+          <dt>--alma-color</dt><dd class="prose">Local background for buttons, inputs and cards. Takes precedence over colour modifiers. Use an opaque colour. A section passes it to everything inside. A card keeps it to itself.</dd>
+          <dt>--alma-color-text</dt><dd class="prose">Optional text colour for all states. Check its contrast after overriding the automatic choice.</dd>
+          <dt>--alma-primary</dt><dd class="prose">Primary button, azure blue by default</dd>
+          <dt>--alma-info</dt><dd class="prose">Information button</dd>
+          <dt>--alma-success</dt><dd class="prose">Success button</dd>
+          <dt>--alma-warning</dt><dd class="prose">Warning button</dd>
+          <dt>--alma-danger</dt><dd class="prose">Danger button</dd>
+          <dt>--alma-font</dt><dd class="prose">Body and control typeface</dd>
+          <dt>--alma-mono</dt><dd class="prose">Code and preformatted text</dd>
+          <dt>--alma-page</dt><dd class="prose">Page background</dd>
+          <dt>--alma-text</dt><dd class="prose">Body text</dd>
+          <dt>--alma-surface</dt><dd class="prose">Default control and card background</dd>
+          <dt>--alma-border</dt><dd class="prose">Border of a plain button. A field draws its border from its own text colour.</dd>
+          <dt>--alma-focus</dt><dd class="prose">Focus ring and inline links. Inside a coloured card both take the card’s text colour.</dd>
+          <dt>--alma-radius</dt><dd class="prose">Corner radius of controls. Cards use twice this value.</dd>
+          <dt>--alma-space</dt><dd class="prose">Block spacing, card padding and the default layout gap. Defaults to 1.5rem.</dd>
+          <dt>--alma-page-limit</dt><dd class="prose">Widest the content of a page region may be. Defaults to 72rem. Use 100% for no limit.</dd>
+          <dt>--alma-page-inset</dt><dd class="prose">Space a page region keeps at each edge. Defaults to the smaller of 4% and 1.5rem.</dd>
+          <dt>--alma-measure</dt><dd class="prose">Longest line in a prose group. Defaults to 32em, about 66 characters.</dd>
+          <dt>--alma-gap</dt><dd class="prose">Space between the items of one stack, cluster, row of columns, grid or button group. Set it on that layout and use a nonnegative length. The layouts inside keep their own gap. Button groups default to 0.75rem.</dd>
+          <dt>--alma-column-min</dt><dd class="prose">Preferred minimum column width in a grid or a row of columns. Set it on that grid or row and use a positive length. Defaults to 14rem in a grid and 12rem in a row, and never forces a column wider than its layout.</dd>
         </dl>
       </section>
     </main>
