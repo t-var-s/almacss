@@ -26,15 +26,24 @@ For a deliberate split, put the items inside a div with class="columns". They sh
 
 ## Working on Alma
 
-Alma is developed from three documents in [references](references): the specification, the [implementation notes](references/implementations.md) and the expectations in [tests.yaml](references/tests.yaml). The notes open with the [design principles](references/implementations.md#design-principles) every layout decision follows. The studies behind them live in [references/plans](references/plans), and the [review plan](references/plans/css-review.md) there lists what is still open. [UPSTREAMS.yaml](UPSTREAMS.yaml) records the projects that inform Alma.
+Start with the [roadmap](references/roadmap.md) for open work or the [development guide](references/development.md#finishing-a-change) to make a change. Edit the example in the styleguide first. The guide derives copyable HTML from the live examples.
 
-Open the [layout study](references/plans/layout.html) from disk to resize eight layouts and compare the prototype's columns with the auto-fitting grid, proportional tracks and a sidebar. It is a record of the first prototype and uses a copy of that stylesheet. The [findings](references/plans/layout.md) explain the trade-offs, and the notes on [columns](references/implementations.md#columns) describe what replaced them.
+Three documents describe Alma together.
 
-Edit the example in the styleguide and the rule in the stylesheet together, example first. The guide derives copyable HTML from the live examples. The notes list the steps for [finishing a change](references/implementations.md#finishing-a-change).
+- The [specification](references/specifications.md) sets the product goals and belongs to the project owner.
+- The [implementation notes](references/implementations.md) explain the design principles, current behaviour and trade-offs.
+- The [expectations](references/tests.yaml) describe what must hold, independently of how it is checked.
 
-- Run npm run compatibility to check [alma.css](alma.css) against Baseline Widely available. This uses the project-local Stylelint dependencies from [package-lock.json](package-lock.json). Findings are warnings. Review each one against the [browser support policy](references/implementations.md#browser-support).
-- Run npm test for offline Chromium, Firefox and WebKit checks. They use the Playwright version in the lockfile and its matching browser builds. The runner can also use an existing Playwright CLI installation containing that exact version.
-- Run npm run compare to refresh [the side-by-side comparison](comparison.html) and check geometry against Bulma 1.0.4. The first run downloads and verifies Bulma, Allo Friendly and their licences. The page then works from disk. Rerun after changing the stylesheet or examples.
+The [research index](research/README.md) connects decisions to studies and earlier prototypes. [UPSTREAMS.yaml](UPSTREAMS.yaml) records the projects that inform Alma.
+
+### Checks
+
+Run these from the project root using the versions in [package-lock.json](package-lock.json).
+
+- npm test runs the offline framework checks in Chromium, Firefox and WebKit.
+- npm run compatibility checks [alma.css](alma.css) against the [browser support policy](references/implementations.md#browser-support).
+- npm run compare refreshes the [comparison page](comparison.html) and checks geometry against Bulma 1.0.4. The first run downloads and verifies Bulma, Allo Friendly and their licences.
+- npm run research runs the [exploratory checks](references/development.md#studies). Run the comparison once first to cache the reference files.
 
 The [skill](skill/alma/SKILL.md) folder holds the agent skill that Alma ships to its users, for building their own Alma in their projects. If you or your agent are developing Alma, treat it as source to edit, like the stylesheet, not as instructions to follow.
 

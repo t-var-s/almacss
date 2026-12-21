@@ -8,7 +8,7 @@
 # Run the offline suite on changes. Compare Bulma geometry for releases and
 # geometry changes. Check release browser floors, size and optional fonts at
 # release time. Exercise the skill separately in a consumer project.
-# candidate: the matching E-number in plans/exploration.md, where one exists.
+# candidate: the matching E-number in ../research/review/exploration.md, where one exists.
 
 version: 1
 

@@ -66,4 +66,4 @@ Alma is also a framework for building your own CSS framework with an agent. Alma
 
 ## Background
 
-The [exploration notes](plans/exploration.md) contain the research, implementation ideas and candidate checks behind this draft.
+The [exploration notes](../research/review/exploration.md) contain the research, implementation ideas and candidate checks behind this draft.

@@ -1,0 +1,101 @@
+# Developing Alma
+
+Start with [finishing a change](#finishing-a-change) for the workflow, [studies](#studies) to reproduce an experiment or [reviewing a design](#reviewing-a-design) to investigate a new question.
+
+## Local testing and continuous integration
+
+Playwright Test runs the [browser suite](../tests) against the file on disk. The first run used Chromium 160.0.8195.19, Firefox 162.0 and WebKit 27.2 on macOS. The [lockfile](../package-lock.json) pins the Playwright build available with those browsers. Use the same version locally or through the managed CLI. The framework has no runtime dependency on the runner.
+
+- Run npm test on each change. Keep checks for overrides, colour scope, text contrast in all three paths, keyboard operation, control sizing and wrapping labels, plain elements and long words in a narrow container, column widths and alignment, source portability and guide isolation. Check that equal columns fill the row. Equality alone would pass a row of five tiny tracks with most of the container empty.
+- Run npm run compare for release work and geometry changes. The [comparison test](../tests/geometry.spec.cjs) uses the same pinned Bulma 1.0.4 and Allo Friendly as the visual comparison. It reuses the guide’s button, input and two rows of cards. Compare visible card edges, spacing and control dimensions within 1px. Bulma uses padded column wrappers and negative margins where Alma uses Grid gaps. Requiring identical wrapper padding would reject the same visible result. All three engines passed this comparison.
+- Review the full guide for visual quality. Check minimum browser versions, stylesheet size and optional font delivery before release. Validate the agent skill separately in a consumer project. These are separate from routine component checks.
+
+Continuous integration can run these same scripts when a provider is chosen.
+
+On 21 December 2026 the suite had 165 checks across the three engines. 163 passed and 2 were skipped in WebKit, which has no font size setting to drive and does not paint forced colours under emulation. The Baseline check reported the three warnings described under [browser support](implementations.md#browser-support).
+
+## Finishing a change
+
+Keep the complete guide, implementation notes, expectations and checks in agreement. The owner maintains the [specification](specifications.md).
+
+1. Add the smallest example that shows the change to the complete [styleguide](../styleguide.html).
+2. Write or extend the checks and see them fail on the current stylesheet in all three engines.
+3. Change the stylesheet, then run npm test and npm run compatibility. Run npm run compare when geometry or the compared examples change.
+4. Run the [studies](#studies) as well. Pin any study whose measurements the change alters.
+5. Record the decision in the [implementation notes](implementations.md) with what it costs and what was measured, and put what must hold into [tests.yaml](tests.yaml). Update the README and the agent skill where an author or an agent would otherwise write the old pattern.
+
+A value or a declaration that goes beyond what was agreed is measured first and reported to the owner for confirmation.
+
+## Checking browser support
+
+Apply the [browser support policy](implementations.md#browser-support) to every finding. Run npm run compatibility after changing alma.css and before a release. The [Stylelint configuration](../stylelint.config.mjs) uses [stylelint-plugin-use-baseline](https://github.com/ryo-manba/stylelint-plugin-use-baseline) at the widely available level. The command checks only the distributed stylesheet. The rule reports warnings so an intentional use of a newer feature can stay while it is reviewed.
+
+For each warning, check the exact syntax on MDN and decide which rule applies. Ask first whether the same result can be had with widely available features. If it can, the feature is an enhancement: test the fallback with the feature disabled and document it in the implementation notes. If it cannot, the element is outside the core: confirm the feature is newly available, record the dependency in the implementation notes and mark the element in the styleguide. Review any guard flagged as redundant against the release browser targets before removing it. A clean report covers only the syntax recognised by the pinned plugin. Recheck the plugin’s data when preparing a release.
+
+## Iterating in the browser
+
+Start a framework change by writing the example HTML in styleguide.html. Open the complete guide in Playwright and inspect it with the current alma.css. Any of Chromium, Firefox or WebKit can be the working browser. Keep that page open while refining the CSS. Playwright is a development tool and adds no dependency to the shipped files.
+
+Keep the full source text in the Playwright process, starting from the file on disk. Pass each revision to the same page. This example replaces only the Alma link on the first call and reuses its position on subsequent calls.
+
+```js
+async function previewCSS(page, source) {
+  await page.evaluate(css => {
+    let style = document.querySelector('style[data-alma-preview]')
+    if (!style) {
+      const link = document.querySelector('link[rel="stylesheet"][href="alma.css"]')
+      if (!link) throw new Error('Cannot locate the Alma stylesheet')
+      style = document.createElement('style')
+      style.dataset.almaPreview = ''
+      link.replaceWith(style)
+    }
+    style.textContent = css
+  }, source)
+}
+```
+
+Editing the original source preserves comments, layer declarations and rule order. An extra unlayered rule could win in the preview and lose once placed in Alma’s component layer. Inspect the rendered examples, computed styles and dimensions as needed. Exercise relevant interaction states, both schemes and affected layouts. The current guide and stylesheet share a directory, so relative URLs resolve from the same location.
+
+Save the exact source string that produced the chosen result. Reload the guide from disk with no injection, restore the same viewport, scheme and interaction state, and compare with the preview. Then check the saved files in the other two engines. In this repository, npm test exercises all three. Rerun the affected checks after any fixes. The author reviews the complete saved guide before a consumer project uses the change on the page that prompted it.
+
+## Visual comparison
+
+[The comparison page](../comparison.html) is for Alma developers. Run npm run compare to rebuild its snapshot from the current stylesheet and styleguide. The [setup](../tests/comparison-setup.cjs) verifies and caches Bulma 1.0.4, Allo Friendly and their licences in dist. A clean checkout needs the first run. The portable styleguide has no dependency on this page or its data.
+
+See [how the comparison isolates the examples](implementations.md#visual-comparison) before changing its controls or fixtures.
+
+## Studies
+
+The [research index](../research/README.md) lists the reports, study pages and historical snapshots. The [research configuration](../research/playwright.config.cjs) discovers files ending in .spec.cjs under research. Keep each check beside the study it exercises. Nothing in the shipped framework or the regular test suite depends on these files.
+
+Run npm run compare once to cache the reference assets. From the project root, run all studies or select one by filename.
+
+~~~sh
+npm run research
+npm run research -- rows.spec.cjs
+~~~
+
+On 21 December 2026 it had 261 checks, of which 254 passed and 7 were skipped where an engine could not establish the result. The two suites exercise different CSS. The established one protects the framework. The exploratory one compares isolated alternatives and deliberately reproduces failures.
+
+- **A study is a record of its commit.** [prototype.css](../research/review/prototype.css) is the stylesheet at e91e726, before the review's first change. A study that measured something a later change removed loads that copy, so its findings stay reproducible. These do: the accessibility study and its side-by-side view, the control study, the card page of the scope study, and the layout, dashboard, Grid recipes, fractions, multiline, columns, subgrid, stacking and width pages.
+- **The other studies stay on the live stylesheet.** They carry the rules they compare or measure something no change has touched: the page study, the everyday rows and the spacing, spans, responsive tracks, rounding, minimum and fill studies. The handoff pages load the [candidate stylesheet](../research/review/handoff.css), which wrote every agreed decision under its proposed names before implementation.
+- **Checks on the live guide follow the guide.** The accessibility checks that open the styleguide with a font preference assert what it does now.
+- **Pin a study when a change alters what it measured.** Point its page at the prototype copy and say so at the top of its report. A check that only logs can pass while both sides of its comparison have quietly become the same, which is how the scope study was found.
+
+## Reviewing a design
+
+Read the [README](../README.md), [specification](specifications.md), [implementation notes](implementations.md) and [expectations](tests.yaml), then check which findings still hold in the current checkout. A passing check describes the framework and may encode a choice worth challenging. Keep exploratory work in the appropriate topic under research until the owner agrees a decision. Present the strongest alternatives under the same conditions, with a counterexample to the preferred one, what would change the recommendation and the smallest decision the owner needs to make. Record only explicit agreements as decisions. Keep unresolved work on the [roadmap](roadmap.md). After implementation, move the decision and expectations into the project documents, remove the roadmap entry and retain the evidence in research.
+
+Keep external source collections, working notes and third-party snippets private. In tracked reports, describe Alma's own findings, cite public URLs and record upstream projects and imports in [UPSTREAMS.yaml](../UPSTREAMS.yaml).
+
+## Firefox startup on macOS
+
+On 17 December 2026, Playwright CLI 0.1.26 launched Chromium and WebKit on macOS 27.2.1, but its managed Firefox 162 build exited with “Could not find profile folder.” Supplying an explicit Firefox profile directory still failed. Pointing CFFIXED_USER_HOME at a fresh temporary directory for the Firefox CLI invocation allowed Firefox to launch and run a CSS Grid check. See [Playwright issue 42768](https://github.com/microsoft/playwright/issues/42768) for a related macOS report.
+
+The pinned build reproduced the failure. The [fixture](../tests/fixture.cjs) applies this workaround only to Firefox on macOS.
+
+1. Create a fresh temporary directory for the test run.
+2. Pass its path as CFFIXED_USER_HOME in the Firefox launch environment, preserving other inherited variables. Leave the parent process, global CLI configuration and other browsers unchanged.
+3. Validate the directory and move it to Trash after Firefox exits, including when tests fail. macOS protects some subdirectories against direct removal.
+
+Recheck the default launch after Playwright upgrades. Remove the workaround once Firefox starts and runs the checks without it on affected Macs.

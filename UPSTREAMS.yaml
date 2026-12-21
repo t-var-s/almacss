@@ -1,6 +1,6 @@
 version: 1
 
-# Design references for Alma. See references/plans/exploration.md.
+# Design references for Alma. See research/review/exploration.md.
 
 sources:
   bulma:
@@ -48,3 +48,15 @@ sources:
       - "alma.css, alma.reset: border-box sizing and body margin"
       - "alma.css, alma.reset: button, input, optgroup, select and textarea typography and margin, adapted for Alma's line height"
       - "alma.css, alma.reset: MIT licence and copyright notices"
+
+  modern-web-guidance:
+    repository: https://github.com/GoogleChrome/modern-web-guidance-src
+    commit: ec6923b5e7d765b132bf5096f0b0b2361ddaa8d2
+    tag: null
+    license: Apache-2.0
+    examined_at: 2026-12-20
+    update_policy: manual
+    relationship: inspiration-only
+    informed:
+      - Standalone dialog, popover and accordion trial in research/interactions/disclosure.md
+    imported: []

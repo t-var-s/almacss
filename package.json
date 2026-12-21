@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "test": "node tests/run.cjs",
+    "research": "node tests/run.cjs --config research/playwright.config.cjs",
     "compatibility": "stylelint alma.css",
     "compare": "ALMA_COMPARE=1 node tests/run.cjs geometry"
   },

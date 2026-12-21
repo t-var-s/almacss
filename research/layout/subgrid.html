@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" data-local-layouts>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which tracks should be shared? · Alma studies</title>
+<!-- A copy of alma.css at e91e726. The framework's columns have changed since this study. -->
+<link rel="stylesheet" href="../review/prototype.css">
+<link rel="stylesheet" href="scope.css">
+<style>
+  @font-face { font-family: Allo; src: url(../../dist/Allo.woff2) format("woff2"); font-weight: 100 900; font-display: swap }
+  body { background: light-dark(#f2f5f6, #18212a); padding: 1.5rem min(4%, 2rem) }
+  #tools, header { font: medium/1.5 system-ui, sans-serif }
+  #tools h1 { font-size: 1.4em }
+  #tools .row, header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75em 1em }
+  #tools label { font-size: .9em; font-weight: 550; min-width: 0 }
+  #tools :is(select, input) { font: inherit; max-width: 100%; padding: .3em }
+  #tools input { width: 7em }
+  main { max-inline-size: 960px; margin-inline: auto }
+  header { margin-block: 1.5em .75em }
+  header h2 { font-size: 1.05em; margin: 0 }
+  output { font: .85em/1.45 var(--alma-mono); overflow-wrap: anywhere }
+
+  /* Same three slots, either independently sized or shared by neighbours. */
+  .tour { grid-template-rows: auto 1fr auto; --alma-gap: .75rem }
+  .tour h3 { font-size: 1.5rem }
+  .tour footer { grid-row: 3; align-self: end; font-weight: 600; color: light-dark(#226554, #9fd9c9) }
+  .synchronised .tour { grid-row: span 3; grid-template-rows: subgrid }
+
+  /* Share only the column tracks spanned by the pair. */
+  .pair { display: grid; grid-template-columns: subgrid; row-gap: var(--alma-space) }
+  .cell { padding: .75rem; background: light-dark(#dce7fa, #313e5a); border-radius: .5rem; overflow-wrap: anywhere }
+  .pair .cell { background: light-dark(#c6e8df, #214943) }
+  .lead { background: light-dark(#ffdfb6, #503822) }
+  .frame { container: itinerary / inline-size }
+  .planned { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--alma-space) }
+  .planned > * { grid-column: 1 / -1 }
+  .ruler { display: grid; grid-template-columns: subgrid; margin-block-end: -.75rem }
+  .ruler i { block-size: .5rem; border-radius: .125rem; background: light-dark(#6f7a94, #acbad8) }
+  .ruler i:nth-child(n+2) { display: none }
+  @container itinerary (inline-size >= 29.5rem) {
+    .planned { grid-template-columns: minmax(0, 1fr) [surname] minmax(0, 1fr) }
+    .planned .pair > :first-child { grid-column: 1 / surname }
+    .planned .pair > :last-child { grid-column: surname / -1 }
+    .ruler i:nth-child(2) { display: block }
+  }
+  @container itinerary (inline-size >= 60.5rem) {
+    .planned {
+      grid-template-columns: minmax(0, 1fr) [surname] minmax(0, 1fr) [email] repeat(2, minmax(0, 1fr));
+    }
+    .planned.twelve {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) [surname] repeat(3, minmax(0, 1fr)) [email] repeat(6, minmax(0, 1fr));
+    }
+    .planned .pair { grid-column: 1 / email }
+    .planned .lead { grid-column: email / -1 }
+    .ruler i:nth-child(n+2) { display: block }
+  }
+</style>
+<body>
+<form id="tools">
+  <h1>Which tracks should be shared?</h1>
+  <div class="row">
+    <label>Host, px <input name="size" type="number" min="160" max="2400" value="960"></label>
+    <label>Root <select name="root"><option>100%</option><option>125%</option><option>200%</option></select></label>
+    <label>Cards <select name="count"><option>2</option><option selected>3</option><option>4</option></select></label>
+    <label>First description <select name="body"><option>Visible</option><option>Hidden</option></select></label>
+  </div>
+</form>
+<main>
+  <header><h2>Independent rows</h2><output></output></header>
+  <div class="grid tours">
+    <article class="card card-content stack tour">
+      <h3>Lisbon</h3>
+      <p>Take the first ferry across the river and return by tram through the old town.</p>
+      <footer>09:30 · 2 hours</footer>
+    </article>
+    <article class="card card-content stack tour">
+      <h3>Sintra and the gardens of Monserrate</h3>
+      <p>Walk from the palace to the old chapel.</p>
+      <footer>10:00 · 3 hours</footer>
+    </article>
+    <article class="card card-content stack tour">
+      <h3>Cascais</h3>
+      <p>Follow the sea wall to the lighthouse. Stop for lunch at the harbour before the afternoon train.</p>
+      <footer>11:00 · 4 hours</footer>
+    </article>
+    <article class="card card-content stack tour" hidden>
+      <h3>Porto</h3>
+      <p>Cross the bridge on foot.</p>
+      <footer>14:00 · 1 hour</footer>
+    </article>
+  </div>
+  <header><h2>Shared rows</h2><output></output></header>
+  <div class="grid tours synchronised"></div>
+
+  <header><h2>Ordinary Alma half</h2><output></output></header>
+  <div class="columns example"></div>
+  <header><h2>Multiline Alma half</h2><output></output></header>
+  <div class="columns is-multiline example"></div>
+  <header><h2>One, two or four tracks</h2><output></output></header>
+  <div class="frame"><div class="planned example"></div></div>
+  <header><h2>One, two or twelve tracks</h2><output></output></header>
+  <div class="frame"><div class="planned twelve example"></div></div>
+</main>
+<template>
+  <div class="column is-half pair"><div class="cell">First name</div><div class="cell">Last name</div></div>
+  <div class="column is-half cell lead">Email address</div>
+</template>
+<script>
+  const tools = document.querySelector('#tools')
+  const main = document.querySelector('main')
+  const tours = [...document.querySelectorAll('.tours')]
+  tours[1].innerHTML = tours[0].innerHTML
+  const examples = [...document.querySelectorAll('.example')]
+  for (const example of examples) example.append(document.querySelector('template').content.cloneNode(true))
+  for (const example of document.querySelectorAll('.planned')) {
+    const ruler = document.createElement('div')
+    ruler.className = 'ruler'
+    ruler.setAttribute('aria-hidden', 'true')
+    ruler.innerHTML = '<i></i>'.repeat(example.classList.contains('twelve') ? 12 : 4)
+    example.prepend(ruler)
+  }
+  function read() {
+    const rect = el => el.getBoundingClientRect()
+    const width = el => Math.round(rect(el).width)
+    for (const group of tours) {
+      const first = rect(group.firstElementChild).top
+      const row = [...group.children].filter(card => !card.hidden && rect(card).top === first)
+      const offsets = row.filter(card => !card.querySelector('p').hidden)
+        .map(card => Math.round(rect(card.querySelector('p')).top - first))
+      group.previousElementSibling.querySelector('output').value =
+        row.length + ' across · ' + Math.round(rect(row[0]).height) + 'px high · Description offsets ' +
+        (offsets.length ? offsets.join(' / ') + 'px' : '—')
+    }
+    for (const example of examples) {
+      const pair = example.querySelector('.pair')
+      const cells = [...pair.children]
+      const line = rect(cells[0]).top === rect(cells[1]).top ? 'Beside' : 'Stacked'
+      example.closest('.columns, .frame').previousElementSibling.querySelector('output').value =
+        width(pair) + 'px available · ' + line + ' · ' + width(cells[0]) + 'px per name' +
+        (cells.some(cell => cell.scrollWidth > cell.clientWidth + 1) ? ' · Text overflows' : '')
+    }
+  }
+  function show() {
+    const values = Object.fromEntries(new FormData(tools))
+    document.documentElement.style.fontSize = values.root
+    main.style.maxInlineSize = values.size ? Math.max(160, Number(values.size)) + 'px' : 'none'
+    for (const group of tours) {
+      for (const [i, card] of [...group.children].entries()) card.hidden = i >= Number(values.count)
+      group.querySelector('p').hidden = values.body === 'Hidden'
+    }
+    read()
+  }
+  tools.addEventListener('input', show)
+  tools.addEventListener('submit', event => event.preventDefault())
+  new ResizeObserver(read).observe(main)
+  show()
+  document.fonts.ready.then(read)
+</script>
+</body>
+</html>

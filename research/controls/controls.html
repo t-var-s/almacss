@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-local-layouts>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How tall is a control? · Alma studies</title>
+<link rel="stylesheet" href="../review/prototype.css">
+<link rel="stylesheet" href="../layout/scope.css">
+<style>
+  @font-face { font-family: Allo; src: url(../../dist/Allo.woff2) format("woff2"); font-weight: 100 900; font-display: swap }
+  body { padding: 1.5rem min(4%,2rem) 4rem }
+  header, form, h2, output { font: medium/1.5 system-ui, sans-serif }
+  h1 { font-size: 1.4em }
+  form, .caption { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5em 1em }
+  form { margin-top: 1em }
+  form :is(input, select) { font: inherit; max-inline-size: 100% }
+  input[type=number] { width: 6em }
+  main { margin: auto; max-inline-size: 448px }
+  .caption { margin: 1.5rem 0 .75rem; justify-content: space-between }
+  h2 { font-weight: 650; margin: 0 }
+  output { font-size: .875em; overflow-wrap: anywhere }
+  .warning { color: light-dark(#942c19, #ffae99) }
+  .viewport { padding: 8px; margin: -8px; overflow-x: auto }
+  .row :is(.button,.input) { line-height: var(--leading,1.5) }
+  [data-reader] .row > * { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important }
+
+</style>
+<style id="sizing">
+  .row:where(:not(#prototype)) .button { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere }
+  .row:is(#natural,.floor) :is(.input,.button) { height: auto }
+  .floor :is(.input,.button) { min-block-size: 2.5em }
+</style>
+<style>
+  .row.limited .action { max-inline-size: min(100%, 12em) }
+  #baseline { align-items: baseline }
+  #stretch { align-items: stretch }
+  #top { align-items: flex-start }
+</style>
+<body>
+<header>
+  <h1>How tall is a control?</h1>
+  <p>Resize the group from 480px to 448px, then 200px. The last four examples cap the action at 12em to compare alignment.</p>
+  <form id="settings">
+    <label>Host limit, px <input name="width" type="number" min="160" max="2000" value="448"></label>
+    <label>Action <select name="label"><option value="pt">Portuguese</option><option value="short">Short</option><option value="long">Long</option><option value="token">Unbroken</option></select></label>
+    <label>Group <select name="group"><option>Field</option><option>Buttons</option></select></label>
+    <label>Size <select name="size"><option>Normal</option><option>Small</option><option>Medium</option><option>Large</option></select></label>
+    <label>Root <select name="root"><option>100%</option><option>125%</option><option>200%</option></select></label>
+    <label>Line height <select name="leading"><option>1.5</option><option>1.2</option><option>2</option></select></label>
+    <label>Face <select name="face"><option>Allo</option><option>System</option></select></label>
+    <label><input name="reader" type="checkbox"> Reader spacing</label>
+  </form>
+  <output id="feedback" aria-live="polite"></output>
+</header>
+<main></main>
+<script>
+  const settings=document.querySelector('#settings')
+  const host=document.querySelector('main')
+  const labels={pt:'Adicionar à minha coleção',short:'Save',long:'Save changes and continue',token:'SaveChangesAndContinueWithoutSigningIn'}
+  const examples=[
+    ['prototype','Prototype · Fixed, no wrapping',''],
+    ['fixed','Fixed height · Label can wrap',''],
+    ['natural','Automatic height · Padding only',''],
+    ['minimum','Minimum 2.5em · Natural width','floor'],
+    ['centre','Limited width · Centre','floor limited'],
+    ['top','Limited width · Start','floor limited'],
+    ['baseline','Limited width · First baseline','floor limited'],
+    ['stretch','Limited width · Stretch','floor limited']
+  ]
+  const rows=examples.map(([id,title,classes])=>{
+    const section=document.createElement('section')
+    section.innerHTML='<div class="caption"><h2>'+title+'</h2><output></output></div><div class="viewport"><div class="row '+classes+'" id="'+id+'"></div></div>'
+    host.append(section)
+    return section.querySelector('.row')
+  })
+  function measure() {
+    return Object.fromEntries(rows.map(row=>{
+      const [field,action]=row.children
+      const outer=row.getBoundingClientRect(), a=field.getBoundingClientRect(), b=action.getBoundingClientRect()
+      const range=document.createRange()
+      range.selectNodeContents(action)
+      const fragments=[...range.getClientRects()]
+      const lines=new Set(fragments.map(r=>Math.round(r.top))).size
+      const spill=fragments.some(r=>r.top<b.top-1 || r.bottom>b.bottom+1 || r.left<b.left-1 || r.right>b.right+1)
+      const excess=Math.max(0,b.right-outer.right,a.right-outer.right)
+      const below=b.top>=a.bottom
+      const out=row.parentElement.previousElementSibling.querySelector('output')
+      out.classList.toggle('warning',spill || excess>1)
+      out.value=[Math.round(a.height)+' / '+Math.round(b.height)+'px',below?'Below':'Beside',lines+' line'+(lines===1?'':'s'),
+        excess>1?'Exceeds row by '+Math.round(excess)+'px':'',spill?'Text outside button':''].filter(Boolean).join(' · ')
+      return [row.id,{field:a.height,button:b.height,fieldWidth:a.width,width:b.width,below,lines,spill,excess,offset:a.top-b.top}]
+    }))
+  }
+  function show() {
+    const {width,label,group,size,root,leading,face,reader}=Object.fromEntries(new FormData(settings))
+    document.documentElement.style.fontSize=root
+    host.style.maxInlineSize=Math.max(160,Number(width))+'px'
+    host.style.setProperty('--leading',leading)
+    host.style.setProperty('--alma-font',face==='Allo'?'Allo, system-ui, sans-serif':'system-ui, sans-serif')
+    host.toggleAttribute('data-reader',Boolean(reader))
+    const modifier=size==='Normal'?'':' is-'+size.toLowerCase()
+    for (const row of rows) {
+      row.classList.toggle('cluster',group==='Field')
+      row.classList.toggle('buttons',group==='Buttons')
+      row.innerHTML=(group==='Field'?'<input type="text" aria-label="Collection name" value="Lisboa" class="input'+modifier+'">':
+        '<button type="button" class="button'+modifier+'">Back</button>')+
+        '<button type="button" class="action button is-primary'+modifier+'" lang="'+(label==='pt'?'pt':'en')+'">'+labels[label]+'</button>'
+    }
+    return measure()
+  }
+  host.addEventListener('click',e=>{
+    if (e.target.matches('button')) document.querySelector('#feedback').textContent='Activated “'+e.target.textContent+'”'
+  })
+  settings.addEventListener('input',show)
+  settings.addEventListener('submit',e=>e.preventDefault())
+  new ResizeObserver(measure).observe(host)
+  show()
+  document.fonts.ready.then(measure)
+</script>
+</body>
+</html>

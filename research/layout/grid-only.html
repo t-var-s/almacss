@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-local-layouts>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Columns using grid · Alma studies</title>
+<!-- A copy of alma.css at e91e726. The framework's columns have changed since this study. -->
+<link rel="stylesheet" href="../review/prototype.css">
+<link rel="stylesheet" href="scope.css">
+<style>
+  @font-face { font-family: Allo; src: url(../../dist/Allo.woff2) format("woff2"); font-weight: 100 900; font-display: swap }
+  body { padding: 1.5rem min(4%, 2rem) }
+  #settings, header, h1 { font: medium/1.5 system-ui, sans-serif }
+  h1 { font-size: 1.35em; font-weight: bold }
+  #settings, header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5em 1em }
+  #settings label, h2 { font-size: 1em; font-weight: 600; min-inline-size: 0 }
+  #settings :is(input, select) { font: inherit; max-inline-size: 100% }
+  #settings input { inline-size: 6em }
+  main { margin-inline: auto; max-inline-size: 1000px }
+  header { margin-block: 1.75em .75em }
+  header h2 { margin: 0 }
+  output { font-size: .9em; overflow-wrap: anywhere }
+  .sample label { font-weight: 600; overflow-wrap: anywhere; min-inline-size: 0 }
+  .sample input { margin-block-start: .25em; font-weight: 400 }
+  .sample .dates { min-inline-size: 0 }
+  .sample .row:nth-child(2) input { background: light-dark(#edf5ff, #24354b) }
+
+  /* Two independent grids. Equivalent to setting this property on each outer grid. */
+  :is(.nested, .reserved) .row { --alma-column-min: 29.5rem }
+
+  /* Keep room for a second date, but never reserve a third track. */
+  .reserved .dates {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(14rem, (100% - var(--alma-space)) / 2)), 1fr));
+  }
+  .reserved .inbound { grid-column: -2 / -1 }
+
+  /* A single grid with a common set of field positions across both groups. */
+  .booking { container: booking / inline-size }
+  .shared { grid-template-columns: minmax(0, 1fr) }
+  .shared > .row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; row-gap: var(--alma-space) }
+  @container booking (inline-size >= 29.5rem) {
+    .shared { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    .shared .place { grid-column: 1 / -1 }
+    .shared .outbound { grid-column: -3 / -2 }
+    .shared .inbound { grid-column: -2 / -1 }
+  }
+  @container booking (inline-size >= 60.5rem) {
+    .shared { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+    .shared .place { grid-column: 1 / 3 }
+  }
+
+  /* A plausible substitution for the two nested grids. */
+  .flow :is(.row, .dates) { display: flex; flex-wrap: wrap; gap: var(--alma-space) }
+  .flow .row > * { flex: 1 1 29.5rem }
+  .flow .dates > * { flex: 1 1 14rem }
+</style>
+<body>
+<h1>Columns using grid</h1>
+<form id="settings">
+  <label>Host, px <input name="size" type="number" min="160" max="2000" value="1000"></label>
+  <label>Second trip <select name="trip"><option value="both">Both dates</option><option value="oneway">Outbound only</option><option value="return" selected>Return only</option></select></label>
+  <label>Root <select name="root"><option>100%</option><option>125%</option><option>200%</option></select></label>
+</form>
+<main>
+  <header><h2>Prototype columns</h2><output></output></header>
+  <div class="stack sample original"></div>
+  <header><h2>Nested grids</h2><output></output></header>
+  <div class="stack sample nested"></div>
+  <header><h2>One grid with shared tracks</h2><output></output></header>
+  <div class="booking"><div class="grid sample shared"></div></div>
+  <header><h2>Wrapping Flexbox</h2><output></output></header>
+  <div class="stack sample flow"></div>
+  <header><h2>Nested grids with reserved date positions</h2><output></output></header>
+  <div class="stack sample reserved"></div>
+</main>
+<template>
+  <div class="row" role="group">
+    <label class="place">Destination<input class="input"></label>
+    <label class="outbound">Outbound<input class="input"></label>
+    <label class="inbound">Return<input class="input"></label>
+  </div>
+</template>
+<script>
+  const settings = document.querySelector('#settings')
+  const host = document.querySelector('main')
+  const samples = [...host.querySelectorAll('.sample')]
+  const trips = [['Lisbon', '12 June', '18 June'], ['Santiago de Compostela', '20 June', '26 June']]
+  for (const sample of samples) {
+    for (const [i, trip] of trips.entries()) {
+      const row = document.querySelector('template').content.firstElementChild.cloneNode(true)
+      row.setAttribute('aria-label', 'Trip ' + (i + 1))
+      row.querySelectorAll('input').forEach((input, j) => { input.value = trip[j] })
+      if (sample.classList.contains('original')) {
+        row.classList.add('columns')
+        for (const label of row.children) label.classList.add('column')
+        row.firstElementChild.classList.add('is-half')
+      } else if (!sample.classList.contains('shared')) {
+        const dates = document.createElement('div')
+        dates.className = 'dates'
+        dates.append(row.children[1], row.children[2])
+        row.append(dates)
+        if (sample.matches('.nested, .reserved')) {
+          row.classList.add('grid')
+          dates.classList.add('grid')
+        }
+      }
+      sample.append(row)
+    }
+  }
+  function measure() {
+    return samples.map(sample => {
+      const rows = [...sample.children].map(row => {
+        const origin = row.getBoundingClientRect()
+        return [...row.querySelectorAll('label')].map(label => {
+          if (label.hidden) return null
+          const box = label.getBoundingClientRect()
+          return [box.left - origin.left, box.top - origin.top, box.width]
+        })
+      })
+      const widths = rows.map(row => row.map(box => box ? Math.round(box[2]) : '–').join(' / '))
+      const header = (sample.closest('.booking') || sample).previousElementSibling
+      header.querySelector('output').value = widths.join('px · ') + 'px'
+      return rows
+    })
+  }
+  function show() {
+    const {size, root, trip} = Object.fromEntries(new FormData(settings))
+    host.style.maxInlineSize = Math.max(160, Number(size)) + 'px'
+    document.documentElement.style.fontSize = root
+    for (const sample of samples) {
+      sample.lastElementChild.querySelector('.outbound').hidden = trip === 'return'
+      sample.lastElementChild.querySelector('.inbound').hidden = trip === 'oneway'
+    }
+    return measure()
+  }
+  settings.addEventListener('input', show)
+  settings.addEventListener('submit', event => event.preventDefault())
+  new ResizeObserver(measure).observe(host)
+  show()
+</script>
+</body>
+</html>

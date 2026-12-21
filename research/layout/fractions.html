@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-local-layouts>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which half? · Alma studies</title>
+<!-- A copy of alma.css at e91e726. The framework's columns have changed since this study. -->
+<link rel="stylesheet" href="../review/prototype.css">
+<link rel="stylesheet" href="scope.css">
+<style>
+  body { padding: 1.5rem min(4%, 2rem); font: medium/1.5 system-ui, sans-serif }
+  main { max-inline-size: 1000px; margin-inline: auto; container: study / inline-size; --space: 1.5rem }
+  form, header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5em 1em }
+  h1 { font-size: 1.3em }
+  label, h2 { font-size: 1em; font-weight: 600; min-inline-size: 0 }
+  input, select { font: inherit; max-inline-size: 100% }
+  input { inline-size: 6em }
+  header { margin-block: 1.25em .5em }
+  header h2 { margin: 0 }
+  output { font-size: .9em; overflow-wrap: anywhere }
+  .grid, .columns { --alma-gap: var(--space) }
+  .grid { grid-template-columns: minmax(0, 1fr) }
+  .panel { padding: .8rem; border-radius: .4rem; background: light-dark(#dce8fa, #243c59) }
+  .panel:nth-child(2) { background: light-dark(#c1e7de, #17483e) }
+
+  /* Four 14rem slots and up to three 2rem gaps in this trial. */
+  @container study (inline-size >= 62rem) {
+    .ratio { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr) }
+    .exact, .adaptive { grid-template-columns: minmax(0, 1fr) calc((100% - var(--alma-gap)) / 2) minmax(0, 1fr) }
+    .adaptive:not(:has(> .navigation:not([hidden]))) { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    .tracks { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+    .tracks > article { grid-column: 2 / span 2 }
+  }
+</style>
+<body>
+<h1>Which half?</h1>
+<form id="settings">
+  <label>Host, px <input name="size" type="number" min="160" max="2000" value="1000"></label>
+  <label>Gap <select name="gap"><option>0rem</option><option selected>1.5rem</option><option>2rem</option></select></label>
+  <label>Navigation <select name="nav"><option>Visible</option><option>Hidden</option></select></label>
+  <label>Root <select name="root"><option>100%</option><option>125%</option><option>200%</option></select></label>
+</form>
+<main>
+  <header><h2>Relative widths · 1fr 2fr 1fr</h2><output></output></header>
+  <div class="grid ratio"></div>
+  <header><h2>Parent template · calculated half</h2><output></output></header>
+  <div class="grid exact"></div>
+  <header><h2>Four tracks · article on the middle two</h2><output></output></header>
+  <div class="grid tracks"></div>
+  <header><h2>Prototype · article requests a half</h2><output></output></header>
+  <div class="columns"></div>
+  <header><h2>Parent template · adapt to optional navigation</h2><output></output></header>
+  <div class="grid adaptive"></div>
+</main>
+<template>
+  <div class="panel navigation">Navigation</div>
+  <article class="panel">Article</article>
+  <div class="panel">Related</div>
+</template>
+<script>
+  const settings = document.querySelector('#settings')
+  const host = document.querySelector('main')
+  const layouts = [...host.querySelectorAll('.grid, .columns')]
+  for (const layout of layouts) layout.append(document.querySelector('template').content.cloneNode(true))
+  for (const panel of host.querySelectorAll('.columns > *')) panel.classList.add('column')
+  host.querySelector('.columns article').classList.add('is-half')
+  function measure() {
+    return layouts.map(layout => {
+      const start = layout.getBoundingClientRect().left
+      const boxes = [...layout.children].map(child => {
+        if (child.hidden) return null
+        const rect = child.getBoundingClientRect()
+        return [rect.left - start, rect.width, rect.top - layout.getBoundingClientRect().top]
+      })
+      layout.previousElementSibling.querySelector('output').value =
+        boxes.map(box => box ? Math.round(box[1] * 10) / 10 + 'px' : '–').join(' / ')
+      return boxes
+    })
+  }
+  function show() {
+    const {size, gap, nav, root} = Object.fromEntries(new FormData(settings))
+    host.style.maxInlineSize = Math.max(160, Number(size)) + 'px'
+    host.style.setProperty('--space', gap)
+    document.documentElement.style.fontSize = root
+    for (const layout of layouts) layout.firstElementChild.hidden = nav === 'Hidden'
+    return measure()
+  }
+  settings.addEventListener('input', show)
+  settings.addEventListener('submit', event => event.preventDefault())
+  new ResizeObserver(measure).observe(host)
+  show()
+</script>
+</body>
+</html>
