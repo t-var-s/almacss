@@ -25,6 +25,7 @@ Your job is to keep the project's look in one coherent framework. Do not let it 
 3. Copy alma.css and styleguide.html into an alma folder in the project, unless the author prefers another place.
 4. Write the Alma version into alma/VERSION.
 5. Link alma.css from the site's pages and check that styleguide.html renders.
+6. Give each page a page region. Put class="page" on the body, or on the main element when the body holds something else, so the content stays off the edge of the window. Without it a page starts at the very edge and a focus indicator is cut there.
 
 ## Decide how to make a change
 
@@ -62,6 +63,7 @@ Go down this list and stop at the first step that covers the request.
 - A component that paints its own background, as a card does, keeps --alma-color to itself and lends its text colour to the links and focus indicators inside it. Follow the card when adding one. Check a link, a focused control and a field on it in both schemes.
 - Draw a boundary that has to survive forced colours with a border or an outline. A shadow disappears there.
 - Set --alma-gap on the layout it should space, and --alma-column-min on the grid or the row of columns. Neither reaches a layout from a section or the root. When adding a layout class, add it to the rule that resets --alma-gap so an outer gap does not reach it.
+- Let a page region set the edges and the width of a page. Do not add a wrapper with its own padding or maximum width. A child reaches further with is-wide or is-full, running text goes in a prose group, and a region that also has the stack class spaces its children. Every direct child fills its lines, so put a button or a link inside a paragraph or a group.
 - Use columns for items that belong on one line and the grid for items that line up across rows. A row sizes its direct children, wraps them one at a time and keeps each at least as wide as its minimum. Do not add a breakpoint to stack a row. To give a column a share, use an existing size class. To add a size, set --_share on the new class and add the class to the selector that turns a share into a width, as is-half does.
 - Size a control with a minimum block size and logical properties. Do not give it a fixed height or stop its label wrapping, so a long or translated label can make it taller.
 - Preserve native behaviour, keyboard operation and visible focus, and stop nonessential motion under prefers-reduced-motion.

@@ -151,6 +151,42 @@ expectations:
       the two outside inline margins are equal. Changing the root font size
       changes the cap. The container adds no padding.
 
+  - id: page-lines
+    title: A page region gives one inset, one limit and shared lines
+    grounded_in: [specifications.md#layout, implementations.md#page-region]
+    status: provisional
+    expectation: >-
+      A page region keeps its direct children between two content lines. The
+      lines sit one inset from each edge of the region, or further in where
+      the region is wider than its limit plus both insets, and the content is
+      then centred. Every child on the content lines shares one start and one
+      end. A child with is-wide uses the room inside the inset. A child with
+      is-full reaches both edges, even when it is a figure with the browser's
+      own margins. A full child lays out its own children on the same three
+      sets of lines and adds no inset. This holds in left-to-right and
+      right-to-left text, at a 100% and a 200% root, and nothing scrolls
+      sideways from 320 to 3440px. --alma-page-limit and --alma-page-inset
+      set on the region replace the defaults, and a limit of 100% removes the
+      limit. A region, or a full child, that is also a stack keeps its lines
+      and takes the stack's gap between its rows only. A full child can stick
+      to the top of the window, and a float works inside a child of the
+      region.
+    threshold: >-
+      An inset of the smaller of 4% and 1.5rem and a limit of 72rem.
+
+  - id: prose-measure
+    title: A prose group keeps a readable line
+    grounded_in: [specifications.md#layout, implementations.md#text-group]
+    status: provisional
+    expectation: >-
+      A group with the prose class is no wider than its measure and starts
+      where the surrounding text starts. In a narrower container it takes the
+      container's width. The measure follows the group's own font size and
+      the root size. --alma-measure set on the group replaces it. A paragraph
+      outside the group keeps its container's width. A word with nowhere to
+      break stays inside the group.
+    threshold: A measure of 32em.
+
   - id: layout-gap
     title: Layout spacing is independent of card padding and ordinary block spacing
     grounded_in: [specifications.md#layout, implementations.md#spacing-and-composition, implementations.md#local-settings]
@@ -339,7 +375,9 @@ expectations:
       An interactive element focused with the keyboard shows a focus indicator that
       differs visibly from its unfocused state, on the page, inside a default
       card and inside a coloured card, in both schemes. A button whose label
-      has wrapped shows the whole indicator.
+      has wrapped shows the whole indicator. A link or a button at the start
+      of a line inside a page region shows the whole indicator at both inline
+      edges, from a 320px window up.
     threshold: >-
       The indicator has a contrast ratio of at least 3:1 against adjacent colours,
       following WCAG 1.4.11 non-text contrast.

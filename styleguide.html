@@ -103,6 +103,8 @@
       position: absolute; right: 100%; font-size: 12px; color: var(--muted); white-space: nowrap;
     }
     .wide { grid-template-columns: 1fr }
+    /* The example inside is a page region and keeps its own distance from the edge. */
+    .preview.flush { padding-inline: 0 }
     .wide .source { border: 0; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px }
     .picker, .spacing { margin-top: 18px; gap: 12px; font-size: 14px }
     .picker input { cursor: pointer; width: 42px; height: 32px; padding: 1px 3px; border: 1px solid var(--line); border-radius: 6px; background: var(--alma-page) }
@@ -193,6 +195,7 @@
       <a href="#inputs"><svg class="icon" viewBox="0 0 24 24"><path d="M13 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9m6 0h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1M16 3v18m-2-18h4m-4 18h4M6 12h4"/></svg>Inputs</a>
       <a href="#cards"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 10h18M7 15h5"/></svg>Cards</a>
       <b>Layout</b>
+      <a href="#page"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h8M8 12h8M3 16h18"/></svg>Page</a>
       <a href="#composition"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="6" rx="1.5"/><rect x="3" y="13" width="7" height="8" rx="1.5"/><rect x="14" y="13" width="7" height="8" rx="1.5"/></svg>Composition</a>
       <a href="#columns"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M10 3v18m5-18v18"/></svg>Columns</a>
       <a href="#grid"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Grid</a>
@@ -214,11 +217,13 @@
       </div>
       <section class="chapter" id="html">
         <h2>HTML elements</h2>
-        <p class="note">Start with ordinary HTML. No classes needed.</p>
+        <p class="note">Start with ordinary HTML. The elements need no classes. Put them in a <code>page</code> region, which is often the body, to keep them off the edge of the window.</p>
         <div class="example">
-          <div class="preview">
-            <h3>Hello, Alma.</h3>
-            <p>Try <strong>bold text</strong>, <em>emphasis</em>, a <a href="#colours">link</a> and <code>code</code>.</p>
+          <div class="preview flush">
+            <div class="page">
+              <h3>Hello, Alma.</h3>
+              <p>Try <strong>bold text</strong>, <em>emphasis</em>, a <a href="#colours">link</a> and <code>code</code>.</p>
+            </div>
           </div>
         </div>
         <div class="example">
@@ -406,9 +411,34 @@
           </div>
         </div>
       </section>
+      <section class="chapter" id="page">
+        <h2>Page</h2>
+        <p class="note">A <code>page</code> region keeps its content off the edge and inside a limit of 72rem. Its children share one start and one end. Give a child <code>is-wide</code> to use the room inside the edge, or <code>is-full</code> to reach both edges. A <code>prose</code> group keeps its lines to a comfortable 32em.</p>
+        <p class="note">This region sets a 40rem limit so the three widths show in a small preview. It is also a <code>stack</code>, which spaces its children.</p>
+        <div class="example wide">
+          <div class="preview flush">
+            <div class="page stack" style="--alma-page-limit: 40rem">
+              <div class="prose">
+                <h3>Light on the Tagus</h3>
+                <p>From the upper deck you can see the first patch of light move along the river wall. This group is prose, so its lines stop at a comfortable length however wide the page becomes.</p>
+              </div>
+              <div class="grid is-wide">
+                <article class="card card-content">First light</article>
+                <article class="card card-content">Blue hour</article>
+                <article class="card card-content">Low tide</article>
+              </div>
+              <figure class="is-full">
+                <img class="is-full" alt="A river at dawn" width="1600" height="400" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 2'%3E%3Cpath fill='%23f6c696' d='M0 0h8v2H0z'/%3E%3Cpath fill='%233f7f86' d='M0 1.2q2-.5 4 0t4 0V2H0z'/%3E%3C/svg%3E">
+                <figcaption>The picture reaches both edges and its caption returns to the text.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+        <p class="note">A full child lays out its own children on the same lines and adds no inset. Set <code>--alma-page-limit</code> and <code>--alma-page-inset</code> on the region, and <code>--alma-measure</code> on the prose. Each direct child of a region fills its lines, so put a button or a link inside a paragraph or a group.</p>
+      </section>
       <section class="chapter" id="composition">
         <h2>Composition</h2>
-        <p class="note">A <code>container</code> centres content and limits its width to 60rem. A <code>stack</code> places items vertically. A <code>cluster</code> wraps a row of items onto new lines.</p>
+        <p class="note">A <code>container</code> centres content inside another layout and limits its width to 60rem. A <code>stack</code> places items vertically. A <code>cluster</code> wraps a row of items onto new lines.</p>
         <p class="note">Adjust <code>--alma-gap</code> on the stack. It spaces the stack’s own items. The columns and the cluster inside keep their own gap, and card padding stays the same. To make a nested layout follow its parent, set its <code>--alma-gap</code> to <code>inherit</code>.</p>
         <div class="spacing">
           <label for="gap">Gap</label>
@@ -556,6 +586,9 @@
           <dt>--alma-focus</dt><dd>Focus ring and inline links. Inside a coloured card both take the card’s text colour.</dd>
           <dt>--alma-radius</dt><dd>Corner radius of controls. Cards use twice this value.</dd>
           <dt>--alma-space</dt><dd>Block spacing, card padding and the default layout gap. Defaults to 1.5rem.</dd>
+          <dt>--alma-page-limit</dt><dd>Widest the content of a page region may be. Defaults to 72rem. Use 100% for no limit.</dd>
+          <dt>--alma-page-inset</dt><dd>Space a page region keeps at each edge. Defaults to the smaller of 4% and 1.5rem.</dd>
+          <dt>--alma-measure</dt><dd>Longest line in a prose group. Defaults to 32em, about 66 characters.</dd>
           <dt>--alma-gap</dt><dd>Space between the items of one stack, cluster, row of columns, grid or button group. Set it on that layout and use a nonnegative length. The layouts inside keep their own gap. Button groups default to 0.75rem.</dd>
           <dt>--alma-column-min</dt><dd>Preferred minimum column width in a grid or a row of columns. Set it on that grid or row and use a positive length. Defaults to 14rem in a grid and 12rem in a row, and never forces a column wider than its layout.</dd>
         </dl>

@@ -14,11 +14,44 @@ All of Alma lives in cascade layers, declared once at the top of the stylesheet 
 
 Colours and other tokens are changed through public custom properties instead, as described under custom property names.
 
+## Page region
+
+The document stays fluid and the body takes no padding. A region opts in with the page class, on the body, a main element or a band, and then keeps its content off the edge and inside one limit. The [guide's first example](../styleguide.html#html) sits in one and the [Page chapter](../styleguide.html#page) shows the rest. The [page study](plans/page.md) compared four ways to build it, and the [handoff report](plans/handoff.md) has the measurements behind the values and the names.
+
+- **Lines.** The region is a grid of five tracks: an inset, a flexible track, the content, a flexible track and an inset. The lines around them are named full, wide and content. Direct children sit between the content lines, so every block shares one start and one end. A child with is-wide spans the wide lines, inside the inset. A child with is-full spans the full lines and reaches both edges.
+- **Inset.** The smaller of 4% and 1.5rem, read from --alma-page-inset. That is 12.8px at 320px, 15.6px at 390px and 24px from 600px. It clears the 6px a focus indicator needs. A percentage does not grow with the reader's text when room is shortest. At 320px with a 200% root it left 294px for text, where a fixed 1.5rem left 224px.
+- **Limit.** 72rem, read from --alma-page-limit. Up to a 1200px window a region is the same as a fluid page. It is the width Bulma's container shows between 1216 and 1407px, and the first limit at which the grid fits a fourth 14rem track. A limit of 100% removes the limit and keeps the inset. The keyword none is not a length. It makes the whole template invalid, and the region then loses its lines and its inset.
+- **A full child.** It is a grid of its own whose columns are a [subgrid](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Subgrid) of the region's. Its children return to the content lines and can ask for wide or full again. It adds no inset, so a masthead's links and a figure's caption line up with the text.
+- **The container.** It stays a centred block of 60rem with no setting, for use inside other layouts. Inside a region it centres between the content lines.
+- **Names.** Bulma's section pads its block too and has no lines, so the region is not called section. In Bulma is-full is a column as wide as its row. In Alma it means something only on a child of a page region.
+
+Two declarations go beyond the [candidate](plans/handoff.css). Each was measured first.
+
+- **A full child has no inline margins.** A figure brings the browser's 40px. With them a full figure stopped 40px short of each edge, and the engines disagreed about what was inside it. At 1440px Chromium and WebKit drew the picture 40px in and Firefox 24px in, and at 390px WebKit kept the caption 40px in where the others returned it to the content lines. With an inline margin of zero all three put the figure and its picture at both edges and the caption on the content lines.
+- **A region can also be a stack.** A region has no rhythm of its own. Paragraphs, cards and rows of columns keep their block margins, and a grid, a cluster or a figure has none. With both classes on one element the stack's single track used to replace the region's lines, and the content was squeezed into a 55px column at the end. The region's rules now follow the stack's in the stylesheet and set the column gap to zero, on the region and on a full child. The lines hold, and the stack's gap separates the rows.
+
+What the region costs, and what an author does instead.
+
+- **Children are grid items.** Each fills its lines. A button or a link placed directly in a region is as wide as the content, 1152px at a 1440px window, so put it in a paragraph or a group. Margins between children no longer collapse. With Alma's one-directional block margins every block still lands in the same place.
+- **A float on a direct child does nothing.** Inside a child it works as usual, so wrap floated or imported content in one element.
+- **A picture reaches both edges only up to its own width.** A 1600px image as a full child of a 3440px region is 1600px wide at the start edge. How far a picture stretches and how tall it may grow stay with the author.
+- **A figure or a quotation on the content lines keeps the browser's margins,** and starts 40px in from the shared edge. This is the same gap in ordinary HTML that [element coverage](#element-coverage) records.
+- **The region has no block inset.** It keeps the inline edges clear. A link on the first line of a region at the very top of the window still loses about 3px of its indicator there, until the page has a masthead or the author adds space above.
+- **One inset per region.** A full child adds none. A second page region inside a child adds its own.
+
+A full child with position set to sticky stayed at the top of the window in all three engines. Right-to-left text mirrors the lines. Round C accepted that a figure sized by the region's inline size grows very large in vertical writing. Print and content from a CMS are untested.
+
+### Text group
+
+A group with the prose class takes a maximum inline size of 32em, read from --alma-measure. It is start aligned and no element gets a measure by default. An em follows the group's own text. At 16px the block is 512px in every typeface and engine measured, where 60ch moved by 19px between engines. In Allo full lines averaged 68 characters in English and 64 in Portuguese, close to the 66 the review aimed for. A rule on every paragraph was the alternative. It narrowed fields grouped in paragraphs and left a list item beside the text at 151 characters.
+
+A long word breaks through the [rule for all text](#long-words), so the group needs none of its own. Paragraphs inside the group keep the 1.5rem block spacing of paragraphs everywhere. The proposal to use 1em there is not adopted and stays open in the [review plan](plans/css-review.md#open-with-no-step-yet).
+
 ## Spacing and composition
 
 The [composition example](../styleguide.html#composition) combines three independent layout classes. They can share an element with an existing component. The cards in the example are themselves columns.
 
-- A container uses the available inline size up to 60rem and centres itself with automatic inline margins. It adds no padding. Put page gutters on its parent or supply padding on the container.
+- A container uses the available inline size up to 60rem and centres itself with automatic inline margins. It adds no padding. A [page region](#page-region) supplies the page's inset and holds the container between its content lines.
 - A stack uses one Grid track sized with minmax(0, 1fr). It places items in document order and keeps them at the start if extra height is available.
 - A cluster uses [wrapping Flexbox](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/flex-wrap) with centred cross-axis alignment. A direct input with the input class starts at 14rem and grows or shrinks to fit. A button uses its natural width. When the pair cannot fit together, the input fills its line and the action moves to the next. An action wider than that line wraps its label, as described under [controls](#controls).
 

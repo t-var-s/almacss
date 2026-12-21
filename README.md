@@ -8,12 +8,17 @@ To use the prototype in a project, copy [alma.css](alma.css) and the styleguide 
 
 ```html
 <link rel="stylesheet" href="alma.css">
-<button class="button is-primary">Save</button>
+<body class="page">
+  <h1>Hello, Alma.</h1>
+  <p><button class="button is-primary">Save</button></p>
+</body>
 ```
+
+The page class keeps the content off the edge of the window and inside a limit of 72rem. Without it a page starts at the very edge. The [page chapter](styleguide.html#page) shows how one part of a page can use more room or reach both edges, and how a prose group keeps text to a comfortable line.
 
 Set --alma-color on a component or section to change its colour. The [property reference](styleguide.html#properties) lists the available custom properties. The [draft specification](references/specifications.md) describes the longer-term goals.
 
-For layout, use a container to centre the page, a stack to space items vertically and a cluster to wrap a row of controls. Try the [live gap control](styleguide.html#composition) to change the space between items while keeping card padding intact.
+Inside a page, use a stack to space items vertically, a cluster to wrap a row of controls and a container to centre a narrower block. Try the [live gap control](styleguide.html#composition) to change the space between items while keeping card padding intact.
 
 For collections, put the items directly inside a div with class="grid". Try the [auto-fitting grid](styleguide.html#grid) to see how many columns fit at different widths. Set --alma-column-min on the grid to change the preferred minimum of 14rem.
 

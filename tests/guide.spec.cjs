@@ -180,7 +180,7 @@ test('ordinary elements and long words stay inside their container', async ({ pa
 
 test('mobile navigation reaches each example and the source link opens Alma', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 790 })
-  for (const section of ['buttons', 'composition', 'columns', 'grid', 'properties', 'html']) {
+  for (const section of ['buttons', 'page', 'composition', 'columns', 'grid', 'properties', 'html']) {
     const link = page.locator(`.nav a[href="#${section}"]`)
     await link.click()
     await expect(link).toHaveAttribute('aria-current', 'location')
