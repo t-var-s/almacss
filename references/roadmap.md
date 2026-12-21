@@ -40,7 +40,6 @@ The [December CSS review](../research/review/css-review.md) is complete. These i
 
 ### Examples and documentation
 
-- [ ] **Recipes in the Columns chapter.** The [principle on wrapping collections](implementations.md#design-principles) keeps the chapter as the place to teach explicit row starts, four shared tracks for halves and quarters, and subgrid. Each is author CSS on a grid, so an example needs a style attribute or a new class. The chapter only points to the grid. The [multiline study](../research/layout/multiline.md) has the recipes. Decide whether the guide shows author CSS, and how, before adding them.
 - [ ] **A dark band that sets its own scheme.** A focus indicator on a background Alma cannot see stays with the author, and the accessibility review asked the guide to show color-scheme on a dark band, which took a link there from 2.49:1 to 9.2:1.
 - [ ] **A collection that keeps its scale, and a figure with a height limit.** Both stay with the author and the page review asked for an example of each: a filtered collection whose one result does not grow to its line, and a figure at both edges that stops growing taller.
 - [ ] **A mark for an element outside the core.** A way to say that an element needs a feature that is only newly available, and to name it. Nothing needs the mark today. Design it with the first element that does, and keep it out of the copied HTML.

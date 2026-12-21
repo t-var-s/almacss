@@ -102,6 +102,8 @@
     .chapter { margin-top: 46px; min-width: 0; container-type: inline-size }
     .chapter + .chapter { margin-top: 64px }
     .chapter > h2 { font-size: 1.875rem; letter-spacing: -0.04em; margin: 0 0 10px }
+    /* A part of a chapter, such as the recipes in Columns. */
+    .chapter > h3 { font-size: 1.25rem; letter-spacing: -0.02em; margin: 40px 0 10px }
     /* Notes and property descriptions are Alma prose groups, which gives them their measure. */
     .note { font-size: 0.9375rem }
     .chapter > details, .example + .note { margin-top: 20px }
@@ -129,15 +131,29 @@
       .example:not(.wide) { grid-auto-flow: column }
       .example:not(.wide) > .source { border-top: 0; border-left: 1px solid var(--line); border-radius: 0 14px 14px 0 }
     }
-    .source .kicker { margin-bottom: 15px; font: 600 0.6875rem/1.5 var(--alma-mono) }
+    /* A recipe lists its author CSS below its HTML. Only the last source rounds the frame. */
+    .source:not(:last-child) { border-radius: 0 }
+    /* The label, the copy status and the button share one line that never changes size. While a message shows,
+       it takes the label's place, so neither has to make room for the other at any width. */
+    .source-head {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px;
+      margin-block: -8px 7.5px; margin-inline-end: -11px;
+    }
+    .source-head > * { grid-row: 1 }
+    .source .kicker, .source-head [role=status] { grid-column: 1; justify-self: start; max-width: 100% }
+    .source .kicker { font: 600 0.6875rem/1.5 var(--alma-mono) }
+    /* The same line height as the label, so a message does not make the line taller. */
+    .source-head [role=status] {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-size: 0.75rem; line-height: 1.375; color: var(--muted);
+    }
+    /* Hidden from sight only. The label still names the listing. */
+    .source-head:has([role=status]:not(:empty)) .kicker { opacity: 0 }
     .source pre { margin: 0; font-size: 0.8125rem; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere }
     .tag { color: light-dark(#ac411d, #ffa484) }
     .value { color: light-dark(#245d63, #88d9d4) }
-    .copy { position: absolute; right: 15px; top: 17px; border-radius: 6px }
+    .copy { grid-column: 2; border-radius: 6px }
     .copy:hover { background: var(--line) }
-    .copy span {
-      position: absolute; right: 100%; font-size: 0.75rem; color: var(--muted); white-space: nowrap;
-    }
     /* The example inside is a page region and keeps its own distance from the edge. */
     .preview.flush { padding-inline: 0 }
     .picker, .spacing { margin-top: 18px; gap: 12px; font-size: 0.875rem }
@@ -185,10 +201,32 @@
       .chapter, .chapter + .chapter { margin-top: 36px }
       .chapter > h2 { font-size: 1.625rem }
       .source { padding: 20px }
-      .copy { top: 12px }
+      .source-head { margin-inline-end: -5px }
     }
     @media (max-width: 33.75em) {
       .source-link span { display: none }
+    }
+  </style>
+  <!-- Author CSS for the recipes in the Columns chapter. The guide lists each rule set beside its example's HTML. -->
+  <style data-recipe="new-row">
+    /* An item placed at the first column line moves to the start of the next row. */
+    .grid > .starts-row { grid-column-start: 1 }
+  </style>
+  <style data-recipe="trip">
+    /* Four shared tracks hold halves and quarters. Each day is a subgrid, so it starts rows of its own. */
+    .trip { container: trip / inline-size }
+    .trip-days { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem }
+    .trip-day { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; row-gap: 1.5rem }
+    .trip-day > * { margin: 0 }
+    .trip-day > :is(h2, h3, h4, h5, h6), .trip-half { grid-column: 1 / -1 }
+    /* Two visits of 12rem and the gap between them. */
+    @container trip (inline-size >= 25.5rem) {
+      .trip-days { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    }
+    /* Four visits and three gaps. */
+    @container trip (inline-size >= 52.5rem) {
+      .trip-days { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+      .trip-half { grid-column: span 2 }
     }
   </style>
 </head>
@@ -565,7 +603,47 @@
             </form>
           </div>
         </div>
-        <p class="note prose">Each line of a row is laid out by itself, so columns on different lines do not line up. Use the <a href="#grid">grid</a> when they should. To keep a row on one line at any width, set <code>flex-wrap</code> to <code>nowrap</code> on it.</p>
+        <div class="note prose">
+          <p>Each line of a row is laid out by itself, so columns on different lines do not line up. Use the <a href="#grid">grid</a> when they should. To keep a row on one line at any width, set <code>flex-wrap</code> to <code>nowrap</code> on it.</p>
+          <p>The two recipes below need a few rules of your own. Put the HTML in your page and the author CSS in your site’s stylesheet.</p>
+        </div>
+        <h3 id="columns-new-row">Start a group on a new row</h3>
+        <p class="note prose">Mark the first item of a group and the grid starts it on a new row, still fitting as many columns as it can. If a filter hides that item, move the class to the next one shown. The break is only visual, so each card names its day.</p>
+        <div class="example wide" data-recipe="new-row">
+          <div class="preview">
+            <div class="grid">
+              <article class="card card-content"><b>Fri 18:10</b> Cacilhas</article>
+              <article class="card card-content"><b>Fri 19:40</b> Seixal</article>
+              <article class="card card-content starts-row"><b>Sat 09:00</b> Cacilhas</article>
+              <article class="card card-content"><b>Sat 10:30</b> Montijo</article>
+              <article class="card card-content"><b>Sat 12:15</b> Barreiro</article>
+            </div>
+          </div>
+        </div>
+        <h3 id="columns-shared-tracks">Line up halves and quarters across groups</h3>
+        <div class="note prose">
+          <p>Four shared tracks hold halves and quarters, and each day is a subgrid that starts its own rows. Saturday’s free afternoon stays empty.</p>
+          <p>Visits pair up from 25.5rem and become quarters from 52.5rem, for 12rem visits and a 1.5rem gap. Change these widths with either value. Inside a box sized by its content, give the trip a width.</p>
+        </div>
+        <div class="example wide" data-recipe="trip">
+          <div class="preview">
+            <div class="trip">
+              <div class="trip-days">
+                <section class="trip-day" style="--alma-color: #ffdbbd">
+                  <h4>Saturday</h4>
+                  <article class="card card-content trip-half"><b>10:00</b> Museum of Ancient Art</article>
+                  <article class="card card-content"><b>13:00</b> Lunch in Estrela</article>
+                </section>
+                <section class="trip-day" style="--alma-color: #dad3ff">
+                  <h4>Sunday</h4>
+                  <article class="card card-content"><b>09:00</b> Ribeira market</article>
+                  <article class="card card-content"><b>11:00</b> Tile workshop</article>
+                  <article class="card card-content trip-half"><b>15:00</b> Cruise on the Tagus</article>
+                </section>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
       <section class="chapter" id="grid">
         <h2>Grid</h2>
@@ -665,15 +743,19 @@
       }
     }
 
-    for (const preview of document.querySelectorAll('.example > .preview')) {
+    // A listing with its own label, copy button and status, placed after the given pane.
+    function addSource(pane, label, action) {
       const source = document.createElement('div')
       source.className = 'source'
-      source.innerHTML = '<div class="kicker">HTML</div><button class="copy" aria-label="Copy HTML" title="Copy HTML"><svg class="icon"><use href="#duplicate"/></svg><span role="status"></span></button><pre><code></code></pre>'
-      preview.after(source)
-      showSource(preview)
+      source.innerHTML = '<div class="source-head"><div class="kicker"></div><span role="status"></span><button class="copy"><svg class="icon"><use href="#duplicate"/></svg></button></div><pre><code></code></pre>'
+      source.querySelector('.kicker').textContent = label
+      const button = source.querySelector('button')
+      button.setAttribute('aria-label', action)
+      button.title = action
+      pane.after(source)
       const code = source.querySelector('code')
       const status = source.querySelector('[role=status]')
-      source.querySelector('button').onclick = async () => {
+      button.onclick = async () => {
         try {
           await navigator.clipboard.writeText(code.textContent)
           status.textContent = 'Copied'
@@ -683,6 +765,18 @@
         }
         setTimeout(() => { status.textContent = '' }, 2000)
       }
+      return source
+    }
+
+    for (const preview of document.querySelectorAll('.example > .preview')) {
+      const html = addSource(preview, 'HTML', 'Copy HTML')
+      showSource(preview)
+      // A recipe also lists the author CSS it needs, read from its own style element in the head.
+      const recipe = preview.parentElement.dataset.recipe
+      if (!recipe) continue
+      const css = document.querySelector(`style[data-recipe="${recipe}"]`).textContent
+      const indent = css.match(/^\n( *)/)?.[1] ?? ''
+      addSource(html, 'Author CSS', 'Copy author CSS').querySelector('code').textContent = css.trim().replaceAll('\n' + indent, '\n')
     }
 
     const picker = document.querySelector('.picker input')

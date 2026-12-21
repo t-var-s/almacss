@@ -24,6 +24,8 @@ For collections, put the items directly inside a div with class="grid". Try the 
 
 For a deliberate split, put the items inside a div with class="columns". They share the row equally, and a size such as is-half or is-one-third gives one item its share. An item that would be narrower than 12rem moves to the next line. The [columns chapter](styleguide.html#columns) shows the five sizes and how to change the minimum.
 
+To [start a new row](styleguide.html#columns-new-row) or [align halves and quarters across groups](styleguide.html#columns-shared-tracks), copy the recipe’s HTML into your page and its author CSS into your stylesheet.
+
 ## Working on Alma
 
 Start with the [roadmap](references/roadmap.md) for open work or the [development guide](references/development.md#finishing-a-change) to make a change. Edit the example in the styleguide first. The guide derives copyable HTML from the live examples.

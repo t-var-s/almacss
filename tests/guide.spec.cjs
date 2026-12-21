@@ -16,7 +16,9 @@ test('copyable HTML matches each live example, including edits', async ({ page }
     return tidy(parsed.innerHTML) === tidy(example.innerHTML)
   }))).toBe(true)
   await page.locator('.copy').first().click()
-  await expect(page.locator('.copy').first()).toHaveText(/Copied|Copy selection/)
+  // The status belongs to its own source, beside the button rather than inside its name.
+  await expect(page.locator('.source').first().getByRole('status')).toHaveText(/Copied|Copy selection/)
+  expect(await page.locator('.copy').first().textContent()).toBe('')
 })
 
 test('guide follows the system and can switch schemes explicitly', async ({ page }) => {
@@ -97,7 +99,7 @@ test('one author class wins before or after Alma, including on hover', async ({ 
 
 test('guide styles do not leak into copyable examples', async ({ page }) => {
   const differences = await page.evaluate(() => {
-    document.querySelector('details').open = true
+    for (const details of document.querySelectorAll('.chapter details')) details.open = true
     const examples = [...document.querySelectorAll('.preview')]
     // Keep the content widths fixed when removing the guide's gutters.
     // Otherwise centred containers legitimately gain automatic margins.
@@ -114,7 +116,8 @@ test('guide styles do not leak into copyable examples', async ({ page }) => {
       }))
     }
     const before = measure()
-    document.querySelector('style').sheet.disabled = true
+    // The guide's own rules. A recipe's author CSS stays, as it would on the author's page.
+    document.querySelector('style:not([data-recipe])').sheet.disabled = true
     examples.forEach((example, i) => example.style.width = widths[i] + 'px')
     return measure().flatMap((plain, i) => plain === before[i] ? [] : [{ plain, guide: before[i] }])
   })
@@ -199,7 +202,7 @@ test('each live example computes as it would on a page that links only Alma', as
     await page.setViewportSize({ width, height: 900 })
     await page.goto(guide)
     const differences = await page.evaluate(names => {
-      document.querySelector('details').open = true
+      for (const details of document.querySelectorAll('.chapter details')) details.open = true
       const properties = ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'color', 'backgroundColor', 'borderRadius', 'display',
         'margin', 'padding', 'boxSizing', 'gap', 'flexWrap', 'overflowWrap']
       // Sizes are compared to half a pixel, since a width written back as a length can round differently.
@@ -215,14 +218,25 @@ test('each live example computes as it would on a page that links only Alma', as
         return example.getBoundingClientRect().width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
       })
       const markup = examples.map(example => example.innerHTML)
+      // A recipe brings the author CSS its listing displays.
+      const recipes = examples.map(example => [...example.parentElement.querySelectorAll(':scope > .source')]
+        .find(source => source.querySelector('.kicker').textContent === 'Author CSS')?.querySelector('code').textContent)
       const before = examples.map(measure)
       // The same markup at the same widths, directly in a body with Alma's stylesheet and nothing else.
       for (const style of document.querySelectorAll('style')) style.remove()
       document.documentElement.removeAttribute('style')
       document.body.removeAttribute('class')
       document.body.replaceChildren(...markup.map((html, i) => Object.assign(document.createElement('div'), { innerHTML: html, style: 'width: ' + widths[i] + 'px' })))
-      const after = [...document.body.children].map(measure)
-      return before.flatMap((rows, i) => rows.flatMap((row, j) => same(row, after[i][j]) ? [] : [{ example: i, guide: row, bare: after[i][j] }]))
+      const frames = [...document.body.children]
+      const compare = keep => before.flatMap((rows, i) => {
+        if (!keep(i)) return []
+        const after = measure(frames[i])
+        return rows.flatMap((row, j) => same(row, after[j]) ? [] : [{ example: i, guide: row, bare: after[j] }])
+      })
+      // Every other example first, with nothing but Alma. Then the recipes, with only their displayed CSS added.
+      const plain = compare(i => !recipes[i])
+      for (const css of recipes.filter(Boolean)) document.head.append(Object.assign(document.createElement('style'), { textContent: css }))
+      return [...plain, ...compare(i => recipes[i]), ...(recipes.some(Boolean) ? [] : ['no recipe'])]
     }, names)
     expect(differences, String(width)).toEqual([])
   }

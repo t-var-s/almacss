@@ -20,6 +20,29 @@ async function reference(file, url, hash) {
   writeFileSync(path, bytes)
 }
 
+// The examples the comparison renders on both sides. The recipes in the Columns chapter
+// need author CSS of their own, which Bulma would not have, so they stay out.
+function comparedExamples() {
+  // Compare defaults. The guide deliberately customises a card and some
+  // rows of columns to teach local overrides, which Bulma would ignore.
+  for (const element of document.querySelectorAll('#cards [style], #columns [style]')) {
+    for (const key of [...element.style]) {
+      if (key.startsWith('--alma-')) element.style.removeProperty(key)
+    }
+    if (!element.style.length) element.removeAttribute('style')
+  }
+  const previews = id => [...document.querySelectorAll('#' + id + ' .example:not([data-recipe]) > .preview')].map(e => e.innerHTML)
+  const palette = document.querySelector('#buttons .buttons')
+  return {
+    palette: [...palette.children].map(button => button.outerHTML),
+    buttons: previews('buttons'),
+    inputs: previews('inputs'),
+    cards: previews('cards'),
+    columns: previews('columns'),
+    html: previews('html'),
+  }
+}
+
 // One snapshot per comparison run. Local files work without a server or CORS.
 module.exports = async function prepareComparison() {
   mkdirSync(output, { recursive: true })
@@ -37,26 +60,7 @@ module.exports = async function prepareComparison() {
   try {
     const page = await browser.newPage({ javaScriptEnabled: false })
     await page.goto(pathToFileURL(join(root, 'styleguide.html')).href)
-    const examples = await page.evaluate(() => {
-      // Compare defaults. The guide deliberately customises a card and some
-      // rows of columns to teach local overrides, which Bulma would ignore.
-      for (const element of document.querySelectorAll('#cards [style], #columns [style]')) {
-        for (const key of [...element.style]) {
-          if (key.startsWith('--alma-')) element.style.removeProperty(key)
-        }
-        if (!element.style.length) element.removeAttribute('style')
-      }
-      const previews = id => [...document.querySelectorAll('#' + id + ' .preview')].map(e => e.innerHTML)
-      const palette = document.querySelector('#buttons .buttons')
-      return {
-        palette: [...palette.children].map(button => button.outerHTML),
-        buttons: previews('buttons'),
-        inputs: previews('inputs'),
-        cards: previews('cards'),
-        columns: previews('columns'),
-        html: previews('html'),
-      }
-    })
+    const examples = await page.evaluate(comparedExamples)
     const snapshot = {
       examples,
       bulma: readFileSync(join(output, 'bulma.css'), 'utf8'),
@@ -69,3 +73,4 @@ module.exports = async function prepareComparison() {
     await browser.close()
   }
 }
+module.exports.examples = comparedExamples

@@ -615,6 +615,48 @@ expectations:
       Each example on the styleguide shows its markup next to the rendered result, and
       the displayed markup is the markup that produces that result.
 
+  - id: styleguide-recipes
+    title: The Columns chapter teaches recipes with their author CSS
+    grounded_in: [specifications.md#layout, specifications.md#styleguide, implementations.md#recipes-in-the-columns-chapter]
+    status: provisional
+    expectation: >-
+      The Columns chapter shows a grid whose marked item starts a new row
+      and a two-day trip on four shared tracks with a subgrid per day, with
+      Saturday's afternoon visit omitted. Each shows its HTML first and its
+      author CSS below, under separate labels, each with a copy button that
+      works from the keyboard and a status of its own outside the button.
+      Each recipe has its own heading in the chapter, and no heading in the
+      chapter skips a level. The listed CSS matches the rules the example
+      uses. Those rules apply only inside that example. The copied markup
+      has no style element, script or guide attribute. A page with only
+      Alma and the copied HTML and CSS matches both recipes at the same
+      widths in both schemes, without the guide’s CSS or script. The trip
+      moves from one column to two to four, aligned across both days.
+      Visual order follows document order. Saturday's empty quarter stays
+      empty. Long or translated names stay inside their visits. A
+      marker hidden by a filter loses the break until it moves to the first
+      item shown. The Bulma comparison keeps its original examples and
+      leaves the recipes out.
+    threshold: >-
+      Pairs from 25.5rem and quarters from 52.5rem of the trip's own width,
+      for 12rem visits and a 1.5rem gap.
+
+  - id: styleguide-copy-feedback
+    title: Copy feedback holds every listing still
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#the-guides-own-chrome]
+    status: ready
+    expectation: >-
+      For every source in the guide, with all disclosures open, at 320px with
+      the default and a 200% root, at 375px with a 200% root and at 1280px,
+      the copy button, its icon, the header and the code keep their place
+      and size from idle through Copied, Copy selection and clearing. The
+      status is a live region beside the button, never inside it, and never
+      overlaps a visible label or the button. The message fits in full.
+      Focus stays on the button. If the browser denies clipboard access,
+      activating the button selects exactly that listing's code. The
+      status reports Copied if the fallback copy command succeeds and
+      Copy selection otherwise.
+
   - id: styleguide-unchanged-stylesheet
     title: The styleguide uses Alma as an author would
     grounded_in: [specifications.md#styleguide, implementations.md#styleguide-tooling]
@@ -623,7 +665,9 @@ expectations:
       Styleguide pages link Alma's source stylesheet unchanged. Each example's
       computed styles match the same markup on a page that links only Alma's
       stylesheet, including overflow-wrap and every public custom property,
-      so the guide's own page region and layouts reach none of them.
+      so the guide's own page region and layouts reach none of them. A
+      recipe is compared with only the author CSS its listing displays
+      added to that page.
 
   - id: styleguide-scheme-switch
     title: Readers can switch colour schemes
@@ -705,11 +749,13 @@ expectations:
     expectation: >-
       An example's source sits below it, and beside it only where the
       chapter is at least 47rem wide, whatever the window. A wide example
-      keeps its source below at every width. The divider and the rounded
-      corners follow the source. With scripting disabled there is no source
-      and each preview fills its frame. At the default text size, as the
-      window widens from 320 to 1700px neither the sources nor the Grid chapter's cards go back to
-      fewer columns. At 51em, where the navigation becomes a sidebar, the
+      keeps its source below at every width. A recipe's author CSS follows
+      its HTML below the example, and only the last source rounds the
+      frame. The divider and the rounded corners follow the source. With
+      scripting disabled there is no source and each preview fills its frame.
+      At the default text size, as the window widens from 320 to 1700px
+      neither the sources nor the Grid chapter's cards go back to fewer
+      columns. At 51em, where the navigation becomes a sidebar, the
       chapter just before the change is narrower than 47rem and the cards
       keep two columns on both sides, at the default size and with real 20
       and 32px font preferences.

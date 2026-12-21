@@ -258,14 +258,15 @@ const layout = () => {
     chapter: box(document.querySelector('#buttons')).width / parseFloat(getComputedStyle(document.documentElement).fontSize),
     cards: getComputedStyle(document.querySelector('#grid .preview .grid')).gridTemplateColumns.split(' ').length,
     examples: [...document.querySelectorAll('.example')].map(example => {
-      const [preview, source] = [example.querySelector(':scope > .preview'), example.querySelector(':scope > .source')]
-      const style = source && getComputedStyle(source)
+      // A recipe has two sources, its HTML and then its author CSS.
+      const [preview, sources] = [example.querySelector(':scope > .preview'), [...example.querySelectorAll(':scope > .source')]]
+      const [source, styles] = [sources[0], sources.map(source => getComputedStyle(source))]
       return { wide: example.matches('.wide'), id: example.closest('.chapter').id,
-        // The Grid preview has its own width slider. With scripting, measure the source pane.
-        fill: example.clientWidth > 0 && Math.abs(box(source || preview).width - example.clientWidth) <= 0.5,
+        // The Grid preview has its own width slider. With scripting, measure the source panes.
+        fill: example.clientWidth > 0 && (sources.length ? sources : [preview]).every(pane => Math.abs(box(pane).width - example.clientWidth) <= 0.5),
         beside: !!source && box(source).left >= box(preview).right - 0.5 && box(source).top < box(preview).bottom,
-        divider: style && [style.borderTopWidth, style.borderLeftWidth],
-        corners: style && [style.borderTopRightRadius, style.borderBottomLeftRadius] }
+        divider: styles.map(style => [style.borderTopWidth, style.borderLeftWidth]),
+        corners: styles.map(style => [style.borderTopRightRadius, style.borderBottomLeftRadius]) }
     }),
     scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth }
 }
@@ -273,10 +274,13 @@ const layout = () => {
 // A source sits beside its example only where its chapter has 47rem, and a wide example always keeps it below.
 // The divider and the rounded corners follow it. One comparison covers every example.
 function expectSources(found, label) {
-  const expected = found.examples.map(({ id, wide }) => {
+  // Sources below their example follow one another, and only the last rounds the frame's lower corners.
+  const expected = found.examples.map(({ id, wide, divider }) => {
     const beside = found.chapter >= 47 && !wide
-    return { id, wide, fill: !beside, beside, divider: beside ? ['0px', '1px'] : ['1px', '0px'], corners: beside ? ['14px', '0px'] : ['0px', '14px'] }
+    return { id, wide, fill: !beside, beside, divider: divider.map(() => beside ? ['0px', '1px'] : ['1px', '0px']),
+      corners: divider.map((_, i) => beside ? ['14px', '0px'] : ['0px', i === divider.length - 1 ? '14px' : '0px']) }
   })
+  expect(found.examples.every(({ divider }) => divider.length === 1 || divider.length === 2), label).toBe(true)
   expect(found.examples, label).toEqual(expected)
 }
 // Examples inside a closed disclosure have no layout until it opens.
@@ -368,7 +372,7 @@ test('each chapter places its sources by its own width, in one direction as the 
     await bare.setViewportSize({ width, height: 900 })
     const found = await bare.evaluate(layout)
     expect(found.examples.length).toBeGreaterThan(20)
-    expect(found.examples.filter(example => !example.fill || example.divider !== null).map(example => example.id), String(width)).toEqual([])
+    expect(found.examples.filter(example => !example.fill || example.divider.length).map(example => example.id), String(width)).toEqual([])
   }
   await bare.close()
 })

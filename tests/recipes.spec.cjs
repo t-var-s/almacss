@@ -1,0 +1,387 @@
+// Recipes in the Columns chapter: author CSS that a composition copies along with its HTML.
+const { test, expect, guide } = require('./fixture.cjs')
+const { readFileSync } = require('node:fs')
+const { examples: comparisonExamples } = require('./comparison-setup.cjs')
+const alma = readFileSync(require.resolve('../alma.css'), 'utf8')
+
+const next = browserName => browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
+const recipes = ['new-row', 'trip']
+
+// Keep what each copy button writes instead of touching the system clipboard.
+const recordCopies = page => page.evaluate(() => {
+  window.copies = []
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.copies.push(text) } } })
+})
+
+// Every element of a recipe, placed relative to the recipe's outer element, with the styles that show it.
+const shape = root => {
+  const frame = root.getBoundingClientRect()
+  return [root, ...root.querySelectorAll('*')].map(element => {
+    const box = element.getBoundingClientRect()
+    const style = getComputedStyle(element)
+    return { tag: element.tagName, x: box.left - frame.left, y: box.top - frame.top, w: box.width, h: box.height,
+      paint: [style.color, style.backgroundColor, style.display, style.overflowWrap].join(' '),
+      tracks: style.gridTemplateColumns.split(' ').map(parseFloat).filter(Number.isFinite) }
+  })
+}
+
+// The visits of the trip and the departures of the new row, read in document order.
+const read = root => {
+  const frame = root.getBoundingClientRect()
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+  const cards = [...root.querySelectorAll('.card')].filter(card => card.getClientRects().length).map(card => {
+    const box = card.getBoundingClientRect()
+    return { text: card.textContent.trim(), day: card.closest('.trip-day')?.querySelector(':is(h2, h3, h4, h5, h6)').textContent ?? card.textContent.trim().split(' ')[0],
+      half: card.matches('.trip-half'), x: box.left - frame.left, y: box.top - frame.top, w: box.width, right: box.right - frame.left }
+  })
+  const headings = [...root.querySelectorAll(':is(h2, h3, h4, h5, h6)')].map(heading => heading.getBoundingClientRect().top - frame.top)
+  // Inline boxes have no scrolling area of their own, so only their edges count.
+  const overflow = [root, ...root.querySelectorAll('*')].some(element => (getComputedStyle(element).display !== 'inline' && element.scrollWidth > element.clientWidth + 1) ||
+    element.getBoundingClientRect().right > frame.right + 0.5)
+  return { width: frame.width, rem, cards, headings, overflow }
+}
+
+// What each recipe promises at the width it has.
+function expectTrip(found, label) {
+  const { width, rem, cards } = found
+  const gap = 1.5 * rem
+  const tracks = width >= 52.5 * rem ? 4 : width >= 25.5 * rem ? 2 : 1
+  const near = (a, b) => Math.abs(a - b) <= 0.5
+  expect(found.overflow, label).toBe(false)
+  // Visual order is document order, row by row.
+  const order = [...cards].sort((a, b) => a.y - b.y || a.x - b.x).map(card => card.text)
+  expect(order, label).toEqual(cards.map(card => card.text))
+  // Each day starts its own rows, below its heading, and no Sunday visit rises into Saturday.
+  const saturday = cards.filter(card => card.day === 'Saturday')
+  const sunday = cards.filter(card => card.day === 'Sunday')
+  expect(found.headings[0], label).toBeLessThan(Math.min(...saturday.map(card => card.y)))
+  expect(found.headings[1], label).toBeGreaterThan(Math.max(...saturday.map(card => card.y)))
+  expect(Math.min(...sunday.map(card => card.y)), label).toBeGreaterThan(found.headings[1])
+  const quarter = (width - (tracks - 1) * gap) / tracks
+  const columns = new Set(cards.map(card => Math.round(card.x))).size
+  expect(columns, label).toBe(tracks === 4 ? 3 : tracks)
+  for (const card of cards) {
+    const expected = tracks === 1 || (tracks === 2 && card.half) ? width : card.half ? 2 * quarter + gap : quarter
+    expect(near(card.w, expected), label + ' ' + card.text + ' ' + card.w + ' ' + expected).toBe(true)
+  }
+  if (tracks === 1) return
+  const [museum, lunch] = saturday
+  const [market, tiles, cruise] = sunday
+  // Saturday's afternoon visit is omitted. Its place stays empty, and no Sunday visit shares a row with Saturday.
+  expect(sunday.filter(card => saturday.some(visit => near(visit.y, card.y))).map(card => card.text), label).toEqual([])
+  expect(lunch.right, label).toBeLessThan(width - quarter)
+  expect(near(market.y, tiles.y) && near(market.x, 0) && near(tiles.x, quarter + gap), label).toBe(true)
+  if (tracks === 2) {
+    expect(near(lunch.x, 0) && near(museum.x, 0) && near(cruise.x, 0), label).toBe(true)
+    return
+  }
+  // Wide, the quarters line up across both days and each half takes two of them.
+  expect(near(museum.x, 0) && near(lunch.x, 2 * (quarter + gap)) && near(cruise.x, lunch.x) && near(cruise.right, width), label).toBe(true)
+  expect(near(museum.y, lunch.y) && near(tiles.y, cruise.y), label).toBe(true)
+}
+
+function expectNewRow(found, label) {
+  const { cards } = found
+  expect(found.overflow, label).toBe(false)
+  const order = [...cards].sort((a, b) => a.y - b.y || a.x - b.x).map(card => card.text)
+  expect(order, label).toEqual(cards.map(card => card.text))
+  const friday = cards.filter(card => card.day === 'Fri')
+  const saturday = cards.filter(card => card.day === 'Sat')
+  expect(friday.length * saturday.length, label).toBeGreaterThan(0)
+  // Saturday starts at the first column of a row of its own.
+  expect(Math.abs(saturday[0].x), label).toBeLessThanOrEqual(0.5)
+  expect(saturday[0].y, label).toBeGreaterThan(Math.max(...friday.map(card => card.y)))
+}
+const expectRecipe = { 'new-row': expectNewRow, trip: expectTrip }
+const roots = { 'new-row': '.grid', trip: '.trip' }
+
+test('a recipe shows its HTML first and its author CSS separately, each copied from the keyboard', async ({ page, browserName }) => {
+  await recordCopies(page)
+  const found = await page.evaluate(() => {
+    const chrome = document.querySelector('head > style:not([data-recipe])')
+    return [...document.querySelectorAll('.example[data-recipe]')].map(example => {
+      const name = example.dataset.recipe
+      const style = document.querySelector(`style[data-recipe="${name}"]`)
+      const sources = [...example.querySelectorAll(':scope > .source')]
+      const parse = text => { const sheet = new CSSStyleSheet(); sheet.replaceSync(text); return [...sheet.cssRules].map(rule => rule.cssText) }
+      const preview = example.querySelector(':scope > .preview')
+      return { name, wide: example.matches('.wide'), chapter: example.closest('.chapter').id,
+        // The live rules sit in the head after the guide's own, and what is displayed is exactly their text.
+        head: style?.parentElement === document.head && !!(chrome.compareDocumentPosition(style) & Node.DOCUMENT_POSITION_FOLLOWING),
+        kickers: sources.map(source => source.querySelector('.kicker').textContent),
+        buttons: sources.map(source => source.querySelector('.copy').getAttribute('aria-label')),
+        // One status per source, in its header and outside the button, so the button keeps its own name.
+        statuses: sources.map(source => ['[role=status]', '.source-head > [role=status]', '.copy [role=status]'].map(selector => source.querySelectorAll(selector).length)),
+        first: preview.nextElementSibling === sources[0],
+        css: sources[1]?.querySelector('code').textContent,
+        live: style && style.textContent.trim().split('\n').map(line => line.trim()).join('\n'),
+        same: !!style && JSON.stringify(parse(sources[1].querySelector('code').textContent)) === JSON.stringify([...style.sheet.cssRules].map(rule => rule.cssText)),
+        // The copied markup carries no guide machinery.
+        helpers: [...preview.querySelectorAll('style, script, link, [data-recipe], [id]')].map(element => element.outerHTML) }
+    })
+  })
+  expect(found.map(recipe => recipe.name)).toEqual(recipes)
+  // Each recipe has a heading of its own in the chapter, and the chapter's headings, the examples' included, never skip a level.
+  const outline = await page.locator('#columns').evaluate(chapter => ({
+    levels: [...chapter.querySelectorAll('h2, h3, h4, h5, h6')].map(heading => Number(heading.tagName[1])),
+    headed: [...chapter.querySelectorAll('.example[data-recipe]')].map(example => {
+      let node = example.previousElementSibling
+      while (node && node.tagName !== 'H3') node = node.previousElementSibling
+      return node?.id && document.querySelectorAll(`#${node.id}`).length === 1 && node.id
+    }) }))
+  expect(outline.levels[0]).toBe(2)
+  expect(outline.levels.every((level, i) => !i || level <= outline.levels[i - 1] + 1)).toBe(true)
+  expect(outline.headed).toEqual(['columns-new-row', 'columns-shared-tracks'])
+  for (const recipe of found) {
+    expect(recipe, recipe.name).toMatchObject({ wide: true, chapter: 'columns', head: true, first: true, same: true, helpers: [],
+      kickers: ['HTML', 'Author CSS'], buttons: ['Copy HTML', 'Copy author CSS'], statuses: [[1, 1, 0], [1, 1, 0]] })
+    expect(recipe.css.split('\n').map(line => line.trim()).join('\n'), recipe.name).toBe(recipe.live)
+    // The listing keeps the author's indentation and drops the guide's.
+    expect(recipe.css, recipe.name).toMatch(/^\S/)
+  }
+
+  // Each pane copies its own text and reports it in its own status.
+  for (const name of recipes) {
+    const example = page.locator(`.example[data-recipe="${name}"]`)
+    const [html, css] = [example.locator('.source').first(), example.locator('.source').last()]
+    await html.locator('.copy').focus()
+    await page.keyboard.press('Enter')
+    await expect(html.getByRole('status')).toHaveText('Copied')
+    await expect(css.getByRole('status')).toHaveText('')
+    await page.keyboard.press(next(browserName))
+    await expect(css.getByRole('button', { name: 'Copy author CSS' })).toBeFocused()
+    await page.keyboard.press('Space')
+    await expect(css.getByRole('status')).toHaveText('Copied')
+    const copies = await page.evaluate(() => window.copies.splice(0))
+    expect(copies, name).toEqual([await html.locator('code').textContent(), await css.locator('code').textContent()])
+  }
+  // An ordinary example still has one source and copies its HTML.
+  await expect(page.locator('#buttons .example').first().locator('.source')).toHaveCount(1)
+})
+
+test('recipe rules reach only their own example and work without the guide’s script', async ({ page, browser }) => {
+  const reach = await page.evaluate(() => [...document.querySelectorAll('style[data-recipe]')].flatMap(style => {
+    const own = document.querySelector(`.example[data-recipe="${style.dataset.recipe}"] > .preview`)
+    const rules = parent => [...parent.cssRules].flatMap(rule => rule.selectorText ? [rule] : rules(rule))
+    return rules(style.sheet).map(rule => {
+      const matched = [...document.querySelectorAll(rule.selectorText)]
+      return { recipe: style.dataset.recipe, selector: rule.selectorText, count: matched.length, outside: matched.filter(element => !own.contains(element)).length }
+    })
+  }))
+  expect(reach.length).toBeGreaterThan(0)
+  for (const rule of reach) {
+    expect(rule.count, rule.recipe + ' ' + rule.selector).toBeGreaterThan(0)
+    expect(rule.outside, rule.recipe + ' ' + rule.selector).toBe(0)
+  }
+
+  // Without scripting there is no listing, and each recipe still lays out from its rules in the head.
+  const bare = await browser.newPage({ javaScriptEnabled: false })
+  await bare.goto(guide)
+  for (const [width, root] of [[1280, ''], [600, ''], [320, '200%']]) {
+    await bare.setViewportSize({ width, height: 900 })
+    await bare.evaluate(root => document.documentElement.style.fontSize = root, root)
+    for (const name of recipes) {
+      const found = await bare.locator(`.example[data-recipe="${name}"] > .preview > ${roots[name]}`).evaluate(read)
+      expectRecipe[name](found, name + ' ' + width + ' ' + (root || '100%'))
+    }
+  }
+  await bare.close()
+})
+
+test('copied HTML and author CSS work the same on a page that links only Alma', async ({ page, browser, browserName }) => {
+  test.setTimeout(180_000)
+  // Copy each recipe's two listings with the keyboard, as an author would.
+  await recordCopies(page)
+  const copied = {}
+  for (const name of recipes) {
+    for (const source of await page.locator(`.example[data-recipe="${name}"] > .source`).all()) {
+      await source.locator('.copy').focus()
+      await page.keyboard.press('Enter')
+      await expect(source.getByRole('status')).toHaveText('Copied')
+    }
+    const [html, css] = await page.evaluate(() => window.copies.splice(0))
+    copied[name] = { html, css }
+  }
+  // The author's own site: Alma's stylesheet, a stylesheet with the copied rules and a page with the copied markup.
+  const site = 'http://alma.test/'
+  const files = {
+    '/alma.css': alma,
+    '/site.css': recipes.map(name => copied[name].css).join('\n'),
+    '/': '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<title>Weekend</title><link rel="stylesheet" href="alma.css"><link rel="stylesheet" href="site.css"></head><body class="page">' +
+      recipes.map(name => '<div>' + copied[name].html + '</div>').join('\n') + '</body></html>',
+  }
+  const context = await browser.newContext({ javaScriptEnabled: false })
+  const standalone = await context.newPage()
+  const requests = []
+  standalone.on('request', request => requests.push(request.url()))
+  await standalone.route('**/*', route => {
+    const body = files[new URL(route.request().url()).pathname]
+    return body === undefined ? route.abort() : route.fulfill({ body, contentType: body.startsWith('<!doctype') ? 'text/html' : 'text/css' })
+  })
+  await standalone.goto(site)
+  expect(requests.sort()).toEqual([site, site + 'alma.css', site + 'site.css'])
+  expect(await standalone.evaluate(() => [...document.styleSheets].map(sheet => sheet.href.split('/').pop()))).toEqual(['alma.css', 'site.css'])
+  const frames = standalone.locator('body > div')
+
+  // The same widths as the guide's previews: one column enlarged, pairs and quarters, in both schemes.
+  for (const scheme of ['light', 'dark']) for (const [width, root] of [[320, '200%'], [390, ''], [600, ''], [1024, ''], [1280, ''], [1700, '125%']]) {
+    const label = scheme + ' ' + width + ' ' + (root || '100%')
+    for (const view of [page, standalone]) {
+      await view.emulateMedia({ colorScheme: scheme })
+      await view.setViewportSize({ width, height: 900 })
+      await view.evaluate(root => document.documentElement.style.fontSize = root, root)
+    }
+    for (const [i, name] of recipes.entries()) {
+      const preview = page.locator(`.example[data-recipe="${name}"] > .preview`)
+      const room = await preview.evaluate(preview => {
+        const style = getComputedStyle(preview)
+        return preview.getBoundingClientRect().width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      })
+      await frames.nth(i).evaluate((frame, room) => frame.style.width = room + 'px', room)
+      const [live, copy] = [preview.locator(':scope > ' + roots[name]), frames.nth(i).locator(':scope > ' + roots[name])]
+      const [before, after] = [await live.evaluate(shape), await copy.evaluate(shape)]
+      expect(after.length, label + ' ' + name).toBe(before.length)
+      const moved = after.filter((box, j) => box.tag !== before[j].tag || box.paint !== before[j].paint ||
+        ['x', 'y', 'w', 'h'].some(key => Math.abs(box[key] - before[j][key]) > 0.5) ||
+        box.tracks.length !== before[j].tracks.length || box.tracks.some((track, k) => Math.abs(track - before[j].tracks[k]) > 0.5))
+      expect(moved.map(box => ({ after: box, before: before[after.indexOf(box)] })), label + ' ' + name).toEqual([])
+      expectRecipe[name](await copy.evaluate(read), label + ' ' + name)
+    }
+  }
+  for (const view of [page, standalone]) await view.evaluate(() => document.documentElement.style.fontSize = '')
+
+  // Each threshold is the room its tracks need: two 12rem visits and a gap, then four and three gaps.
+  await standalone.setViewportSize({ width: 1800, height: 900 })
+  const trip = frames.nth(recipes.indexOf('trip'))
+  for (const root of ['', '200%']) for (const [width, columns] of [['calc(25.5rem - 1px)', 1], ['25.5rem', 2], ['calc(52.5rem - 1px)', 2], ['52.5rem', 3]]) {
+    await standalone.evaluate(root => document.documentElement.style.fontSize = root, root)
+    await trip.evaluate((frame, width) => frame.style.width = width, width)
+    const found = await trip.locator('.trip').evaluate(read)
+    const label = (root || '100%') + ' ' + width
+    expect(new Set(found.cards.map(card => Math.round(card.x))).size, label).toBe(columns)
+    expectTrip(found, label)
+  }
+  await standalone.evaluate(() => document.documentElement.style.fontSize = '')
+
+  // Long and translated names wrap inside their visits, and every visit keeps its place.
+  await standalone.evaluate(() => {
+    const names = ['Museu Nacional de Arte Antiga, com visita guiada às Janelas Verdes', 'Almoço junto à Basílica da Estrela',
+      'Mercado da Ribeira e o seu mercado gastronómico', 'Oficina de azulejos tradicionais', 'Cruzeiro ao fim da tarde no Tejo',
+      'Pastelariadebelémcomcafédamanhãedepoisamuralhadocastelo']
+    document.querySelectorAll('.card').forEach((card, i) => card.lastChild.textContent = ' ' + names[i % names.length])
+  })
+  for (const [width, frame, root] of [[320, '', '200%'], [1800, '30rem', ''], [1800, '840px', ''], [1800, '1100px', '']]) {
+    await standalone.setViewportSize({ width, height: 900 })
+    await standalone.evaluate(root => document.documentElement.style.fontSize = root, root)
+    for (const [i, name] of recipes.entries()) {
+      await frames.nth(i).evaluate((element, frame) => element.style.width = frame, frame)
+      expectRecipe[name](await frames.nth(i).locator(':scope > ' + roots[name]).evaluate(read), 'long ' + width + ' ' + frame + ' ' + name)
+    }
+  }
+
+  // Filtering: the marker belongs on the first departure shown. Hidden, the break goes with it until the marker moves.
+  await standalone.evaluate(() => document.documentElement.style.fontSize = '')
+  const departures = frames.nth(recipes.indexOf('new-row'))
+  await departures.evaluate(frame => frame.style.width = '844px')
+  const marked = departures.locator('.starts-row')
+  await marked.evaluate(card => card.hidden = true)
+  const hidden = await departures.locator('.grid').evaluate(read)
+  expect(hidden.cards.filter(card => card.day === 'Sat').some(card => Math.abs(card.y - hidden.cards[0].y) <= 0.5)).toBe(true)
+  await marked.evaluate(card => { card.classList.remove('starts-row'); card.nextElementSibling.classList.add('starts-row') })
+  expectNewRow(await departures.locator('.grid').evaluate(read), 'filtered')
+  await context.close()
+})
+
+// Where each part of every listing sits, relative to its source, and what of the status and the label shows.
+const listings = () => [...document.querySelectorAll('.source')].map(source => {
+  const frame = source.getBoundingClientRect()
+  const at = element => { const box = element.getBoundingClientRect(); return { x: box.left - frame.left, y: box.top - frame.top, w: box.width, h: box.height } }
+  const [head, label, button, status] = ['.source-head', '.kicker', '.copy', '[role=status]'].map(selector => source.querySelector(selector))
+  return { name: source.closest('.chapter').id + ' ' + label.textContent, head: at(head), button: at(button), icon: at(button.querySelector('svg')), code: at(source.querySelector('pre')),
+    label: { ...at(label), shown: getComputedStyle(label).opacity !== '0' && getComputedStyle(label).visibility !== 'hidden' },
+    status: { ...at(status), text: status.textContent, clipped: status.scrollWidth > status.clientWidth, inButton: button.contains(status) } }
+})
+
+test('copy feedback leaves every listing’s button, icon, header and code where they were', async ({ page }) => {
+  // Advance the two-second feedback timer without making every browser wait at every width.
+  await page.clock.install()
+  await recordCopies(page)
+  await page.evaluate(() => { for (const details of document.querySelectorAll('.chapter details')) details.open = true })
+  for (const [width, root] of [[320, '200%'], [320, ''], [375, '200%'], [1280, ''], [1280, '200%']]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.evaluate(root => document.documentElement.style.fontSize = root, root)
+    const label = width + ' ' + (root || '100%')
+    const idle = await page.evaluate(listings)
+    expect(idle.some(listing => listing.name.endsWith('Author CSS')), label).toBe(true)
+    // Every message at once in every listing, then cleared.
+    const states = await page.evaluate(`(() => { const listings = ${listings}; return ['Copied', 'Copy selection', ''].map(message => {
+      for (const status of document.querySelectorAll('.source [role=status]')) status.textContent = message
+      return listings()
+    }) })()`)
+    const hit = (a, b) => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5
+    const moved = (a, b) => ['x', 'y', 'w', 'h'].some(key => Math.abs(a[key] - b[key]) > 0.5)
+    for (const [s, state] of states.entries()) for (const [i, listing] of state.entries()) {
+      const name = label + ' ' + listing.name + ' ' + ['Copied', 'Copy selection', 'cleared'][s]
+      for (const part of ['head', 'button', 'icon', 'code']) expect(moved(listing[part], idle[i][part]), name + ' ' + part).toBe(false)
+      expect(listing.status.inButton, name).toBe(false)
+      if (!listing.status.text) continue
+      expect(listing.status.clipped, name).toBe(false)
+      // The status stays inside the header, off the button, and replaces the label wherever they would meet.
+      expect(hit(listing.status, listing.button), name).toBe(false)
+      expect(listing.label.shown && hit(listing.status, listing.label), name).toBe(false)
+      expect(listing.status.x >= -0.5 && listing.status.y >= listing.head.y - 0.5 && listing.status.y + listing.status.h <= listing.head.y + listing.head.h + 0.5, name).toBe(true)
+    }
+    // The label is back once the status clears.
+    expect(states[2].every(listing => listing.label.shown), label).toBe(true)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), label).toBe(0)
+
+    // A real activation of the author CSS button changes nothing either, while it reports and after it clears.
+    const source = page.locator('.example[data-recipe="trip"] > .source').last()
+    await source.locator('.copy').focus()
+    await page.keyboard.press('Enter')
+    await expect(source.getByRole('status')).toHaveText('Copied')
+    const copied = await page.evaluate(listings)
+    const index = await page.evaluate(() => [...document.querySelectorAll('.source')].indexOf(document.querySelector('[data-recipe="trip"] > .source:last-of-type')))
+    for (const part of ['head', 'button', 'icon', 'code']) expect(moved(copied[index][part], idle[index][part]), label + ' activation ' + part).toBe(false)
+    await page.clock.fastForward(2000)
+    await expect(source.getByRole('status')).toHaveText('')
+    await expect(source.locator('.copy')).toBeFocused()
+  }
+})
+
+test('without clipboard access a listing selects its own code and says so', async ({ page }) => {
+  for (const copies of [false, true]) {
+    // The clipboard refuses, and the older command reports whether it copied. Neither touches the system clipboard.
+    await page.evaluate(copies => {
+      window.attempts = { clipboard: 0, command: 0 }
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { window.attempts.clipboard++; throw new DOMException('Denied', 'NotAllowedError') } } })
+      document.execCommand = () => { window.attempts.command++; return copies }
+    }, copies)
+    for (const source of [page.locator('#buttons .source').first(), page.locator('.example[data-recipe="trip"] > .source').last()]) {
+      await source.locator('.copy').focus()
+      await page.keyboard.press(copies ? 'Space' : 'Enter')
+      await expect(source.getByRole('status')).toHaveText(copies ? 'Copied' : 'Copy selection')
+      const found = await source.evaluate(source => ({ selected: getSelection().toString(), code: source.querySelector('code').textContent, attempts: window.attempts }))
+      await expect(source.locator('.copy')).toBeFocused()
+      expect(found.selected).toBe(found.code)
+      expect(found.selected.length).toBeGreaterThan(0)
+      await page.evaluate(() => window.attempts = { clipboard: 0, command: 0 })
+      expect(found.attempts).toEqual({ clipboard: 1, command: 1 })
+    }
+  }
+})
+
+test('the Bulma comparison keeps its original examples and leaves the recipes out', async ({ browser }) => {
+  const bare = await browser.newPage({ javaScriptEnabled: false })
+  await bare.goto(guide)
+  const count = await bare.evaluate(() => ({ all: document.querySelectorAll('#columns .preview').length, recipes: document.querySelectorAll('#columns [data-recipe] > .preview').length }))
+  const found = await bare.evaluate(comparisonExamples)
+  expect(count.recipes).toBe(recipes.length)
+  // The four rows of the original chapter, starting with a quarter beside three quarters.
+  expect(found.columns).toHaveLength(4)
+  expect(count.all - count.recipes).toBe(4)
+  expect(found.columns[0]).toContain('is-three-quarters')
+  expect(found.columns.join('')).not.toMatch(/starts-row|trip/)
+  await bare.close()
+})

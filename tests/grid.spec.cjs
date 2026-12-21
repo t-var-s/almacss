@@ -67,7 +67,8 @@ test('a nested grid shrinks below its preferred minimum and wraps unbroken text'
     row.style.width = '900px'
     row.firstElementChild.replaceChildren(el)
   })
-  const nested = page.locator('#columns .grid')
+  // The first row of the Columns chapter now holds the grid. A recipe further down has a grid of its own.
+  const nested = page.locator('#columns .columns .grid')
   expect(await nested.evaluate(el => el.scrollWidth)).toBe(284)
   const item = nested.locator('article').first()
   expect((await item.boundingBox()).width).toBeCloseTo(284, 0)
