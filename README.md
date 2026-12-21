@@ -14,7 +14,7 @@ To use the prototype in a project, copy [alma.css](alma.css) and the styleguide 
 </body>
 ```
 
-The page class keeps the content off the edge of the window and inside a limit of 72rem. Without it a page starts at the very edge. The [page chapter](styleguide.html#page) shows how one part of a page can use more room or reach both edges, and how a prose group keeps text to a comfortable line.
+The page class leaves space at both sides of the window and limits content to 72rem. If your page starts with a link, [leave 1em above it](styleguide.html#page-first-link) for the focus outline. The [page chapter](styleguide.html#page) shows how one part of a page can use more room or reach both edges, and how a prose group keeps text to a comfortable line.
 
 Set --alma-color on a component or section to change its colour. The [property reference](styleguide.html#properties) lists the available custom properties. The [draft specification](references/specifications.md) describes the longer-term goals.
 

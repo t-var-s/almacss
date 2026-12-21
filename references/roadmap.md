@@ -30,7 +30,6 @@ The [December CSS review](../research/review/css-review.md) is complete. These i
 
 ### Layout and colour defaults
 
-- [ ] **The top of a page region.** The region clears the inline edges and adds no space above its first child. A link on the first line of a page with no masthead loses about 3px of its indicator at the top of the window. A block inset on the region, a note in the guide or leaving it with the author are the choices.
 - [ ] **A public spacing scale.** The three roles of spacing have independent defaults and one shared token, --alma-space. Whether Alma publishes steps of a scale is undecided. The [spacing study](../research/layout/spacing.md#recommendation-and-alternatives) has the alternatives.
 - [ ] **When several parts of a component change together.** Decide whether to prefer natural wrapping and reserve local size queries for coordinated changes. Exact transitions belong to the example until a need recurs. The [card study](../research/layout/card.md) is the starting point.
 - [ ] **A tinted link on a coloured card.** A link there takes the card's text colour, so only its underline sets it apart. A link that keeps some of the page's link colour was not tried.
@@ -45,6 +44,7 @@ The [December CSS review](../research/review/css-review.md) is complete. These i
 
 ### Guide layout and navigation
 
+- [ ] **Keyboard focus without scripting.** The [first link](../styleguide.html#page-first-link) clears the window, but native scrolling can still leave part of a field outside it. Check both Tab and Shift+Tab with doubled text on either side of the navigation change. Increasing the guide's bottom scroll padding to min(6em, 30vh) helped the forward walk but took the number of clipped stops in reverse from one to 18 in WebKit at 816 by 390px. See the [focus measurements](implementations.md#the-guides-own-chrome).
 - [ ] **The intro's title beside the chapter headings.** With a 200% root and the sidebar, at 817px, the title fits on one line beside the illustration at 45.6px, below the 60px chapter headings. Decide whether a narrow intro may move the illustration off the title's line to let it grow.
 - [ ] **A current chapter that survives forced colours.** The navigation's current link differs only by weight there. Decide with the pressed and current state above.
 - [ ] **The comparison page and the layout study.** Review the [comparison page](../comparison.html) at 860 and 540px and its frame readouts at 520, 356 and 220px, keeping the exact 390 and 900px test viewports. Review the [layout study's](../research/layout/layout.html) toolbar and page at 820 and 480px.

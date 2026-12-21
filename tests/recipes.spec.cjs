@@ -6,9 +6,9 @@ const alma = readFileSync(require.resolve('../alma.css'), 'utf8')
 
 const next = browserName => browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
 // In document order, each with its chapter and the heading that introduces it.
-const recipes = ['masthead', 'new-row', 'trip']
-const chapters = { masthead: 'page', 'new-row': 'columns', trip: 'columns' }
-const headings = { page: ['page-dark-band'], columns: ['columns-new-row', 'columns-shared-tracks'] }
+const recipes = ['masthead', 'first-link', 'new-row', 'trip']
+const chapters = { masthead: 'page', 'first-link': 'page', 'new-row': 'columns', trip: 'columns' }
+const headings = { page: ['page-dark-band', 'page-first-link'], columns: ['columns-new-row', 'columns-shared-tracks'] }
 
 // Keep what each copy button writes instead of touching the system clipboard.
 const recordCopies = page => page.evaluate(() => {
@@ -151,9 +151,67 @@ function expectMasthead(found, label) {
   expect(found.scope, label + ' scope').toBe(true)
   expect(found.target, label + ' target').toBe(true)
 }
-const expectRecipe = { masthead: expectMasthead, 'new-row': expectNewRow, trip: expectTrip }
-const readRecipe = { masthead: readMasthead, 'new-row': read, trip: read }
-const roots = { masthead: '.page', 'new-row': '.grid', trip: '.trip' }
+// A region whose first line is a link: its padding above, its lines and where the indicator reaches.
+// Rounded top corners of the frame given, the indicator must also stay inside their curve.
+const readFirstLink = (root, frame = root) => {
+  const outer = frame.getBoundingClientRect()
+  const region = root.getBoundingClientRect()
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+  const style = getComputedStyle(root)
+  const link = root.querySelector('a')
+  const ring = getComputedStyle(link)
+  const reach = parseFloat(ring.outlineWidth) + Math.max(0, parseFloat(ring.outlineOffset))
+  const fragments = [...link.getClientRects()]
+  const radius = parseFloat(getComputedStyle(frame).borderTopLeftRadius) || 0
+  // Each corner of each fragment's indicator, relative to the frame. A point in a corner square must lie within its circle.
+  const corners = fragments.flatMap(b => [[b.left - reach, b.top - reach], [b.right + reach, b.top - reach], [b.left - reach, b.bottom + reach], [b.right + reach, b.bottom + reach]])
+    .map(([x, y]) => [x - outer.left, y - outer.top])
+  const curve = ([x, y]) => {
+    if (y >= radius) return true
+    const dx = x < radius ? radius - x : x > outer.width - radius ? x - (outer.width - radius) : 0
+    return dx === 0 || dx ** 2 + (radius - y) ** 2 <= radius ** 2 + 0.5
+  }
+  const first = root.firstElementChild.getBoundingClientRect()
+  const line = root.querySelector('h4').getBoundingClientRect()
+  const overflow = [root, ...root.querySelectorAll('*')].some(element => (getComputedStyle(element).display !== 'inline' && element.scrollWidth > element.clientWidth + 1) ||
+    element.getBoundingClientRect().right > region.right + 0.5 || element.getBoundingClientRect().left < region.left - 0.5)
+  return { width: region.width, rem, em: parseFloat(style.fontSize), overflow, dir: style.direction,
+    padding: { block: [style.paddingTop, style.paddingBottom].map(parseFloat), inline: [style.paddingLeft, style.paddingRight].map(parseFloat) },
+    top: region.top - outer.top, first: first.top - region.top, line: { start: line.left - region.left, end: region.right - line.right },
+    focused: link.matches(':focus-visible'), outline: ring.outlineStyle, reach,
+    room: { top: Math.min(...fragments.map(b => b.top - reach - outer.top)), bottom: Math.min(...fragments.map(b => outer.bottom - b.bottom - reach)),
+      left: Math.min(...fragments.map(b => b.left - reach - outer.left)), right: Math.min(...fragments.map(b => outer.right - b.right - reach)) },
+    corners: corners.every(curve),
+    target: !!link.hash && root.contains(document.querySelector(link.hash)) && document.querySelectorAll(link.hash).length === 1 }
+}
+
+// One em above the first line, in the region's own text size, nothing below or beside it, and the text on the region's content lines.
+function expectFirstLink(found, label) {
+  const near = (a, b) => Math.abs(a - b) <= 0.5
+  expect(found.overflow, label).toBe(false)
+  expect(near(found.padding.block[0], found.em) && found.padding.block[1] === 0, label + ' padding ' + JSON.stringify(found.padding) + ' em ' + found.em).toBe(true)
+  expect(found.padding.inline, label).toEqual([0, 0])
+  expect(near(found.first, found.em), label + ' first ' + found.first).toBe(true)
+  const inset = Math.min(0.04 * found.width, 1.5 * found.rem)
+  const line = Math.max(inset, (found.width - 72 * found.rem) / 2)
+  expect(near(found.line.start, line) && near(found.line.end, line), label + ' line ' + JSON.stringify(found.line) + ' for ' + line).toBe(true)
+  expect(found.target, label + ' target').toBe(true)
+}
+// With the link focused, its whole indicator lies inside the frame, clear of the frame's rounded corners.
+function expectWholeRing(found, label) {
+  expect(found.focused && found.outline === 'solid', label + ' focused').toBe(true)
+  expect(found.reach, label).toBe(6)
+  for (const [side, room] of Object.entries(found.room)) expect(room, label + ' ' + side).toBeGreaterThanOrEqual(-0.01)
+  expect(found.corners, label + ' corners').toBe(true)
+}
+
+const expectRecipe = { masthead: expectMasthead, 'first-link': expectFirstLink, 'new-row': expectNewRow, trip: expectTrip }
+const readRecipe = { masthead: readMasthead, 'first-link': readFirstLink, 'new-row': read, trip: read }
+const roots = { masthead: '.page', 'first-link': '.page', 'new-row': '.grid', trip: '.trip' }
+// The gallery in Portuguese, with a link long enough to wrap at small widths.
+const gallery = { link: 'Saltar diretamente para o horário de abertura da galeria junto ao rio', heading: 'Galeria Ribeirinha, gravuras e fotografias do rio que trabalha' }
+// The original, mirrored, Portuguese and Arabic, each as language, direction and text.
+const galleries = [['en', 'ltr', null], ['en', 'rtl', null], ['pt', 'ltr', gallery], ['ar', 'rtl', { link: 'انتقل إلى مواعيد الافتتاح', heading: 'معرض ضفة النهر' }]]
 
 test('a recipe shows its HTML first and its author CSS separately, each copied from the keyboard', async ({ page, browserName }) => {
   await recordCopies(page)
@@ -347,6 +405,98 @@ test('the dark masthead sets its own scheme, on screen only, and keeps its link 
   }
 })
 
+test('a page that starts with a link keeps its whole focus indicator at the top, in the guide and on a page of its own', async ({ page, browser, browserName }) => {
+  test.setTimeout(240_000)
+  const near = (a, b) => Math.abs(a - b) <= 0.5
+  // In the guide, reached with the keyboard from the masthead's last listing, inside the preview's clipped, rounded top.
+  const example = page.locator('.example[data-recipe="first-link"]')
+  const region = example.locator(':scope > .preview > .page')
+  const preview = await example.locator(':scope > .preview').elementHandle()
+  for (const scheme of ['light', 'dark']) for (const [width, root] of [[1280, ''], [320, ''], [320, '200%']]) for (const local of ['', '0.75em', '2em']) for (const dir of ['ltr', 'rtl']) {
+    const label = ['guide', scheme, width, root || '100%', local || '1em', dir].join(' ')
+    await page.emulateMedia({ colorScheme: scheme })
+    await page.setViewportSize({ width, height: 800 })
+    await page.evaluate(root => document.documentElement.style.fontSize = root, root)
+    await region.evaluate((element, [local, dir]) => { element.style.fontSize = local; element.dir = dir }, [local, dir])
+    await page.locator('.example[data-recipe="masthead"] > .source').last().locator('.copy').focus()
+    await page.keyboard.press(next(browserName))
+    await expect(region.locator('a')).toBeFocused()
+    const found = await region.evaluate(readFirstLink, preview)
+    expect(Math.abs(found.top), label + ' top').toBeLessThanOrEqual(0.5)
+    expectWholeRing(found, label)
+    expectFirstLink(found, label)
+    expect(found.dir, label).toBe(dir)
+  }
+  await region.evaluate(element => { element.removeAttribute('style'); element.removeAttribute('dir') })
+  await page.evaluate(() => document.documentElement.style.fontSize = '')
+
+  // On a page of its own with only Alma and the listed CSS, no script and the region at the very top of the window.
+  // A default region follows it, and the masthead recipe starts a second page.
+  const listing = name => page.locator(`.example[data-recipe="${name}"] > .source code`).allTextContents()
+  const [[html, css], [band, bandCss]] = [await listing('first-link'), await listing('masthead')]
+  const following = '<div class="page"><p>The next region starts where this one ends.</p></div>'
+  const doc = body => '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<title>Gallery</title><link rel="stylesheet" href="alma.css"><link rel="stylesheet" href="site.css"></head><body>' + body + '</body></html>'
+  const site = 'http://alma.test/'
+  const files = { '/alma.css': alma, '/site.css': css + '\n' + bandCss, '/': doc(html + following), '/masthead': doc(band + following) }
+  const context = await browser.newContext({ javaScriptEnabled: false })
+  const standalone = await context.newPage()
+  await standalone.route('**/*', route => {
+    const body = files[new URL(route.request().url()).pathname]
+    return body === undefined ? route.abort() : route.fulfill({ body, contentType: body.startsWith('<!doctype') ? 'text/html' : 'text/css' })
+  })
+  // Where two regions meet, and how far the second one's first line sits below its own top.
+  const seam = () => {
+    const [first, second] = document.querySelectorAll('body > .page')
+    const style = getComputedStyle(second)
+    return { gap: second.getBoundingClientRect().top - first.getBoundingClientRect().bottom, first: second.firstElementChild.getBoundingClientRect().top - second.getBoundingClientRect().top,
+      padding: [style.paddingTop, style.paddingBottom], top: first.getBoundingClientRect().top, scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth }
+  }
+  const sizes = [['10px', ''], ['10px', '2em'], ['16px', '0.75em'], ['16px', ''], ['16px', '1.25em'], ['16px', '2em'], ['32px', '0.75em'], ['32px', ''], ['32px', '1.25em']]
+  for (const scheme of ['light', 'dark']) for (const width of [320, 1280]) {
+    await standalone.emulateMedia({ colorScheme: scheme })
+    await standalone.setViewportSize({ width, height: 800 })
+    // One load for each scheme and width. Shift+Tab takes focus back out of the page and Tab returns it to the link.
+    await standalone.goto(site)
+    for (const [root, local] of sizes) for (const [lang, dir, translation] of galleries) {
+      const label = ['page', scheme, width, root, local || '1em', dir, lang].join(' ')
+      await standalone.evaluate(([root, local, lang, dir, translation]) => {
+        document.documentElement.style.fontSize = root
+        const region = document.querySelector('.site-page')
+        const [link, heading] = [region.querySelector('a'), region.querySelector('h4')]
+        region.dataset.original ??= JSON.stringify({ link: link.textContent, heading: heading.textContent })
+        const text = translation ?? JSON.parse(region.dataset.original)
+        Object.assign(region, { lang, dir }).style.fontSize = local
+        Object.assign(link, { textContent: text.link })
+        Object.assign(heading, { textContent: text.heading })
+      }, [root, local, lang, dir, translation])
+      if (await standalone.evaluate(() => document.activeElement !== document.body)) await standalone.keyboard.press('Shift+' + next(browserName))
+      await expect(standalone.locator('.site-page a')).not.toBeFocused()
+      await standalone.keyboard.press(next(browserName))
+      const link = standalone.locator('.site-page a')
+      await expect(link).toBeFocused()
+      const found = await standalone.locator('.site-page').evaluate(readFirstLink, await standalone.evaluateHandle(() => document.documentElement))
+      expectWholeRing(found, label)
+      expectFirstLink(found, label)
+      expect(await standalone.evaluate(() => scrollY), label).toBe(0)
+      // The default region after it adds nothing between them or above its own first line.
+      const meeting = await standalone.evaluate(seam)
+      expect(near(meeting.gap, 0) && near(meeting.first, 0) && meeting.top === 0 && meeting.scroll === 0, label + ' ' + JSON.stringify(meeting)).toBe(true)
+      expect(meeting.padding, label).toEqual(['0px', '0px'])
+    }
+    // A masthead brings its own padding, so its region stays flush and the band meets the top of the window.
+    await standalone.goto(site + 'masthead')
+    for (const root of ['10px', '16px', '32px']) {
+      await standalone.evaluate(root => document.documentElement.style.fontSize = root, root)
+      const top = await standalone.evaluate(() => [document.querySelector('.page').getBoundingClientRect().top, document.querySelector('.masthead').getBoundingClientRect().top, getComputedStyle(document.querySelector('.page')).paddingTop])
+      expect(top, scheme + ' ' + width + ' masthead ' + root).toEqual([0, 0, '0px'])
+      const meeting = await standalone.evaluate(seam)
+      expect(near(meeting.gap, 0) && near(meeting.first, 0), scheme + ' ' + width + ' masthead ' + root + ' ' + JSON.stringify(meeting)).toBe(true)
+    }
+  }
+  await context.close()
+})
+
 test('copied HTML and author CSS work the same on a page that links only Alma', async ({ page, browser, browserName }) => {
   test.setTimeout(180_000)
   // Copy each recipe's two listings with the keyboard, as an author would.
@@ -424,7 +574,7 @@ test('copied HTML and author CSS work the same on a page that links only Alma', 
   await standalone.evaluate(() => document.documentElement.style.fontSize = '')
 
   // Long and translated names wrap inside their visits, and every visit keeps its place.
-  await standalone.evaluate(() => {
+  await standalone.evaluate(translations => {
     const names = ['Museu Nacional de Arte Antiga, com visita guiada às Janelas Verdes', 'Almoço junto à Basílica da Estrela',
       'Mercado da Ribeira e o seu mercado gastronómico', 'Oficina de azulejos tradicionais', 'Cruzeiro ao fim da tarde no Tejo',
       'Pastelariadebelémcomcafédamanhãedepoisamuralhadocastelo']
@@ -436,7 +586,11 @@ test('copied HTML and author CSS work the same on a page that links only Alma', 
     const section = band.nextElementSibling
     section.querySelector('h4').textContent = 'Do Cais do Sodré a Cacilhas, com ligação aos autocarros da Margem Sul'
     section.querySelector('p').textContent = 'Horário de exemplo, apenas para ilustrar a composição: 19:05, 19:25 e 19:45.'
-  })
+    // The gallery in Portuguese, with a link long enough to wrap.
+    const gallery = document.querySelector('.site-page')
+    gallery.querySelector('a').textContent = translations.link
+    gallery.querySelector('h4').textContent = translations.heading
+  }, gallery)
   for (const [width, frame, root] of [[320, '', '200%'], [1800, '30rem', ''], [1800, '840px', ''], [1800, '1100px', '']]) {
     await standalone.setViewportSize({ width, height: 900 })
     await standalone.evaluate(root => document.documentElement.style.fontSize = root, root)

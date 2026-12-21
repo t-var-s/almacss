@@ -654,8 +654,9 @@ expectations:
       schemes, the band's text and link have at least 4.5:1 against it and a
       link's focus indicator at least 3:1, drawn whole on the band. The
       section after it keeps the page's colours. In the guide the band meets
-      the top of its frame, with or without scripting, and every other
-      preview keeps its gutter. The band reaches both edges
+      the top of its frame, with or without scripting. Only this preview and
+      the page that starts with a link do so, and every other preview keeps
+      its gutter. The band reaches both edges
       of its region, adds no inline padding, keeps its text on the region's
       content lines and has one em of block padding. Under print emulation it
       takes the page's scheme and colour, paints no background and keeps its
@@ -667,6 +668,41 @@ expectations:
     threshold: >-
       4.5:1 for text and links and 3:1 for the focus indicator, on a band of
       #16213a.
+
+  - id: styleguide-first-link
+    title: The Page chapter shows room above a link on a page's first line
+    grounded_in: [specifications.md#accessibility-and-appearance, specifications.md#styleguide, implementations.md#room-above-a-first-link]
+    status: provisional
+    expectation: >-
+      Under its own heading after the masthead, the Page chapter shows a
+      page region with no masthead whose first line is a paragraph holding
+      only a link. The link leads to a section inside the example through
+      an id unique in the guide. Its HTML and author CSS are listed and
+      copied like the other recipes. The author CSS gives the region one
+      class of the site's own with one em of block padding at its start,
+      and the region has no other padding. Reached with the keyboard, the
+      link's whole focus indicator shows at its block and inline edges. In
+      the guide the region meets the top of its clipped preview and the
+      indicator stays inside the preview's rounded corners. On a page with
+      only Alma and the copied HTML and CSS, without scripting, the region
+      sits at the top of the window and the indicator shows in full without
+      the page scrolling. This holds in both schemes, at narrow and wide
+      windows, with small, default and doubled text at the root and in the
+      region, in right-to-left text and with a long translated link that
+      wraps. The padding follows the region's own text size. A default
+      region after it, and a region that starts with the masthead recipe,
+      keep no block padding and meet their neighbour and the top of the
+      window with no space between. In the complete guide with scripting
+      disabled, Tab from the masthead's link to this link shows its whole
+      indicator below the sticky chrome, above the window's bottom and
+      inside both sides of the window, at 1280px from 800 to 1040px tall,
+      at 1280 by 950px with a 200% root and at 390px with the default and a
+      200% root, with the original, Portuguese and Arabic link text.
+      Following the link brings its target below the sticky chrome. The
+      default page region is unchanged.
+    threshold: >-
+      A 6px indicator clear of the window or the preview at 320 and 1280px,
+      with roots of 10, 16 and 32px and local text of 0.75 to 2 times.
 
   - id: styleguide-copy-feedback
     title: Copy feedback holds every listing still
@@ -832,7 +868,11 @@ expectations:
       takes focus without moving the page. Focusing a field or a button with the
       pointer, typing, dragging a slider, scrolling the table's region with
       the arrow keys and scrolling the page while a control keeps focus move
-      the page no more than the browser does on its own.
+      the page no more than the browser does on its own. Without scripting
+      the guide's root keeps one em of bottom scroll padding, so the
+      browser's own focus scrolling leaves room below a control. This is
+      checked on the first link recipe's path and does not promise every
+      stop without scripting.
 
   - id: styleguide-preview-room
     title: A wide preview holds Bulma's tightest rows

@@ -22,6 +22,9 @@
          in em, which is the root's own size: WebKit resolves rem there against 16px, so a 200% root kept a 136px offset. */
       --top: 4.75rem;
       scroll-padding-top: 6.75em;
+      /* Without the script, the browser alone scrolls a focused control into view. Room below it keeps the 6px focus
+         indicator above the window's bottom, which WebKit and Chromium otherwise reached with the control's own edge. */
+      scroll-padding-bottom: 1em;
     }
     /* The body is an Alma page region. The bar reaches both edges, and its contents and the shell
        share the content lines. 4% of the window up to 83.5rem, which is 1336px at the default size. */
@@ -215,6 +218,10 @@
     @media screen {
       .masthead { background: #16213a; color-scheme: dark; color: var(--alma-text) }
     }
+  </style>
+  <style data-recipe="first-link">
+    /* Room for a focus indicator above a link on the region's first line. */
+    .site-page { padding-block-start: 1em }
   </style>
   <style data-recipe="new-row">
     /* An item placed at the first column line moves to the start of the next row. */
@@ -534,6 +541,23 @@
               <section id="evening-departures">
                 <h4>Cais do Sodré to Cacilhas</h4>
                 <p>Sample timetable: 19:05, 19:25 and 19:45.</p>
+              </section>
+            </div>
+          </div>
+        </div>
+        <h3 id="page-first-link">Room above a first link</h3>
+        <div class="note prose">
+          <p>When a page with no masthead starts with a link, give its region a class of your own with <code>padding-block-start: 1em</code>. The link’s focus indicator then shows in full at the top, and the space follows the text size. Leave mastheads and neighbouring regions flush.</p>
+        </div>
+        <div class="example wide" data-recipe="first-link">
+          <div class="preview flush at-start">
+            <div class="page site-page">
+              <p><a href="#gallery-hours">Skip to opening hours</a></p>
+              <h4>Riverside Gallery</h4>
+              <p>Prints and photographs of the working river, shown in a former boathouse by the quay.</p>
+              <section id="gallery-hours">
+                <h4>Opening hours</h4>
+                <p>Tuesday to Sunday from 10:00 to 18:00, and until 21:00 on Thursdays.</p>
               </section>
             </div>
           </div>

@@ -455,7 +455,7 @@ const previewTops = () => [...document.querySelectorAll('.example > .preview')].
     corners: [style.borderTopLeftRadius, style.borderTopRightRadius], frame: parseFloat(outer.borderTopLeftRadius) - parseFloat(outer.borderTopWidth) + 'px' }
 })
 
-test('a preview that shows the start of a page meets the top of its frame, and only that preview', async ({ page, browser, browserName }) => {
+test('a preview that shows the start of a page meets the top of its frame, and only those previews', async ({ page, browser, browserName }) => {
   const bare = await browser.newPage({ javaScriptEnabled: false })
   await bare.goto(guide)
   for (const [width, root] of [[1280, ''], [320, '200%']]) for (const view of [page, bare]) {
@@ -464,10 +464,15 @@ test('a preview that shows the start of a page meets the top of its frame, and o
     await view.evaluate(root => document.documentElement.style.fontSize = root, root)
     const tops = await view.evaluate(previewTops)
     // The masthead's band starts at the frame's edge, with no strip of the page above it, and the frame's rounded corners clip it.
+    // The masthead and the page that starts with a link are the only previews that start a page.
+    expect(tops.filter(top => top.start).map(top => top.name), label).toEqual(['page masthead', 'page first-link'])
     const masthead = tops.find(top => top.masthead !== null)
     expect(masthead, label).toMatchObject({ start: true, overflow: 'clip', corners: [masthead.frame, masthead.frame] })
     expect(Math.abs(masthead.masthead), label + ' masthead ' + masthead.masthead).toBeLessThanOrEqual(0.5)
-    for (const top of tops.filter(top => top.start)) expect(Math.abs(top.first), label + ' ' + top.name).toBeLessThanOrEqual(0.5)
+    for (const top of tops.filter(top => top.start)) {
+      expect(Math.abs(top.first), label + ' ' + top.name).toBeLessThanOrEqual(0.5)
+      expect(top, label + ' ' + top.name).toMatchObject({ overflow: 'clip', corners: [top.frame, top.frame] })
+    }
     // Every other preview keeps the same gutter above and below and its square corners.
     const others = tops.filter(top => !top.start)
     expect(others.length, label).toBeGreaterThan(20)
@@ -491,6 +496,56 @@ test('a preview that shows the start of a page meets the top of its frame, and o
     expect(ring.reach, String(width)).toBe(6)
     expect(ring.room, width + ' ' + (root || '100%')).toBeGreaterThanOrEqual(ring.reach)
   }
+})
+
+test('without scripting, Tab from the masthead to the first link shows its whole indicator, and the link reaches its target', async ({ browser, browserName }) => {
+  // One page, without the guide's script, so only the browser scrolls the link into view. The text is the original, Portuguese and Arabic.
+  const bare = await browser.newPage({ javaScriptEnabled: false })
+  await bare.goto(guide)
+  const link = bare.locator('.site-page a')
+  const texts = [['en', 'ltr', 'Skip to opening hours'], ['pt', 'ltr', 'Saltar diretamente para o horário de abertura da galeria junto ao rio'], ['ar', 'rtl', 'انتقل إلى مواعيد الافتتاح']]
+  // At 860px tall all three engines cut the outline without bottom scroll padding.
+  const desktop = [800, 840, 860, 900, 950, 960, 1040].map(height => [1280, height, ''])
+  for (const [width, height, root] of [...desktop, [1280, 950, '200%'], [390, 700, ''], [390, 844, '200%']]) for (const [lang, dir, text] of texts) {
+    const label = [width + 'x' + height, root || '100%', lang].join(' ')
+    await bare.setViewportSize({ width, height })
+    await bare.evaluate(([root, lang, dir, text]) => {
+      document.documentElement.style.fontSize = root
+      const region = document.querySelector('.site-page')
+      Object.assign(region, { lang, dir }).querySelector('a').textContent = text
+      scrollTo(0, 0)
+    }, [root, lang, dir, text])
+    await bare.locator('.masthead a').focus()
+    await bare.keyboard.press(next(browserName))
+    await expect(link).toBeFocused()
+    // Without scripting there are no animation frames to wait for. WebKit can scroll a moment after focus moves.
+    await bare.waitForTimeout(150)
+    // The indicator lies between the sticky chrome above it and the window's bottom, and inside both sides of the window.
+    const room = await link.evaluate(link => {
+      const style = getComputedStyle(link)
+      const reach = parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset))
+      const boxes = [...link.getClientRects()]
+      const chrome = Math.max(0, ...[...document.querySelectorAll('.bar, .nav')].map(part => part.getBoundingClientRect())
+        .filter(part => boxes.some(box => part.left < box.right + reach && part.right > box.left - reach)).map(part => part.bottom))
+      return { visible: link.matches(':focus-visible'), reach,
+        top: Math.min(...boxes.map(box => box.top - reach)) - chrome, bottom: innerHeight - Math.max(...boxes.map(box => box.bottom + reach)),
+        start: Math.min(...boxes.map(box => box.left - reach)), end: document.documentElement.clientWidth - Math.max(...boxes.map(box => box.right + reach)) }
+    })
+    expect(room.visible && room.reach === 6, label + ' focus').toBe(true)
+    for (const side of ['top', 'bottom', 'start', 'end']) expect(room[side], label + ' ' + side + ' ' + JSON.stringify(room)).toBeGreaterThanOrEqual(-0.5)
+    // Following the link brings the opening hours below the sticky chrome.
+    await bare.keyboard.press('Enter')
+    await expect(bare).toHaveURL(/#gallery-hours$/)
+    const target = await bare.evaluate(() => {
+      const heading = document.querySelector('#gallery-hours h4').getBoundingClientRect()
+      const chrome = Math.max(...[...document.querySelectorAll('.bar, .nav')].map(part => part.getBoundingClientRect())
+        .filter(part => part.left < heading.right && part.right > heading.left).map(part => part.bottom))
+      return { top: heading.top - chrome, bottom: innerHeight - heading.bottom }
+    })
+    expect(target.top >= 0 && target.bottom >= 0, label + ' target ' + JSON.stringify(target)).toBe(true)
+    await bare.evaluate(() => history.replaceState(null, '', location.pathname))
+  }
+  await bare.close()
 })
 
 // Edges of the guide's own parts, with the content lines of its page region read from a probe placed in it.
