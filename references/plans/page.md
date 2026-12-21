@@ -1,6 +1,6 @@
 # One task, three constraints
 
-18 December 2026 · [Round A of the CSS review](css-review.md#round-a--page-composition) · Direction agreed
+18 December 2026 · [Round A of the CSS review](css-review.md#record) · Direction agreed
 
 **The page limit only matters on wide screens. The edge inset and the reading measure matter everywhere, and they are the two the prototype leaves undone.** A limit has a real cost and a real benefit, so the page should stay fluid until an author opts in. An inset and a measure had no measured cost on this page when each is applied once, by the part of the page that understands it.
 
@@ -42,7 +42,7 @@ Growth is not free on the fluid page. The brand and Sign in were 3173px apart at
 
 Filter the same page down to one print. With the ordinary auto-fit grid the card was 1392px wide and 1024px tall on the fluid page at 1440px. The 72rem limit gave 1152 by 874px and the 60rem reference 960 by 754px. All three pushed the pagination below a 900px fold. At 3440px the fluid card reached 3392 by 2274px.
 
-Auto-fill held the card at 259 to 270px under both boundaries. The page limit reduces the problem without solving it. This confirms the [agreed principle](css-review.md#agreed-design-principles) that the collection decides its own scale, and the [earlier advice](ultrawide.md#first-finding--more-content-and-larger-content-are-different-outcomes) to prefer auto-fill where filtering should keep results the same size.
+Auto-fill held the card at 259 to 270px under both boundaries. The page limit reduces the problem without solving it. This confirms the [agreed principle](../implementations.md#design-principles) that the collection decides its own scale, and the [earlier advice](ultrawide.md#first-finding--more-content-and-larger-content-are-different-outcomes) to prefer auto-fill where filtering should keep results the same size.
 
 ## Fourth finding · Alma already decides the page edge
 
@@ -147,7 +147,7 @@ For the shape of the pattern we chose page lines over a band beside the containe
 
 ## Decisions
 
-Agreed on 18 December 2026 and recorded in the [review plan](css-review.md#round-a--page-composition).
+Agreed on 18 December 2026 and recorded in the [review plan](css-review.md#record).
 
 1. **The edge.** Alma keeps content off the edge only in regions that opt in. Body stays unpadded.
 2. **The shape.** The opt-in pattern is page lines. A band beside today's container was the alternative.

@@ -26,11 +26,11 @@ For a deliberate split, put the items inside a div with class="columns". They sh
 
 ## Working on Alma
 
-Alma is developed from three documents in [references](references): the specification, the [implementation notes](references/implementations.md) and the expectations in [tests.yaml](references/tests.yaml). Explorations and plans live in [references/plans](references/plans). [UPSTREAMS.yaml](UPSTREAMS.yaml) records the projects that inform Alma.
+Alma is developed from three documents in [references](references): the specification, the [implementation notes](references/implementations.md) and the expectations in [tests.yaml](references/tests.yaml). The notes open with the [design principles](references/implementations.md#design-principles) every layout decision follows. The studies behind them live in [references/plans](references/plans), and the [review plan](references/plans/css-review.md) there lists what is still open. [UPSTREAMS.yaml](UPSTREAMS.yaml) records the projects that inform Alma.
 
-Open the [layout study](references/plans/layout.html) from disk to resize eight layouts and compare the prototype's columns with the auto-fitting grid, proportional tracks and a sidebar. It is a record of the first prototype and uses a copy of that stylesheet. The [findings](references/plans/layout.md) explain the trade-offs, and the [review plan](references/plans/css-review.md) records what changed since.
+Open the [layout study](references/plans/layout.html) from disk to resize eight layouts and compare the prototype's columns with the auto-fitting grid, proportional tracks and a sidebar. It is a record of the first prototype and uses a copy of that stylesheet. The [findings](references/plans/layout.md) explain the trade-offs, and the notes on [columns](references/implementations.md#columns) describe what replaced them.
 
-Edit the example in the styleguide and the rule in the stylesheet together. The guide derives copyable HTML from the live examples.
+Edit the example in the styleguide and the rule in the stylesheet together, example first. The guide derives copyable HTML from the live examples. The notes list the steps for [finishing a change](references/implementations.md#finishing-a-change).
 
 - Run npm run compatibility to check [alma.css](alma.css) against Baseline Widely available. This uses the project-local Stylelint dependencies from [package-lock.json](package-lock.json). Findings are warnings. Review each one against the [browser support policy](references/implementations.md#browser-support).
 - Run npm test for offline Chromium, Firefox and WebKit checks. They use the Playwright version in the lockfile and its matching browser builds. The runner can also use an existing Playwright CLI installation containing that exact version.

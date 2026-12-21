@@ -1,6 +1,6 @@
 # Where does Alma lose a reader?
 
-18 December 2026 · [Round C of the CSS review](css-review.md#later-rounds) · Decisions agreed on 20 December 2026
+18 December 2026 · [Round C of the CSS review](css-review.md#record) · Decisions agreed on 20 December 2026
 
 **The patterns agreed in Rounds A and B held under every condition we could create. The failures are in the prototype's colours and in what it does with ordinary HTML.** A link or a focus indicator on a coloured card can drop to 1.3:1. Without contrast-color() that happens on every card in the dark scheme. A field on a white page is marked by a border at 1.93:1. A long word, an image or an enlarged text field scrolls a phone sideways.
 
@@ -115,7 +115,7 @@ So nothing here asks to reopen a decision of Round A or Round B.
 
 ## What was decided
 
-Agreed on 20 December 2026. The [plan](css-review.md#later-rounds) holds the record.
+Agreed on 20 December 2026. The [plan](css-review.md#record) holds the record.
 
 **Before implementation.** These change what a class promises or what an expectation says.
 
@@ -148,8 +148,8 @@ Agreed on 20 December 2026. The [plan](css-review.md#later-rounds) holds the rec
 ## What this changes in earlier recommendations
 
 - **Round A's text group.** It was described as breaking long words. The rule should sit on all text instead. Round A deferred exactly this choice, so nothing is reopened.
-- **The guide's reflow.** The [plan](css-review.md#3-make-the-guide-respond-to-its-readers) proposed a field cap in the example or a scoped base rule, with a chapter query. The cap alone removed the overflow, and it belongs in the framework's base because ordinary pages fail the same way. The chapter query remains a layout improvement, not an accessibility fix.
-- **The contrast note.** The [plan](css-review.md#4-check-contrast-inside-themed-components) recorded the lavender card. The wider failure is every card in the dark scheme without contrast-color(), and the primary button inside any coloured card.
+- **The guide's reflow.** The [plan](css-review.md#record) proposed a field cap in the example or a scoped base rule, with a chapter query. The cap alone removed the overflow, and it belongs in the framework's base because ordinary pages fail the same way. The chapter query remains a layout improvement, not an accessibility fix.
+- **The contrast note.** The [plan](../implementations.md#inside-a-card) recorded the lavender card. The wider failure is every card in the dark scheme without contrast-color(), and the primary button inside any coloured card.
 - **The root size as a stand-in.** Rounds A and B flagged it as a limit. It matched a real preference exactly on those pages, so their findings stand.
 - **The control rules.** Confirmed, and now needed for a second reason: vertical writing.
 

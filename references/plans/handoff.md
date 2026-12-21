@@ -1,12 +1,12 @@
 # Which values and names does Alma start with?
 
-20 December 2026 · [Design handoff of the CSS review](css-review.md#later-rounds) · Agreed on 20 December 2026
+20 December 2026 · [Design handoff of the CSS review](css-review.md#record) · Agreed on 20 December 2026
 
 **The agreed decisions fit in one stylesheet and break only the expectations they set out to change.** Written out as a candidate, they failed 15 of the 39 established checks, all on local layout settings and columns. The other 24 passed, and so did the comparison with Bulma. Five values and one set of names are left to agree. I propose a 72rem limit, a 12rem row minimum, the inset and measure the studies already used, and 58% of the text colour in a field's border.
 
 Open the [page](handoff.html) from disk. It uses the [candidate stylesheet](handoff.css) and the proposed names, and its controls change each value under discussion. Open [the comparison](handoff-compare.html) to see one value three ways. Change Compare to The row minimum, then Screen to 430 × 900.
 
-The handoff changed nothing outside references/plans. All seven proposals below were then agreed as written, and the [first step](css-review.md#implementation) has been implemented. The rest of this report reads as it did when the proposals were made.
+The handoff changed nothing outside references/plans. All seven proposals below were then agreed as written, and the [first step](css-review.md#record) has been implemented. The rest of this report reads as it did when the proposals were made.
 
 ## What we did
 
@@ -37,7 +37,7 @@ Then comes the scope of the first implementation step. I propose [ordinary HTML 
 
 The established suite has 39 checks in each of three engines. Against the unchanged framework all 117 pass. Against the candidate 72 pass and 45 fail, which is the same 15 checks in every engine. A sixteenth fails until the guide's property reference lists the three new settings.
 
-- **Local settings, three checks.** A gap set on a stack no longer reaches the columns and the cluster inside it. A gap set on a wrapper no longer reaches its grid. This is the [first principle](css-review.md#agreed-design-principles) at work.
+- **Local settings, three checks.** A gap set on a stack no longer reaches the columns and the cluster inside it. A gap set on a wrapper no longer reaches its grid. This is the [first principle](../implementations.md#design-principles) at work.
 - **Columns, eight checks.** The fixed 48 threshold, the computed display of grid, the lone half, the third item after two halves and is-multiline.
 - **The layout study, four checks.** [That page](layout.html) loads the framework's own columns, so its checks describe the prototype's row.
 - **What held.** Every colour and contrast check, the cluster, the grid's track counts, control heights of 30, 40, 50 and 60px, normalisation, keyboard operation, overrides, zero specificity and guide isolation. The half still uses the gap measured on its row when a column has larger text. The default gap still works without property registration.
@@ -112,7 +112,7 @@ A length in rem grows with the reader's text exactly when room is shortest. The 
 - **36em.** 77 and 77, then 71 and 74.
 - **60ch.** 77 and 82 in Allo. The block was 589px in Allo, 605px in system-ui in Chromium and Firefox and 586px in WebKit.
 
-32em sits on the 66 characters [the plan](css-review.md#2-give-prose-a-comfortable-line-length) aimed for and stays under 75 in Georgia. A measure in ch moved by 19px between engines for the same text.
+32em sits on the 66 characters [the plan](../implementations.md#text-group) aimed for and stays under 75 in Georgia. A measure in ch moved by 19px between engines for the same text.
 
 ## Fifth finding · 58% is the first amount that marks a default field on every path
 

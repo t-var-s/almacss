@@ -1,6 +1,6 @@
 # Which layout preferences should inherit?
 
-18 December 2026 · [Card study](card.html) · [Principle agreed](css-review.md#agreed-design-principles), implementation open
+18 December 2026 · [Card study](card.html) · [Principle agreed](../implementations.md#design-principles), implementation open
 
 **Give each layout its own gap and each grid its own preferred track minimum.** A parent can still change a card by giving it less space. Holding that space constant should let us move the card between collections without also changing how its contents are arranged.
 

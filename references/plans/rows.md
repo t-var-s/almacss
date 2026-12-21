@@ -63,7 +63,7 @@ The row class counts its visible items with one selector rule per count. [siblin
 
 - **The function counts elements, hidden or not.** It returned four for the row with a hidden item, whether the item used the hidden attribute or a class that sets display to none. Only removing the item gave three. The [browser policy study](baseline.md#does-sibling-count-solve-the-gallery) found the same.
 - **A class for hiding changes nothing.** The selector rules returned three for the attribute, the class and the removed item alike. A second way to hide would only be a second name to exclude.
-- **The function is not safe to rely on yet.** It became Newly available in August 2026, so under the [agreed policy](css-review.md#agreed-design-principles) it could only be an enhancement over the rules. In Firefox 162 a row of three reported four whenever a row of four came before it on the page with the same rule. Alone, and after items were added or removed live, it counted correctly.
+- **The function is not safe to rely on yet.** It became Newly available in August 2026, so under the [agreed policy](../implementations.md#design-principles) it could only be an enhancement over the rules. In Firefox 162 a row of three reported four whenever a row of four came before it on the page with the same rule. Alone, and after items were added or removed live, it counted correctly.
 - **Neither touches the holes.** Those came from tracks that name positions. Counting does not move a track.
 
 The function would help a project that always removes items from the document and never hides them. Then one declaration replaces the counting rules. The rules handle that case too.

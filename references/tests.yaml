@@ -154,7 +154,7 @@ expectations:
   - id: page-lines
     title: A page region gives one inset, one limit and shared lines
     grounded_in: [specifications.md#layout, implementations.md#page-region]
-    status: provisional
+    status: ready
     expectation: >-
       A page region keeps its direct children between two content lines. The
       lines sit one inset from each edge of the region, or further in where
@@ -177,7 +177,7 @@ expectations:
   - id: prose-measure
     title: A prose group keeps a readable line
     grounded_in: [specifications.md#layout, implementations.md#text-group]
-    status: provisional
+    status: ready
     expectation: >-
       A group with the prose class is no wider than its measure and starts
       where the surrounding text starts. In a narrower container it takes the
@@ -190,7 +190,7 @@ expectations:
   - id: prose-paragraphs
     title: Paragraphs in a prose group sit one em apart
     grounded_in: [specifications.md#layout, implementations.md#text-group]
-    status: provisional
+    status: ready
     expectation: >-
       Inside a group with the prose class, a paragraph followed directly by
       another paragraph is one em of its own text from it, at any depth in the
@@ -400,7 +400,7 @@ expectations:
   - id: field-boundary
     title: A field can be found by its border
     grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#field-boundary]
-    status: provisional
+    status: ready
     expectation: >-
       A field's border comes from its own text colour. Where the field has its
       default colour, the border has a contrast ratio of at least 3:1 against

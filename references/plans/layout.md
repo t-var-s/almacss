@@ -4,7 +4,7 @@ Updated 18 December 2026 · Prototype for review
 
 Open the [layout study](layout.html) from disk. On a wide screen, enter 720 in the width field and switch between Basic and Custom. Then try the sidebar at 960 and 1080. The browser stays the same width throughout. Each example reports its first row of item widths, excluding gaps, and flags horizontal overflow.
 
-Both versions use the [prototype stylesheet](prototype.css), a copy of alma.css at e91e726. The framework's columns became a wrapping flex line in the [fifth implementation step](css-review.md#implementation), so this page is a record of the row it studied. Basic uses multiline columns for the cards and leaves out authored tracks and spans. Custom uses the grid class for the collection and native Grid declarations for bespoke proportions and spans. The gap control works in both versions. View HTML shows the selected version. Only the controls, measurements and source views need JavaScript.
+Both versions use the [prototype stylesheet](prototype.css), a copy of alma.css at e91e726. The framework's columns became a wrapping flex line in the [fifth implementation step](../implementations.md#columns), so this page is a record of the row it studied. Basic uses multiline columns for the cards and leaves out authored tracks and spans. Custom uses the grid class for the collection and native Grid declarations for bespoke proportions and spans. The gap control works in both versions. View HTML shows the selected version. Only the controls, measurements and source views need JavaScript.
 
 ## Adopted and remaining work
 

@@ -1,6 +1,6 @@
 # Who sets the width?
 
-18 December 2026 · First five questions in the [CSS review](css-review.md#who-controls-the-available-space) · For discussion
+18 December 2026 · First five questions in the [CSS review](css-review.md#record) · For discussion
 
 Open the [width study](widths.html) from disk. The prints, article and settings share one host. Change Page limit from 60rem to 72rem, then to By section. Watch where the left edges move. A host width can narrow the example inside the browser. The readout shows the width actually available.
 
@@ -36,7 +36,7 @@ We also put exactly the same six-item auto-fitting grid inside Bulma 1.0.4's sec
 
 [Every Layout's Axioms](https://every-layout.dev/rudiments/axioms/) makes a strong case for a pervasive measure with exceptions. That works best where the author knows which elements are exceptions. Alma accepts ordinary HTML in unfamiliar contexts. With the 72rem page, applying 32em to every paragraph narrowed the two paragraph-wrapped inputs from 648 to 512px. Their grid areas stayed the same. A rule on paragraphs also misses list items and leaves a heading on a different measure.
 
-Try Article, then change Reading limit and Sample. We measured non-final lines of the opening paragraph in each language, separately in Allo Friendly, system-ui and Georgia with script fallback. At 16px in a 960px region, the English sample averaged about 128–136 characters per full line across runs. A 32em block gave 68–72 in English, 64–67 in Portuguese and 32–34 in Japanese. The earlier [nine-paragraph sample](css-review.md#measurements) averaged closer to 66. Different texts matter.
+Try Article, then change Reading limit and Sample. We measured non-final lines of the opening paragraph in each language, separately in Allo Friendly, system-ui and Georgia with script fallback. At 16px in a 960px region, the English sample averaged about 128–136 characters per full line across runs. A 32em block gave 68–72 in English, 64–67 in Portuguese and 32–34 in Japanese. The earlier [nine-paragraph sample](../implementations.md#text-group) averaged closer to 66. Different texts matter.
 
 - At 32em the block stayed 512px wide when we attached Allo after system-ui. This paragraph stayed six lines in all three engines. Another paragraph can still rewrap.
 - At 52ch the block changed from 524 to 510px in Chromium and Firefox, moving from five to six lines. WebKit went from 508 to 510px and retained six. [The ch unit](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length#ch) follows the advance of zero. It can adapt well when that metric represents the typeface. It cannot count prose characters.

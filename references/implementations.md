@@ -1,5 +1,30 @@
 # Alma implementation notes
 
+## Design principles
+
+The CSS review of December 2026 agreed nine principles with the specification's owner. The layout, control and spacing decisions in these notes each follow from one of them. Every principle names the section that applies it and the study that holds its evidence.
+
+- **Design tokens inherit. Layout decisions stay local. Components share values when they should change together.** A collection decides how much room its cards need and how far apart they sit. Each card arranges its own contents in the space it receives. Matching numbers alone do not make two layouts change together, so an author who wants that says so, for example with a shared custom property. Applied in [local settings](#local-settings). Evidence in the [scope study](plans/scope.md).
+- **Design with Baseline newly available features. Keep essential behaviour usable with Baseline widely available CSS.** Start with readable content, usable controls, visible focus and a layout that reflows in document order. Newer capabilities improve that experience and are never what it rests on. Applied in [browser support](#browser-support). Evidence in the [browser policy study](plans/baseline.md).
+- **Prefer native layout algorithms over reproducing their decisions through CSS arithmetic.** Give the browser its constraints, such as a preferred track width and a gap, and let it decide how many tracks fit. Calculating a width from a design requirement is useful. Predicting Grid's answer on a child disagrees with it at fractional widths and under zoom. Applied in the [grid](#auto-fitting-grid) and the [columns](#columns). Evidence in the [rounding study](plans/rounding.md).
+- **Give collections a useful default density. Let each collection override it. Items must remain usable below their preferred width.** An unconfigured grid fits as many items across as its preferred track width allows. A gallery can choose smaller thumbnails and a form can reserve more. A narrow parent can still leave less room than requested, so components reflow. Applied in the [grid](#auto-fitting-grid), whose 14rem is a starting point and not a guarantee that every action fits. Evidence in the [grid minimum study](plans/minimum.md).
+- **Let Grid align wrapping collections. Give specific compositions responsibility for row breaks, fractions and reserved spaces.** The is-multiline modifier is retired. A grid lines items up across rows, and an explicit row start, four shared tracks for halves and quarters or a subgrid belong to the composition that needs them. Applied in the [grid](#auto-fitting-grid) and in what the [columns](#columns) give up. Evidence in the [multiline study](plans/multiline.md). The Columns chapter does not teach those recipes yet, which the [review plan](plans/css-review.md#owed-to-the-guide) tracks.
+- **Give layout gaps, component padding and paragraph spacing independent defaults. Share a spacing token only when those distances should change together.** Grids and cards both start at 1.5rem, and changing the gap between cards leaves their padding and the rhythm of their text alone. Applied in [spacing and composition](#spacing-and-composition) and in the 1em between paragraphs of a [text group](#text-group). Evidence in the [spacing study](plans/spacing.md).
+- **Preserve familiar single-line proportions as minimums. Let controls grow with their content and groups reflow before individual labels wrap.** A button and a single-line field take 2.5em as a minimum. A cluster moves the action below its field first, and a label that still needs room wraps and the button grows. Applied in [controls](#controls). Evidence in the [control study](plans/controls.md).
+- **Give each region one inset. Let regions share their edges. Let content choose how far it extends.** The document stays fluid. A region that opts in keeps its content off the edge and inside a common limit, its children line up on shared lines, and a figure or a collection can ask for more room without leaving that structure. Applied in the [page region](#page-region) and the [text group](#text-group). Evidence in the [page study](plans/page.md) and the [width](plans/widths.md) and [ultrawide](plans/ultrawide.md) studies.
+- **Let a row of items wrap one at a time. Give each item a minimum and let a sized item keep its share.** A flex line holds items that belong on one line. Grid aligns collections, page lines and anything that shares tracks across rows. A row that must never split is its composition's own decision. Applied in [columns](#columns). Evidence in the [dashboard study](plans/dashboard.md) and the [everyday rows](plans/rows.md).
+
+When alternatives compete, judge them in this order.
+
+1. Accessibility and robustness
+2. Intrinsic responsiveness
+3. Visual quality and familiar Bulma proportions
+4. Composability
+5. Customisability
+6. Simplicity and a small public API
+
+For each question, describe the wanted behaviour in plain language, with an example where it helps and a counterexample where it gets in the way. Decide whether it belongs in Alma's defaults, in an optional pattern or on the author's page before choosing a number, a unit or a selector.
+
 ## Overriding
 
 All of Alma lives in cascade layers, declared once at the top of the stylesheet in this order:
@@ -22,7 +47,8 @@ The document stays fluid and the body takes no padding. A region opts in with th
 - **Inset.** The smaller of 4% and 1.5rem, read from --alma-page-inset. That is 12.8px at 320px, 15.6px at 390px and 24px from 600px. It clears the 6px a focus indicator needs. A percentage does not grow with the reader's text when room is shortest. At 320px with a 200% root it left 294px for text, where a fixed 1.5rem left 224px.
 - **Limit.** 72rem, read from --alma-page-limit. Up to a 1200px window a region is the same as a fluid page. It is the width Bulma's container shows between 1216 and 1407px, and the first limit at which the grid fits a fourth 14rem track. A limit of 100% removes the limit and keeps the inset. The keyword none is not a length. It makes the whole template invalid, and the region then loses its lines and its inset.
 - **A full child.** It is a grid of its own whose columns are a [subgrid](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Subgrid) of the region's. Its children return to the content lines and can ask for wide or full again. It adds no inset, so a masthead's links and a figure's caption line up with the text.
-- **The container.** It stays a centred block of 60rem with no setting, for use inside other layouts. Inside a region it centres between the content lines.
+- **The container.** It stays a centred block of 60rem with no setting, for use inside other layouts. Inside a region it centres between the content lines. 60rem is 960px at a 16px root, the first of [Bulma's desktop widths](https://bulma.io/documentation/layout/container/). The review found no reason to make it the limit of a whole page, so it is no longer where a page gets its width.
+- **Opt-in.** A page with no region still starts at the edge of the window and loses one side of a focus indicator there. An automatic inset on a body with no region was the alternative. It pulled a full-width band in from both edges, so the guide's first example, the README's first snippet and the agent skill each show the region instead.
 - **Names.** Bulma's section pads its block too and has no lines, so the region is not called section. In Bulma is-full is a column as wide as its row. In Alma it means something only on a child of a page region.
 
 Two declarations go beyond the [candidate](plans/handoff.css). Each was measured first.
@@ -34,7 +60,8 @@ What the region costs, and what an author does instead.
 
 - **Children are grid items.** Each fills its lines. A button or a link placed directly in a region is as wide as the content, 1152px at a 1440px window, so put it in a paragraph or a group. Margins between children no longer collapse. With Alma's one-directional block margins every block still lands in the same place.
 - **A float on a direct child does nothing.** Inside a child it works as usual, so wrap floated or imported content in one element.
-- **A picture reaches both edges only up to its own width.** A 1600px image as a full child of a 3440px region is 1600px wide at the start edge. How far a picture stretches and how tall it may grow stay with the author.
+- **A picture reaches both edges only up to its own width.** A 1600px image as a full child of a 3440px region is 1600px wide at the start edge. How far a picture stretches and how tall it may grow stay with the author. In the page study a figure at both edges was 225px tall at 1440px and 538px at 3440px.
+- **No limit protects a single result.** A collection filtered down to one card still grows to its line: 1152 by 874px inside the 72rem limit at 1440px. Keeping a lone result small is the collection's choice, through a limit of its own or tracks that stay empty.
 - **A figure or a quotation on the content lines keeps the browser's margins,** and starts 40px in from the shared edge. This is the same gap in ordinary HTML that [element coverage](#element-coverage) records.
 - **The region has no block inset.** It keeps the inline edges clear. A link on the first line of a region at the very top of the window still loses about 3px of its indicator there, until the page has a masthead or the author adds space above.
 - **One inset per region.** A full child adds none. A second page region inside a child adds its own.
@@ -43,7 +70,9 @@ A full child with position set to sticky stayed at the top of the window in all 
 
 ### Text group
 
-A group with the prose class takes a maximum inline size of 32em, read from --alma-measure. It is start aligned and no element gets a measure by default. An em follows the group's own text. At 16px the block is 512px in every typeface and engine measured, where 60ch moved by 19px between engines. In Allo full lines averaged 68 characters in English and 64 in Portuguese, close to the 66 the review aimed for. A rule on every paragraph was the alternative. It narrowed fields grouped in paragraphs and left a list item beside the text at 151 characters.
+A group with the prose class takes a maximum inline size of 32em, read from --alma-measure. It is start aligned and no element gets a measure by default. An em follows the group's own text. At 16px the block is 512px in every typeface and engine measured, where 60ch moved by 19px between engines. In Allo full lines averaged 68 characters in English and 64 in Portuguese, close to the 66 the review aimed for, following the [US Web Design System](https://designsystem.digital.gov/components/typography/). [WCAG 1.4.8](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html) asks at AAA for a way to keep lines to 80 characters and allows other defaults. A rule on every paragraph was the alternative. It narrowed fields grouped in paragraphs and left a list item beside the text at 151 characters.
+
+The measure was first tried on nine paragraphs of the specification, each of at least 250 characters, at a 1440px viewport and a 16px root, in Allo Friendly and system-ui in all three engines. Only full lines were counted. At 60rem they averaged 126 to 129 characters and the longest reached 137. At 32em they averaged 65.6 with Allo and 66.6 with system-ui, and the longest had 74. At 52ch the averages ran from 65.1 to 68, because a [ch is the advance of the zero](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length#ch), which is wider than many letters and spaces. These are samples. Wording, typeface, script and wrapping all move the result.
 
 A long word breaks through the [rule for all text](#long-words), so the group needs none of its own.
 
@@ -133,6 +162,10 @@ Choose a unit by deciding what should cause the measurement to change. Alma curr
 
 When revisiting a component, check [MDN’s guide to numeric data types](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Values_and_units/Numeric_data_types) and the [length reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length) for alternatives. For example, try lh for spacing tied to a line of text, cap for an icon aligned with capitals and ch for a field sized around digits. Check the effect of changing the root font, local font, line height and available space independently. For font metrics, compare Allo with the fallback font.
 
+- **Pixels that stay.** The stylesheet keeps a small set of absolute lengths on purpose. The 3px focus outline and its 3px offset give a constant edge and separation. A control's 1px border has three matching subtractions in its padding, which keep the em-based insets, so change the four together. The fine shadows of a field, a button and a card's edge stay fine as text grows, and the larger card shadow already scales in em.
+- **No viewport queries.** Flexbox wraps controls and columns, and Grid fits collections and page lines, so no rule asks how wide the window is. The stylesheet's queries are about the environment: two feature queries for colour, forced colours and print. Colour schemes come through color-scheme and light-dark(), and there is no motion to suppress.
+- **Lengths in a media query.** [Media query units](https://www.w3.org/TR/mediaqueries-4/#units) use initial values, so an em there follows the reader's font preference and ignores the page's own root rule. Changing the root size in CSS cannot test a font preference. The [guide's chrome](#the-guides-own-chrome) relies on this.
+
 ## Browser support
 
 Review the relevant MDN feature pages when starting a new exploration and before a release. Check the specific syntax and compatibility data, then verify the behaviour in the styleguide. Record findings that affect a decision alongside the example or implementation notes.
@@ -190,13 +223,41 @@ A field on a white page is white, so its border is all that marks it. The border
 
 - 58% measures 5.33:1 against the field's fill on white and 6.15:1 in the dark scheme. It is the first amount at which a default field reaches 3:1 on every colour path: 3.06:1 inside a default card in the dark scheme without contrast-color(). Bulma 1.0.4 draws 1.41:1, so this line is deliberately firmer. The [handoff report](plans/handoff.md#fifth-finding--58-is-the-first-amount-that-marks-a-default-field-on-every-path) compares the amounts.
 - A field with a colour of its own can still fall short where its text has little contrast to spare. 36 of 320 sample colours stayed under 3:1.
-- Hover has to stay firmer than rest, so a field's hover takes 78%. A focused field's border takes the accent described above.
+- Hover has to stay firmer than rest, so a field's hover takes 78%, which the owner confirmed on 21 December 2026. A focused field's border takes the accent described above.
+- Hovering a focused field replaces its accent border with the hover border, as it did before. The outline still shows the focus.
 
 ### Forced colours
 
 Forced colours remove shadows, and a card's edge is a shadow. Inside the forced-colors media query a card draws a 1px outline in CanvasText, set 1px inwards so its size does not change. Buttons and fields keep their borders there, and a primary button's transparent border becomes visible, which is why it stays.
 
 The [contrast checks](../tests/colour.spec.cjs) cover the palette and 232 custom samples per state and scheme. A second sweep uses the same samples as a card's colour and reads the link, the indicator, the field's border and the controls inside, on all three paths. They include the failed clamp() example, five greys around the black-to-white decision and a red close to the full tint threshold. For the sweep, a test-only copy of the CSS substitutes classes for the two pointer pseudo-classes. Browser canvas pixels provide sRGB channels for the ratio calculation. Separate pointer tests use the linked stylesheet unchanged. This is a sample, not proof for every colour.
+
+## Accessibility review
+
+The review tested the agreed patterns and the prototype for accessibility and robustness before anything was implemented. The patterns held in right-to-left text, with a real browser font preference, under a model of zoom, with text spacing overrides and in forced colours. The failures were in the prototype's colours and in what it did with ordinary HTML, and each remedy is described in its own section: [inside a card](#inside-a-card), the [field boundary](#field-boundary), [forced colours](#forced-colours), [ordinary elements](#ordinary-elements-in-a-narrow-container), [long words](#long-words), the logical sizes and print rule under [controls](#controls) and the [guide's own chrome](#the-guides-own-chrome). The [accessibility study](plans/access.md) holds the measurements.
+
+The owner accepted these risks on 20 December 2026. Each is a known limit, not an oversight.
+
+- **A page with no page region** starts at the edge of the window and loses one side of a focus indicator there.
+- **A table or an author's own flex row** can still be pushed wide by one long word. The guide shows a scrolling region for a table.
+- **A focus indicator on a background Alma cannot see** stays with the author. Setting color-scheme on a dark band took a link there from 2.49:1 to 9.2:1. The guide does not show this yet.
+- **Any clipping ancestor** cuts a 6px indicator. The guide's navigation was the example and now leaves room for it.
+- **A field's boundary on a mid-tone surface** can stay under 3:1 where the field has a colour of its own.
+- **A plain button's border** stays under 3:1 on white. Its label identifies it.
+- **On a coloured card only the underline** tells a link from the text around it. An author who removes underlines removes that cue.
+- **Print.** A page that sets the dark scheme itself printed text at 2.85:1 in Chromium, and role colours are lost without printed backgrounds.
+- **Vertical writing.** A figure sized by the page's inline size grows very large.
+
+What the evidence does not establish.
+
+- No screen reader was run.
+- Forced colours were emulated in Chromium and Firefox, with no Windows contrast theme. WebKit does not paint them under emulation.
+- Zoom was modelled as a narrower viewport at a higher pixel ratio. Text-only zoom and Safari's text settings were not tested.
+- A real font preference was set in Firefox and Chromium only.
+- Print was checked in Chromium's PDF output only.
+- The contrast sweeps are samples of opaque sRGB colours, not proof for every colour.
+
+Alma has no pressed or current state of its own yet. Decide one before the first component that needs it. An outline or a border survives forced colours and a shadow does not.
 
 ## Allo font delivery
 
@@ -237,7 +298,7 @@ The [specification](specifications.md#first-version) asks for element coverage c
 - **Partly covered.** image. The reset keeps an image inside its container. Bulma's fixed sizes and ratios have no equivalent.
 - **Missing.** box, delete, icon, loader, notification, progress, table and tag. A table brings Bulma's table-container with it, for the [scrolling region](#long-words) the guide writes by hand today.
 
-Each missing element goes through the styleguide first, like any other change. Leaving one out is a decision to record here with its reason. The [review plan](plans/css-review.md#open-with-no-step-yet) tracks which are scheduled.
+Each missing element goes through the styleguide first, like any other change. Leaving one out is a decision to record here with its reason. The [review plan](plans/css-review.md#open-decisions) tracks which are scheduled.
 
 ### Interactions without JavaScript
 
@@ -251,7 +312,7 @@ The [specification](specifications.md#interactions-without-javascript) asks sepa
 
 The [support policy](#browser-support) sorts each one by whether widely available features can make it work. An accordion can, since the details element is enough, so it is core and the name attribute only enhances it. A modal that opens without script cannot, since it depends on the command button, so it is outside the core and the styleguide says so. Sort the popover, the carousel and the masonry layout the same way when each is built, against the support data of that day.
 
-Nothing here is built. No rule in the stylesheet styles a dialog, a popover or a details element yet, and the guide has no example of one. The remaining questions are in the [review plan](plans/css-review.md#open-with-no-step-yet).
+Nothing here is built. No rule in the stylesheet styles a dialog, a popover or a details element yet, and the guide has no example of one. The remaining questions are in the [review plan](plans/css-review.md#open-decisions).
 
 ## Styleguide tooling
 
@@ -267,7 +328,7 @@ The guide's bar, navigation, notes and source listings are styled by the page's 
 - **Two sizes stop growing where room runs out.** In the narrow layout the brand is capped at 8.5vw and the title at 12vw. At a 320px window with a 200% root the brand would otherwise meet the scheme control, and the title would run under the illustration beside it.
 - **Icons beside text grow with it.** The brand's mark is sized in em and the icons in the navigation and the source link in rem. The scheme buttons and the copy buttons hold no text and keep their 32px.
 - **Room for the indicator.** The navigation scrolls, so its box clips. It takes 6px of inline padding and the same negative margin, which leaves its links where they were and gives the 6px a focus indicator needs. As a strip, Chromium and WebKit leave a link that is already partly visible where it is when it takes focus. A focusin listener calls scrollIntoView with the nearest alignment, and a scroll padding of 8px keeps the link clear of the edge at whole-pixel scroll positions. Firefox also stops on the scrolling navigation itself before its first link.
-- **A pressed state without colour.** The scheme control marks its pressed button with a fill and a shadow. Forced colours remove both, so inside that media query the pressed button takes a 2px border in ButtonText. Alma still has no pressed or current state of its own, which stays open in the [review plan](plans/css-review.md#later-rounds).
+- **A pressed state without colour.** The scheme control marks its pressed button with a fill and a shadow. Forced colours remove both, so inside that media query the pressed button takes a 2px border in ButtonText. Alma still has no pressed or current state of its own, which stays open in the [review plan](plans/css-review.md#open-decisions).
 
 The marker for the current chapter reads its threshold in rem, 155px at the default size, so it keeps pace with the scroll offsets.
 
@@ -325,6 +386,39 @@ Playwright Test runs the [browser suite](../tests) against the file on disk. The
 - Review the full guide for visual quality. Check minimum browser versions, stylesheet size and optional font delivery before release. Validate the agent skill separately in a consumer project. These are separate from routine component checks.
 
 Continuous integration can run these same scripts when a provider is chosen.
+
+On 21 December 2026 the suite had 162 checks across the three engines. 160 passed and 2 were skipped in WebKit, which has no font size setting to drive and does not paint forced colours under emulation. The Baseline check reported the three warnings described under [browser support](#browser-support).
+
+### Finishing a change
+
+Every change to the framework ends with the guide, these notes, the expectations and the checks agreeing.
+
+1. Add the smallest example that shows the change to the complete [styleguide](../styleguide.html).
+2. Write or extend the checks and see them fail on the current stylesheet in all three engines.
+3. Change the stylesheet, then run npm test and npm run compatibility. Run npm run compare when geometry or the compared examples change.
+4. Run the [studies](#studies) as well. Pin any study whose measurements the change alters.
+5. Record the decision here with what it costs and what was measured, and put what must hold into [tests.yaml](tests.yaml). Update the README and the agent skill where an author or an agent would otherwise write the old pattern.
+
+A value or a declaration that goes beyond what was agreed is measured first and reported to the owner for confirmation.
+
+## Studies
+
+[references/plans](plans) holds the studies behind these notes. Each is a page that opens from disk, a report beside it and a set of exploratory checks. They are evidence and stay separate from the framework: nothing in the stylesheet, the styleguide or the established suite depends on them. The [review plan](plans/css-review.md) lists what is still open and where each closed round's record is.
+
+Run the exploratory suite from the project root. A new study adds its checks to the testMatch list in the [configuration](plans/widths.config.cjs).
+
+~~~sh
+npm test -- --config references/plans/widths.config.cjs
+~~~
+
+On 21 December 2026 it had 261 checks, of which 254 passed and 7 were skipped where an engine could not establish the result. The two suites exercise different CSS. The established one protects the framework. The exploratory one compares isolated alternatives and deliberately reproduces failures.
+
+- **A study is a record of its commit.** [prototype.css](plans/prototype.css) is the stylesheet at e91e726, before the review's first change. A study that measured something a later change removed loads that copy, so its findings stay reproducible. These do: the accessibility study and its side-by-side view, the control study, the card page of the scope study, and the layout, dashboard, Grid recipes, fractions, multiline, columns, subgrid, stacking and width pages.
+- **The other studies stay on the live stylesheet.** They carry the rules they compare or measure something no change has touched: the page study, the everyday rows and the spacing, spans, responsive tracks, rounding, minimum and fill studies. The handoff pages load the [candidate stylesheet](plans/handoff.css), which wrote every agreed decision under its proposed names before implementation.
+- **Checks on the live guide follow the guide.** The accessibility checks that open the styleguide with a font preference assert what it does now.
+- **Pin a study when a change alters what it measured.** Point its page at the prototype copy and say so at the top of its report. A check that only logs can pass while both sides of its comparison have quietly become the same, which is how the scope study was found.
+
+To run a review, read the README, the specification, these notes and the expectations, then check which findings still hold in the current checkout. A passing check describes the framework and may encode a choice worth challenging. Keep review edits inside references/plans until the owner agrees a decision. Present the strongest alternatives under the same conditions, with a counterexample to the preferred one, what would change the recommendation and the smallest decision the owner needs to make. Record only explicit agreements as decisions and leave unresolved points visible. Cite public sources only.
 
 ## Firefox startup on macOS
 

@@ -1,6 +1,6 @@
 # What should a deliberate row promise?
 
-18 December 2026 · [Round B of the CSS review](css-review.md#later-rounds) · Direction agreed
+18 December 2026 · [Round B of the CSS review](css-review.md#record) · Direction agreed
 
 **A deliberate row can promise three things. Its items share one line or one stack. A sized item keeps its share while neighbours come and go. The row stacks when its items would get too narrow.** Today's columns keep the first two. The third needs a width the row can work out for itself, and that decides which CSS can build it.
 
@@ -113,7 +113,7 @@ Revised after the two follow-ups, when the narrow rule changed, and then agreed.
 
 
 - **Keep a dedicated split, for the one job the grid cannot do.** Its items stay together. A sized item keeps its share among changing neighbours. Hidden items give up their space. It stacks in source order. Keep Bulma's names, columns and column.
-- **Let items wrap one at a time.** Each item has a minimum the row can set, using the grid's preferred minimum as the setting. Drop the fixed 48. This is the browser's own line breaking, which the [agreed principles](css-review.md#agreed-design-principles) prefer to arithmetic. It never broke a word here, stacked far less and is about a third of the size. Keeping a row together becomes a recipe for the rows that need it.
+- **Let items wrap one at a time.** Each item has a minimum the row can set, using the grid's preferred minimum as the setting. Drop the fixed 48. This is the browser's own line breaking, which the [agreed principles](../implementations.md#design-principles) prefer to arithmetic. It never broke a word here, stacked far less and is about a third of the size. Keeping a row together becomes a recipe for the rows that need it.
 - **Build it as one flex line.** Wrapping one at a time only exists there. It also wraps where a Grid row overflows and keeps its width in a content-sized box. Grid stays for collections, page lines and anything that must share tracks across rows. Bulma's own columns are Flexbox, so the names keep their meaning.
 - **Express every share with one formula.** Which named sizes to ship is a separate, smaller choice.
 - **Keep parent tracks as a recipe** for known positions and for rows that must align with a subgrid. Leave is-multiline retired.
@@ -129,7 +129,7 @@ Revised after the two follow-ups, when the narrow rule changed, and then agreed.
 
 ## Decisions
 
-Agreed on 18 December 2026 and recorded in the [review plan](css-review.md#later-rounds).
+Agreed on 18 December 2026 and recorded in the [review plan](css-review.md#record).
 
 1. **The split.** Alma keeps a small dedicated row for sized items among changing neighbours.
 2. **The narrow rule.** Items wrap one at a time above a minimum the row can set. The fixed 48rem goes. Stacking all at once was the alternative.

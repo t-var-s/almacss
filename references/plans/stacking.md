@@ -1,6 +1,6 @@
 # When should columns stack?
 
-18 December 2026 · [Question six](css-review.md#which-defaults-have-a-reason-to-exist) · For discussion
+18 December 2026 · [Question six](css-review.md#record) · For discussion
 
 Open the [column study](stacking.html). All three versions use the same content, host width, typography and gaps. Try Seven equal with Daily totals at 720px, then Trip cards at 769px. For Half + two try Longer actions, then switch between the wrapping trial and the prototype buttons.
 
@@ -18,7 +18,7 @@ The [specification](../specifications.md#layout) calls for Grid, equal unsized c
 2. **Switch together.** Use a [container query](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@container) for the complete, known arrangement. When all the tracks fit, open the row. Otherwise stack in source order. [Every Layout's Switcher](https://every-layout.dev/layouts/switcher/) explains when skipping intermediate states is valuable. Here Grid preserves Alma's deliberate proportions. The trial uses a wrapper and explicit tracks, so hiding an item can leave an empty slot.
 3. **Fit in stages.** For equal independent items use the existing auto-fitting grid. For the half and two neighbours, group the neighbours in a second grid. Give the outer grid enough room per track for that whole pair, including its gap. The inner grid decides independently whether it has space for two. The lead item can then occupy a full row while the other two remain adjacent. This grouping assumes the lead comes first. It cannot safely reinterpret an arbitrary half in the middle of a row.
 
-The second and third versions use the same content assumptions. The study generates a literal CSS query for each selected arrangement and gap, equivalent to one an author could write for that example. CSS controls reflow as the host resizes. This does not establish a generic pure-CSS way to infer an arbitrary row's content needs or count. The nested alternative uses existing grids with local preferences and one shared gap, following the [agreed design principle](css-review.md#agreed-design-principles).
+The second and third versions use the same content assumptions. The study generates a literal CSS query for each selected arrangement and gap, equivalent to one an author could write for that example. CSS controls reflow as the host resizes. This does not establish a generic pure-CSS way to infer an arbitrary row's content needs or count. The nested alternative uses existing grids with local preferences and one shared gap, following the [agreed design principle](../implementations.md#design-principles).
 
 ## What fits
 

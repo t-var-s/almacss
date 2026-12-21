@@ -1,6 +1,6 @@
 # Would Baseline Newly available simplify Alma?
 
-18 December 2026 · [Column stacking](stacking.md) · [Design principle agreed](css-review.md#agreed-design-principles)
+18 December 2026 · [Column stacking](stacking.md) · [Design principle agreed](../implementations.md#design-principles)
 
 The [specification](../specifications.md#accessibility-and-appearance) checks Baseline Widely available at release for core features. It already allows enhancements with a readable, usable fallback. The policy is unchanged. This study asks which features are worth making essential.
 
