@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The agreed patterns under their proposed names · Alma studies</title>
+<!-- The candidate stylesheet. It is alma.css with every agreed decision applied. -->
+<link rel="stylesheet" href="handoff.css">
+<style>
+  @font-face {
+    font-family: Allo;
+    src: url(../../dist/Allo.woff2) format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+
+  /* 1 · Study controls. Not part of the candidate. */
+  #tools {
+    font: medium/1.45 system-ui, sans-serif;
+    background: light-dark(#f5f5f6, #222329);
+    padding: 1em min(4%, 2em);
+    border-block-end: 1px solid var(--alma-border);
+  }
+  #tools h1 { font-size: 1.15em; margin: 0; letter-spacing: 0 }
+  #tools .tools { display: flex; flex-wrap: wrap; align-items: end; gap: .75em 1em; margin-block-start: .7em }
+  #tools label { font-size: .875em; min-inline-size: 0; font-weight: 550 }
+  #tools :is(select, input, button) {
+    display: block;
+    font: inherit;
+    font-weight: 400;
+    padding: .35em .5em;
+    border-radius: .4em;
+    border: 1px solid var(--alma-border);
+    background-color: var(--alma-page);
+    color: inherit;
+    min-block-size: 2.4em;
+  }
+  #tools input { inline-size: 7em }
+  #tools output { display: block; margin-block-start: 1em; font: .85em/1.6 var(--alma-mono); white-space: pre-wrap }
+  #tools [data-warning] { color: light-dark(#98240b, #ffae91); font-weight: bold }
+  /* The host stands in for the viewport, so its width is independent of the browser's. */
+  #host { margin-inline: auto }
+
+  /* 2 · The shop's own design. Colour, type and vertical rhythm only.
+     Every layout on this page comes from the candidate's classes. */
+  #page { --wash: light-dark(#eef4f3, #213337); --ink: light-dark(#225858, #9fdbcd) }
+  #page > * + * { margin-block-start: 1.5rem }
+  #page > h2 { font-size: 1.5rem; margin-block: 3rem 0 }
+  .masthead { background: var(--wash); border-block-end: 1px solid var(--alma-border); padding-block: .75rem }
+  .masthead nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem }
+  .masthead nav a { color: inherit }
+  .masthead .button { margin-inline-start: auto }
+  .brand { font-size: 1.25rem; font-weight: 700; color: inherit; text-decoration: none }
+  .eyebrow { color: var(--ink); font-size: .875em; font-weight: 650; letter-spacing: .08em; text-transform: uppercase }
+  .intro h1 { margin-block-start: .15em }
+  .intro :is(p, ul):not(:last-child) { margin-block-end: 1em }
+  .intro ul { padding-inline-start: 1.25em; margin-block-start: 0 }
+  .panorama { margin-inline: 0; margin-block-end: 0 }
+  .panorama svg { display: block; inline-size: 100%; block-size: auto; background: #f6c696 }
+  .panorama figcaption { color: var(--ink); margin-block-start: .75em }
+  .stat { padding: 1rem; border-radius: calc(2 * var(--alma-radius)); background: var(--wash) }
+  .stat span, .stat strong { display: block }
+  .stat strong { font-size: 2rem; line-height: 1.2; letter-spacing: -.02em }
+  .stat .note { color: var(--ink); font-size: .875rem }
+  .card h3 { font-size: 1.125rem; letter-spacing: 0; margin-block-end: .6em }
+  .card ul { list-style: none; margin: 0 0 1em; padding: 0 }
+  .card li { padding-block: .35em; border-block-end: 1px solid color-mix(in srgb, currentColor 14%, transparent) }
+  .card p:not(:last-child) { margin-block-end: 1em }
+  .field { display: grid; gap: .35em; font-weight: 550; align-content: start }
+  .print svg { display: block; inline-size: 100%; aspect-ratio: 8/5; border-radius: calc(2 * var(--alma-radius)) calc(2 * var(--alma-radius)) 0 0 }
+  .print p { color: var(--ink) }
+  .surface { padding: var(--alma-space) }
+  .surface p { margin-block-end: .75rem }
+  .surface .input { margin-block-start: .75rem }
+  .colophon { margin-block-start: 3rem; padding-block: 1.5rem; border-block-start: 1px solid var(--alma-border); background: var(--wash) }
+</style>
+<!-- The controls write their values here, as an author's unlayered rules would. -->
+<style id="trial"></style>
+<body>
+<form id="tools">
+  <h1>Alma &nbsp; / &nbsp; The agreed patterns under their proposed names</h1>
+  <a href="handoff.md">Handoff</a> · <a href="handoff.css">Candidate stylesheet</a>
+  <div class="tools">
+    <label>Page limit<select name="limit"><option>60rem</option><option>64rem</option><option selected>72rem</option><option>84rem</option><option value="none">None</option></select></label>
+    <label>Row minimum<select name="min"><option>10rem</option><option>11rem</option><option selected>12rem</option><option>14rem</option></select></label>
+    <label>Edge inset<select name="inset"><option selected>min(4%, 1.5rem)</option><option>min(5%, 1.5rem)</option><option>clamp(1rem, 4%, 1.5rem)</option><option>1rem</option><option>1.5rem</option></select></label>
+    <label>Reading measure<select name="measure"><option>28em</option><option>30em</option><option selected>32em</option><option>34em</option><option>36em</option></select></label>
+    <label>Field border<select name="border"><option value="token">Today’s token</option><option>46%</option><option>50%</option><option>54%</option><option selected>58%</option><option>62%</option></select></label>
+    <label>Scheme<select name="scheme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    <label>Host, px<input type="number" name="width" min="240" max="5120" placeholder="Auto"></label>
+    <label>Root<select name="root"><option value="100%">100%</option><option value="125%">125%</option><option value="200%">200%</option></select></label>
+    <label>Language<select name="lang"><option value="en">English</option><option value="pt">Português</option></select></label>
+    <label>Direction<select name="dir"><option value="ltr">Left to right</option><option value="rtl">Right to left</option></select></label>
+    <button type="reset">Reset</button>
+  </div>
+  <output aria-live="polite"></output>
+</form>
+<div id="host">
+<div id="page" class="page">
+  <header class="masthead is-full">
+    <div class="cluster">
+      <a class="brand" href="#page">Tagus Editions</a>
+      <nav aria-label="Main"><a href="#page" data-pt="Serigrafias">Prints</a><a href="#page" data-pt="Atelier">Studio</a><a href="#page" data-pt="Visitas">Visits</a></nav>
+      <a class="button" href="#page" data-pt="Iniciar sessão">Sign in</a>
+    </div>
+  </header>
+
+  <div class="prose intro">
+    <p class="eyebrow" data-pt="Edição de inverno">Winter edition</p>
+    <h1 data-pt="Serigrafias do rio">Prints from the river</h1>
+    <p data-mark="text" data-pt="Todas as serigrafias desta edição foram desenhadas na margem sul, entre o primeiro barco da manhã e o último da tarde, e impressas à mão no nosso atelier em papel de algodão. Cada uma é numerada, assinada e acompanhada de uma nota sobre o dia em que foi feita.">Every print in this edition was drawn on the south bank, between the first ferry of the morning and the last of the afternoon, and pulled by hand in our studio on cotton paper. Each one is numbered, signed and comes with a note about the day it was made.</p>
+    <p><span data-pt="Leia sobre">Read about</span> <a href="#page" data-pt="o nosso processo de impressão">how we print</a><span data-pt=", ou procure uma obra pela chave de arquivo">, or look a work up by its archive key</span> TAGUS-EDITIONS-ARCHIVE-2026-WINTER-SERIES-BLUEHOUR-0001.</p>
+    <ul>
+      <li data-pt="Edições de 40 exemplares, em três formatos.">Editions of 40, in three sizes.</li>
+      <li data-pt="Envio em tubo rígido para toda a Europa.">Shipped in a rigid tube across Europe.</li>
+    </ul>
+  </div>
+
+  <figure class="panorama is-full">
+    <svg class="is-full" viewBox="0 0 1600 250" role="img" aria-label="A wide river at dawn" preserveAspectRatio="xMidYMid slice">
+      <rect width="1600" height="250" fill="#f6c696"/><circle cx="1180" cy="120" r="46" fill="#fff1c9"/>
+      <path d="M0 150 Q400 120 800 150 T1600 140 V250 H0Z" fill="#7fb7b0"/><path d="M0 190 Q500 165 900 195 T1600 185 V250 H0Z" fill="#3f7f86"/>
+    </svg>
+    <figcaption class="prose" data-pt="O estuário visto de Cacilhas, numa manhã de dezembro. Esta figura chega às duas margens da janela e a sua legenda fica nas linhas do texto.">The estuary seen from Cacilhas on a December morning. This figure reaches both edges of the window and its caption stays on the text lines.</figcaption>
+  </figure>
+
+  <h2 data-pt="Esta semana no atelier">This week in the studio</h2>
+  <div class="columns" data-row="stats">
+    <div class="stat"><span data-pt="Encomendas">Orders</span><strong>38</strong><span class="note" data-pt="Mais 6 do que na semana passada">6 more than last week</span></div>
+    <div class="stat"><span data-pt="Receita">Revenue</span><strong>€4,270</strong><span class="note" data-pt="Mais 12% do que na semana passada">Up 12% on last week</span></div>
+    <div class="stat"><span data-pt="Serigrafias em stock">Prints in stock</span><strong>112</strong><span class="note" data-pt="Três edições quase esgotadas">Three editions running low</span></div>
+    <div class="stat"><span data-pt="Visitantes">Visitors</span><strong>1,904</strong><span class="note" data-pt="Dia aberto no sábado">Open day on Saturday</span></div>
+  </div>
+  <div class="columns" data-row="panels">
+    <section class="card card-content">
+      <h3 data-pt="A aguardar envio">Awaiting dispatch</h3>
+      <ul><li>2041 · Inês Costa · <span data-pt="Primeira luz">First light</span></li><li>2042 · Rui Matos · <span data-pt="Hora azul">Blue hour</span></li><li>2043 · Ana Reis · <span data-pt="Maré baixa">Low tide</span></li></ul>
+      <button class="button is-primary" type="button" data-pt="Imprimir etiquetas de envio">Print shipping labels</button>
+    </section>
+    <section class="card card-content is-half">
+      <h3 data-pt="Vendas por edição">Sales by edition</h3>
+      <ul><li data-pt="Hora azul · 40 de 40">Blue hour · 40 of 40</li><li data-pt="Primeira luz · 29 de 40">First light · 29 of 40</li><li data-pt="Travessia · 22 de 40">Crossing · 22 of 40</li></ul>
+      <p data-pt="A Hora azul esgotou na quinta-feira, dois dias depois de sair.">Blue hour sold out on Thursday, two days after its release.</p>
+    </section>
+    <section class="card card-content">
+      <h3 data-pt="Stock a acabar">Low stock</h3>
+      <ul><li data-pt="Nascer da lua · restam 4">Moonrise · 4 left</li><li data-pt="Travessia · restam 6">Crossing · 6 left</li><li data-pt="Brisa do mar · restam 7">Sea breeze · 7 left</li></ul>
+      <button class="button" type="button" data-pt="Encomendar papel de algodão">Reorder cotton paper</button>
+    </section>
+  </div>
+
+  <h2 id="ship" data-pt="Enviar a encomenda 2041">Ship order 2041</h2>
+  <div class="columns" data-row="order">
+    <section class="card card-content">
+      <h3 data-pt="Resumo da encomenda">Order summary</h3>
+      <ul><li data-pt="Primeira luz, 50 × 70 cm, emoldurada · 180 €">First light, 50 × 70 cm, framed · €180</li><li data-pt="Envio em tubo rígido · 12 €">Rigid tube shipping · €12</li></ul>
+      <p><strong data-pt="Total · 192 €">Total · €192</strong></p>
+    </section>
+    <aside class="card card-content is-one-third" style="--alma-color: #e2dbff">
+      <h3 data-pt="Cliente">Customer</h3>
+      <p>Inês Costa<br><a href="#page">ines.costa@tagus-editions.example</a></p>
+      <button class="button is-primary" type="button" data-pt="Enviar mensagem">Send a message</button>
+    </aside>
+  </div>
+  <form class="columns" data-row="fields" aria-labelledby="ship">
+    <label class="field"><span data-pt="Destinatário">Recipient</span><input class="input" value="Inês Costa"></label>
+    <label class="field is-half"><span data-pt="Morada de entrega">Delivery address</span><input class="input" value="Rua do Arsenal 12, Lisboa"></label>
+    <label class="field"><span data-pt="Código postal">Postcode</span><input class="input" value="1100-038"></label>
+  </form>
+  <div class="buttons">
+    <button class="button is-primary" type="button" data-pt="Marcar como enviada">Mark as sent</button>
+    <button class="button" type="button" data-pt="Guardar rascunho">Save draft</button>
+  </div>
+
+  <h2 data-pt="Serigrafias">Prints</h2>
+  <div class="grid" data-grid>
+    <article class="card print"><svg viewBox="0 0 8 5" aria-hidden="true"><rect width="8" height="5" fill="#9fc6c1"/></svg><div class="card-content"><h3 data-pt="Primeira luz">First light</h3><p data-pt="Serigrafia a três cores">Three-colour screenprint</p><button class="button" type="button" data-pt="Adicionar à minha coleção">Add to my collection</button></div></article>
+    <article class="card print"><svg viewBox="0 0 8 5" aria-hidden="true"><rect width="8" height="5" fill="#5d86b5"/></svg><div class="card-content"><h3 data-pt="Hora azul">Blue hour</h3><p data-pt="Serigrafia a duas cores">Two-colour screenprint</p><button class="button" type="button" data-pt="Adicionar à minha coleção">Add to my collection</button></div></article>
+    <article class="card print"><svg viewBox="0 0 8 5" aria-hidden="true"><rect width="8" height="5" fill="#e3b27c"/></svg><div class="card-content"><h3 data-pt="Maré baixa">Low tide</h3><p data-pt="Serigrafia a quatro cores">Four-colour screenprint</p><button class="button" type="button" data-pt="Adicionar à minha coleção">Add to my collection</button></div></article>
+    <article class="card print"><svg viewBox="0 0 8 5" aria-hidden="true"><rect width="8" height="5" fill="#c88c8c"/></svg><div class="card-content"><h3 data-pt="Travessia">Crossing</h3><p data-pt="Serigrafia a três cores">Three-colour screenprint</p><button class="button" type="button" data-pt="Adicionar à minha coleção">Add to my collection</button></div></article>
+    <article class="card print"><svg viewBox="0 0 8 5" aria-hidden="true"><rect width="8" height="5" fill="#8d93c7"/></svg><div class="card-content"><h3 data-pt="Nascer da lua">Moonrise</h3><p data-pt="Serigrafia a duas cores">Two-colour screenprint</p><button class="button" type="button" data-pt="Adicionar à minha coleção">Add to my collection</button></div></article>
+    <article class="card print"><svg viewBox="0 0 8 5" aria-hidden="true"><rect width="8" height="5" fill="#a9c58f"/></svg><div class="card-content"><h3 data-pt="Brisa do mar">Sea breeze</h3><p data-pt="Serigrafia a três cores">Three-colour screenprint</p><button class="button" type="button" data-pt="Adicionar à minha coleção">Add to my collection</button></div></article>
+  </div>
+
+  <h2 data-pt="Uma ligação, dois botões e um campo em seis superfícies">A link, two buttons and a field on six surfaces</h2>
+  <div class="grid">
+    <section class="surface" data-surface="page">
+      <p>On the page. Take the <a href="#page">ferry</a> across.</p>
+      <button class="button" type="button">Book</button> <button class="button is-primary" type="button">Pay</button>
+      <input class="input" aria-label="Name" placeholder="Name">
+    </section>
+    <article class="card surface" data-surface="default">
+      <p>Default card. Take the <a href="#page">ferry</a> across.</p>
+      <button class="button" type="button">Book</button> <button class="button is-primary" type="button">Pay</button>
+      <input class="input" aria-label="Name" placeholder="Name">
+    </article>
+    <article class="card surface" data-surface="lavender" style="--alma-color: #e2dbff">
+      <p>Lavender card. Take the <a href="#page">ferry</a> across.</p>
+      <button class="button" type="button">Book</button> <button class="button is-primary" type="button">Pay</button>
+      <input class="input" aria-label="Name" placeholder="Name">
+    </article>
+    <article class="card surface" data-surface="peach" style="--alma-color: #ffdbbd">
+      <p>Peach card. Take the <a href="#page">ferry</a> across.</p>
+      <button class="button" type="button">Book</button> <button class="button is-primary" type="button">Pay</button>
+      <input class="input" aria-label="Name" placeholder="Name">
+    </article>
+    <article class="card surface" data-surface="grey" style="--alma-color: #777777">
+      <p>Grey card. Take the <a href="#page">ferry</a> across.</p>
+      <button class="button" type="button">Book</button> <button class="button is-primary" type="button">Pay</button>
+      <input class="input" aria-label="Name" placeholder="Name">
+    </article>
+    <article class="card surface" data-surface="navy" style="--alma-color: #263469">
+      <p>Navy card. Take the <a href="#page">ferry</a> across.</p>
+      <button class="button" type="button">Book</button> <button class="button is-primary" type="button">Pay</button>
+      <input class="input" aria-label="Name" placeholder="Name">
+    </article>
+  </div>
+
+  <footer class="colophon is-full">
+    <p data-pt="Tagus Editions, Rua do Arsenal 12, Lisboa. Impresso à mão desde 2019.">Tagus Editions, Rua do Arsenal 12, Lisbon. Printed by hand since 2019.</p>
+  </footer>
+</div>
+</div>
+<script src="handoff.js"></script>
+</body>
+</html>
