@@ -187,7 +187,8 @@
     /* 816 and 540px at the default size. In em they follow the reader's font size as zoom does. */
     @media (max-width: 51em) {
       :root { --top: 3.875rem; scroll-padding-top: 8.5em }
-      .shell { display: block }
+      /* One column instead of display: block. WebKit returned a reader deep in the guide to the top when the shell changed display. */
+      .shell { grid-template-columns: minmax(0, 1fr); gap: 0 }
       .nav {
         display: flex; gap: 4px; background: var(--paper); z-index: 2; padding-block: 9px;
         border-bottom: 1px solid var(--line); scrollbar-width: none;

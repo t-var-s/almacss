@@ -821,6 +821,24 @@ expectations:
       the link fits, and on the start edge otherwise. Include the 6px
       indicator when the link has keyboard focus.
 
+  - id: styleguide-navigation-depth
+    title: Switching between the strip and the sidebar preserves reading depth
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#the-guides-own-chrome]
+    status: ready
+    expectation: >-
+      With the window scrolled 10000px into the guide at 740px tall,
+      narrowing from 817 to 816px or widening from 816 to 817px, at the
+      default and a 200% root, with and without scripting, leaves the window
+      well into the guide. The browser may anchor the reflow to other
+      content, so the depth need not stay exactly the same. The navigation
+      moves from beside main to over it, or back, and stays stuck below the
+      bar. With scripting the marked link stays visible and matches the
+      chapter under the marker's line. The guide leaves scroll restoration
+      to the browser.
+    threshold: >-
+      The scroll position changes by less than 5000px in either direction.
+      The navigation's top stays within 1px of its sticky offset.
+
   - id: styleguide-measure
     title: The styleguide's own running text keeps Alma's measure
     grounded_in: [specifications.md#styleguide, implementations.md#the-guides-own-chrome]

@@ -174,9 +174,10 @@ test('following a chapter link brings its heading clear of the sticky bar and na
       await page.evaluate(() => new Promise(requestAnimationFrame))
       const found = await link.evaluate(link => {
         const box = el => el.getBoundingClientRect()
-        const strip = getComputedStyle(document.querySelector('.shell')).display !== 'grid'
+        const [nav, main] = [box(document.querySelector('.nav')), box(document.querySelector('main'))]
+        const strip = nav.left < main.right && nav.right > main.left
         // The bar covers the top, and the navigation below it too where it is a strip.
-        const chrome = strip ? box(document.querySelector('.nav')).bottom : box(document.querySelector('.bar')).bottom
+        const chrome = strip ? nav.bottom : box(document.querySelector('.bar')).bottom
         return { clear: box(document.querySelector(link.hash + ' > h2')).top - chrome, current: link.hasAttribute('aria-current') }
       })
       const label = (root || '100%') + ' ' + width + 'x' + height + ' link ' + i
@@ -280,7 +281,8 @@ test('the guide’s own running text keeps Alma’s measure', async ({ page }) =
 // Where each example's source sits, how many columns the Grid chapter's cards take, and whether the navigation is a sidebar.
 const layout = () => {
   const box = el => el.getBoundingClientRect()
-  return { sidebar: getComputedStyle(document.querySelector('.shell')).display === 'grid',
+  const [nav, main] = [box(document.querySelector('.nav')), box(document.querySelector('main'))]
+  return { sidebar: nav.right <= main.left + 0.5,
     chapter: box(document.querySelector('#buttons')).width / parseFloat(getComputedStyle(document.documentElement).fontSize),
     cards: getComputedStyle(document.querySelector('#grid > .example:not([data-recipe]) > .preview > .grid')).gridTemplateColumns.split(' ').length,
     examples: [...document.querySelectorAll('.example')].map(example => {
@@ -530,6 +532,54 @@ test('a change of layout keeps the navigation’s focused or current link in vie
     expect(await shown(), label + ' reading').toBeLessThanOrEqual(0.5)
     expect(await state(), label + ' reading').toEqual(still(reading, true))
   }
+})
+
+// Where the navigation sits against main: beside it as a sidebar, or over it as a strip.
+const placement = () => {
+  const [nav, main, bar] = ['.nav', 'main', '.bar'].map(selector => document.querySelector(selector).getBoundingClientRect())
+  return { sidebar: nav.right <= main.left + 0.5, strip: nav.left <= main.left && nav.right >= main.right,
+    stuck: nav.top - parseFloat(getComputedStyle(document.querySelector('.nav')).top),
+    shows: nav.top >= bar.bottom - 1.5 && nav.height > 0 && nav.bottom <= innerHeight + 0.5 }
+}
+
+test('crossing between the strip and the sidebar deep in the guide keeps the reader there, with the navigation still sticky', async ({ page, browser }) => {
+  test.setTimeout(60_000)
+  const bare = await browser.newPage({ javaScriptEnabled: false })
+  for (const view of [page, bare]) for (const root of ['', '200%']) for (const [from, to] of [[817, 816], [816, 817]]) {
+    const label = (view === bare ? 'no script ' : '') + (root || '100%') + ' ' + from + ' to ' + to
+    await view.setViewportSize({ width: from, height: 740 })
+    await view.goto(guide)
+    await view.evaluate(root => document.documentElement.style.fontSize = root, root)
+    await view.evaluate(() => scrollTo(0, 10000))
+    if (view === page) await settle(view)
+    expect(await view.evaluate(() => scrollY), label).toBe(10000)
+    const before = await view.evaluate(placement)
+    expect(before.sidebar, label).toBe(from === 817)
+    expect(before.strip, label).toBe(from === 816)
+    await view.setViewportSize({ width: to, height: 740 })
+    if (view === page) await settle(view)
+    else await bare.waitForTimeout(150) // No animation frames with scripting disabled.
+    const found = await view.evaluate(placement)
+    // The navigation changes its place and stays stuck below the bar. The browser may anchor the reflow to other content,
+    // so the window keeps a reading depth well into the guide rather than an exact offset. WebKit used to return to the top.
+    expect(found.sidebar, label).toBe(to === 817)
+    expect(found.strip, label).toBe(to === 816)
+    expect(Math.abs(found.stuck), label + ' sticky').toBeLessThanOrEqual(1)
+    expect(found.shows, label + ' sticky').toBe(true)
+    expect(Math.abs(await view.evaluate(() => scrollY) - 10000), label + ' change in depth').toBeLessThan(5000)
+    // With scripting, the marker follows the chapter now under its line.
+    if (view === page) {
+      const marker = await page.evaluate(() => {
+        const line = 9.6875 * parseFloat(getComputedStyle(document.documentElement).fontSize)
+        const chapters = [...document.querySelectorAll('main > .chapter')]
+        return { current: document.querySelector('.nav [aria-current]').hash,
+          under: '#' + chapters.findLast(chapter => chapter.getBoundingClientRect().top <= line).id }
+      })
+      expect(marker.current, label + ' marker').toBe(marker.under)
+      expect(await page.locator('.nav [aria-current]').evaluate(navHidden), label + ' visible').toBeLessThanOrEqual(0.5)
+    }
+  }
+  await bare.close()
 })
 
 test('a navigation link that only just fits shows whole, and one too long shows its start', async ({ page, browserName }) => {
@@ -851,7 +901,8 @@ const obscured = () => {
   const reach = style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset))
   const box = el.getBoundingClientRect()
   // The strip covers main. The sidebar is beside it.
-  const sidebar = getComputedStyle(document.querySelector('.shell')).display === 'grid'
+  const [nav, main] = [document.querySelector('.nav').getBoundingClientRect(), document.querySelector('main').getBoundingClientRect()]
+  const sidebar = nav.right <= main.left + 0.5
   const top = document.querySelector(sidebar ? '.bar' : '.nav').getBoundingClientRect().bottom
   const bottom = document.documentElement.clientHeight
   return { at, name: (el.getAttribute('aria-label') || el.id || el.textContent.trim().slice(0, 20) || el.tagName) + ' in #' + el.closest('.chapter')?.id,
