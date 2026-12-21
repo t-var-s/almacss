@@ -241,7 +241,9 @@ test('paragraphs in a prose group sit one em apart', async ({ page }) => {
 })
 
 test('the guide’s page example shows the three widths and the measure', async ({ page }) => {
-  const example = page.locator('#page .preview')
+  // The chapter's first example. The masthead recipe after it has its own checks.
+  const example = page.locator('#page .example:not([data-recipe]) > .preview')
+  await expect(example).toHaveCount(1)
   const read = () => example.evaluate(preview => {
     const frame = preview.getBoundingClientRect()
     const box = selector => {

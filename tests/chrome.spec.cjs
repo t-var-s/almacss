@@ -443,6 +443,56 @@ test('the pressed scheme button stays visible in forced colours', async ({ page 
   expect(await picture(light)).not.toBe(pressed)
 })
 
+// Each preview's top: how far its first child, and a masthead in it, sit below the inside of the frame, and how its top corners fit the frame.
+const previewTops = () => [...document.querySelectorAll('.example > .preview')].map(preview => {
+  const [example, style] = [preview.parentElement, getComputedStyle(preview)]
+  const outer = getComputedStyle(example)
+  const inside = example.getBoundingClientRect().top + parseFloat(outer.borderTopWidth)
+  const masthead = preview.querySelector('.masthead')
+  return { name: preview.closest('.chapter').id + ' ' + (example.dataset.recipe ?? [...document.querySelectorAll('.example > .preview')].indexOf(preview)),
+    start: preview.matches('.at-start'), first: preview.firstElementChild.getBoundingClientRect().top - inside,
+    masthead: masthead && masthead.getBoundingClientRect().top - inside, padding: [style.paddingTop, style.paddingBottom], overflow: style.overflow,
+    corners: [style.borderTopLeftRadius, style.borderTopRightRadius], frame: parseFloat(outer.borderTopLeftRadius) - parseFloat(outer.borderTopWidth) + 'px' }
+})
+
+test('a preview that shows the start of a page meets the top of its frame, and only that preview', async ({ page, browser, browserName }) => {
+  const bare = await browser.newPage({ javaScriptEnabled: false })
+  await bare.goto(guide)
+  for (const [width, root] of [[1280, ''], [320, '200%']]) for (const view of [page, bare]) {
+    const label = (view === bare ? 'no script ' : '') + width + ' ' + (root || '100%')
+    await view.setViewportSize({ width, height: 800 })
+    await view.evaluate(root => document.documentElement.style.fontSize = root, root)
+    const tops = await view.evaluate(previewTops)
+    // The masthead's band starts at the frame's edge, with no strip of the page above it, and the frame's rounded corners clip it.
+    const masthead = tops.find(top => top.masthead !== null)
+    expect(masthead, label).toMatchObject({ start: true, overflow: 'clip', corners: [masthead.frame, masthead.frame] })
+    expect(Math.abs(masthead.masthead), label + ' masthead ' + masthead.masthead).toBeLessThanOrEqual(0.5)
+    for (const top of tops.filter(top => top.start)) expect(Math.abs(top.first), label + ' ' + top.name).toBeLessThanOrEqual(0.5)
+    // Every other preview keeps the same gutter above and below and its square corners.
+    const others = tops.filter(top => !top.start)
+    expect(others.length, label).toBeGreaterThan(20)
+    for (const top of others) expect([top.padding[0], top.corners], label + ' ' + top.name).toEqual([top.padding[1], ['0px', '0px']])
+  }
+  await bare.close()
+  // The masthead's link, reached with the keyboard, shows its whole indicator inside the clipped preview.
+  for (const [width, root] of [[1280, ''], [320, '200%']]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.evaluate(root => document.documentElement.style.fontSize = root, root)
+    await page.locator('#page .example:not([data-recipe]) .copy').focus()
+    await page.keyboard.press(next(browserName))
+    const link = page.locator('.masthead a')
+    await expect(link).toBeFocused()
+    const ring = await link.evaluate(el => {
+      const style = getComputedStyle(el)
+      const reach = parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset))
+      const [box, frame] = [el.getBoundingClientRect(), el.closest('.preview').getBoundingClientRect()]
+      return { reach, room: Math.min(box.top - frame.top, frame.bottom - box.bottom, box.left - frame.left, frame.right - box.right) }
+    })
+    expect(ring.reach, String(width)).toBe(6)
+    expect(ring.room, width + ' ' + (root || '100%')).toBeGreaterThanOrEqual(ring.reach)
+  }
+})
+
 // Edges of the guide's own parts, with the content lines of its page region read from a probe placed in it.
 const edges = () => {
   const view = document.documentElement.clientWidth

@@ -40,7 +40,6 @@ The [December CSS review](../research/review/css-review.md) is complete. These i
 
 ### Examples and documentation
 
-- [ ] **A dark band that sets its own scheme.** A focus indicator on a background Alma cannot see stays with the author, and the accessibility review asked the guide to show color-scheme on a dark band, which took a link there from 2.49:1 to 9.2:1.
 - [ ] **A collection that keeps its scale, and a figure with a height limit.** Both stay with the author and the page review asked for an example of each: a filtered collection whose one result does not grow to its line, and a figure at both edges that stops growing taller.
 - [ ] **A mark for an element outside the core.** A way to say that an element needs a feature that is only newly available, and to name it. Nothing needs the mark today. Design it with the first element that does, and keep it out of the copied HTML.
 
@@ -68,7 +67,7 @@ Candidate experiments from the review that nothing has needed yet. None is a com
 What the review's evidence does not cover. The [notes](implementations.md#accessibility-review) keep the full list.
 
 - A screen reader, a Windows contrast theme, text-only zoom and Safari's text settings.
-- Print outside Chromium's PDF output, and a page region in print.
+- Print outside Chromium's PDF output, and page regions across sheet breaks. The [masthead recipe](implementations.md#a-band-with-its-own-scheme) was checked on one sheet in Chromium.
 - Content from a CMS on a page region's lines.
 - Minimum browser versions for the core and for everything, which are derived at each release.
 

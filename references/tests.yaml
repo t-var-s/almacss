@@ -641,6 +641,33 @@ expectations:
       Pairs from 25.5rem and quarters from 52.5rem of the trip's own width,
       for 12rem visits and a 1.5rem gap.
 
+  - id: styleguide-dark-band
+    title: The Page chapter shows a dark band that sets its own scheme
+    grounded_in: [specifications.md#accessibility-and-appearance, specifications.md#styleguide, implementations.md#a-band-with-its-own-scheme]
+    status: provisional
+    expectation: >-
+      Under its own heading, the Page chapter shows a masthead that paints a
+      dark background as a full child of a page region, with a section on the
+      page's colours after it. Its HTML and author CSS are listed and copied
+      like the Columns recipes. The copied HTML depends on no id outside it,
+      and its link leads to the section inside it. On screen, in both
+      schemes, the band's text and link have at least 4.5:1 against it and a
+      link's focus indicator at least 3:1, drawn whole on the band. The
+      section after it keeps the page's colours. In the guide the band meets
+      the top of its frame, with or without scripting, and every other
+      preview keeps its gutter. The band reaches both edges
+      of its region, adds no inline padding, keeps its text on the region's
+      content lines and has one em of block padding. Under print emulation it
+      takes the page's scheme and colour, paints no background and keeps its
+      padding. With forced colours, where supported, its text, link and
+      indicator stay readable. This holds with scripting disabled, on a page
+      with only Alma and the copied HTML and CSS, at 320px with a 200% root
+      and with long and translated text, with nothing scrolling sideways. The
+      default page region is unchanged.
+    threshold: >-
+      4.5:1 for text and links and 3:1 for the focus indicator, on a band of
+      #16213a.
+
   - id: styleguide-copy-feedback
     title: Copy feedback holds every listing still
     grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#the-guides-own-chrome]

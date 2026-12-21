@@ -1,11 +1,14 @@
-// Recipes in the Columns chapter: author CSS that a composition copies along with its HTML.
+// Recipes in the Page and Columns chapters: author CSS that a composition copies along with its HTML.
 const { test, expect, guide } = require('./fixture.cjs')
 const { readFileSync } = require('node:fs')
 const { examples: comparisonExamples } = require('./comparison-setup.cjs')
 const alma = readFileSync(require.resolve('../alma.css'), 'utf8')
 
 const next = browserName => browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
-const recipes = ['new-row', 'trip']
+// In document order, each with its chapter and the heading that introduces it.
+const recipes = ['masthead', 'new-row', 'trip']
+const chapters = { masthead: 'page', 'new-row': 'columns', trip: 'columns' }
+const headings = { page: ['page-dark-band'], columns: ['columns-new-row', 'columns-shared-tracks'] }
 
 // Keep what each copy button writes instead of touching the system clipboard.
 const recordCopies = page => page.evaluate(() => {
@@ -92,8 +95,65 @@ function expectNewRow(found, label) {
   expect(Math.abs(saturday[0].x), label).toBeLessThanOrEqual(0.5)
   expect(saturday[0].y, label).toBeGreaterThan(Math.max(...friday.map(card => card.y)))
 }
-const expectRecipe = { 'new-row': expectNewRow, trip: expectTrip }
-const roots = { 'new-row': '.grid', trip: '.trip' }
+// Relative luminance and contrast of opaque sRGB colours, resolved through a canvas so any CSS colour reads the same way.
+const readMasthead = root => {
+  const frame = root.getBoundingClientRect()
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+  const [band, section] = [root.querySelector('.masthead'), root.querySelector('.masthead ~ section')]
+  const ink = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  const rgba = colour => { ink.clearRect(0, 0, 1, 1); ink.fillStyle = '#0000'; ink.fillStyle = colour; ink.fillRect(0, 0, 1, 1); return [...ink.getImageData(0, 0, 1, 1).data] }
+  const lum = c => { const [r, g, b] = c.slice(0, 3).map(v => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4 }); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
+  const ratio = (a, b) => { const [x, y] = [lum(rgba(a)), lum(b)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
+  // The first opaque background behind an element, or white where nothing paints.
+  const ground = element => {
+    for (let e = element; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c[3] === 255) return c }
+    return [255, 255, 255, 255]
+  }
+  const surface = ground(band)
+  const style = getComputedStyle(band)
+  const link = band.querySelector('a')
+  const ring = getComputedStyle(link)
+  const reach = parseFloat(ring.outlineWidth) + Math.max(0, parseFloat(ring.outlineOffset))
+  const box = element => { const b = element.getBoundingClientRect(); return { start: b.left - frame.left, end: frame.right - b.right, top: b.top, bottom: b.bottom, left: b.left, right: b.right } }
+  const overflow = [root, ...root.querySelectorAll('*')].some(element => (getComputedStyle(element).display !== 'inline' && element.scrollWidth > element.clientWidth + 1) ||
+    element.getBoundingClientRect().right > frame.right + 0.5)
+  const [linkBox, bandBox] = [box(link), box(band)]
+  return { width: frame.width, rem, overflow, band: bandBox,
+    padding: { block: [style.paddingTop, style.paddingBottom].map(parseFloat), inline: [style.paddingLeft, style.paddingRight].map(parseFloat), em: parseFloat(style.fontSize) },
+    scheme: style.colorScheme, background: style.backgroundColor,
+    // Every line of text in the band and in the section after it.
+    lines: [...band.children, ...section.children].map(box),
+    text: Math.min(...[band, ...band.children].map(element => ratio(getComputedStyle(element).color, surface))),
+    link: ratio(ring.color, surface), underline: ring.textDecorationLine,
+    // Only a focused link draws its indicator, so only then is there a ring to measure.
+    focused: link.matches(':focus-visible'), outline: ring.outlineStyle,
+    ring: link.matches(':focus-visible') ? ratio(ring.outlineColor, surface) : null,
+    inside: linkBox.top - reach >= bandBox.top - 0.5 && linkBox.bottom + reach <= bandBox.bottom + 0.5 && linkBox.left - reach >= bandBox.left - 0.5 && linkBox.right + reach <= bandBox.right + 0.5,
+    // The section after the band keeps the page's colours.
+    scope: getComputedStyle(section).color === getComputedStyle(root).color && rgba(getComputedStyle(section).backgroundColor)[3] === 0,
+    target: !!link.hash && section.matches(link.hash) }
+}
+
+// A dark band at both edges of its region, its text on the region's content lines, an em of block padding and
+// readable text and links on its own surface. The section after it stays on the page's colours.
+function expectMasthead(found, label) {
+  const near = (a, b) => Math.abs(a - b) <= 0.5
+  expect(found.overflow, label).toBe(false)
+  expect(near(found.band.start, 0) && near(found.band.end, 0), label + ' band ' + JSON.stringify(found.band)).toBe(true)
+  const inset = Math.min(0.04 * found.width, 1.5 * found.rem)
+  const line = Math.max(inset, (found.width - 72 * found.rem) / 2)
+  for (const box of found.lines) expect(near(box.start, line) && near(box.end, line), label + ' line ' + JSON.stringify(box) + ' for ' + line).toBe(true)
+  expect(found.padding.inline, label).toEqual([0, 0])
+  for (const pad of found.padding.block) expect(near(pad, found.padding.em), label + ' padding ' + pad).toBe(true)
+  expect(found.text, label + ' text').toBeGreaterThanOrEqual(4.5)
+  expect(found.link, label + ' link').toBeGreaterThanOrEqual(4.5)
+  expect(found.underline, label).toContain('underline')
+  expect(found.scope, label + ' scope').toBe(true)
+  expect(found.target, label + ' target').toBe(true)
+}
+const expectRecipe = { masthead: expectMasthead, 'new-row': expectNewRow, trip: expectTrip }
+const readRecipe = { masthead: readMasthead, 'new-row': read, trip: read }
+const roots = { masthead: '.page', 'new-row': '.grid', trip: '.trip' }
 
 test('a recipe shows its HTML first and its author CSS separately, each copied from the keyboard', async ({ page, browserName }) => {
   await recordCopies(page)
@@ -117,24 +177,33 @@ test('a recipe shows its HTML first and its author CSS separately, each copied f
         live: style && style.textContent.trim().split('\n').map(line => line.trim()).join('\n'),
         same: !!style && JSON.stringify(parse(sources[1].querySelector('code').textContent)) === JSON.stringify([...style.sheet.cssRules].map(rule => rule.cssText)),
         // The copied markup carries no guide machinery.
-        helpers: [...preview.querySelectorAll('style, script, link, [data-recipe], [id]')].map(element => element.outerHTML) }
+        helpers: [...preview.querySelectorAll('style, script, link, [data-recipe]')].map(element => element.outerHTML),
+        // An id is the recipe's own and unique in the guide, and an in-page link leads inside the recipe.
+        ids: [...preview.querySelectorAll('[id]')].map(element => [element.id, document.querySelectorAll('#' + CSS.escape(element.id)).length]),
+        links: [...preview.querySelectorAll('a[href^="#"]')].map(link => [link.getAttribute('href'), preview.contains(document.querySelector(link.hash))]) }
     })
   })
   expect(found.map(recipe => recipe.name)).toEqual(recipes)
-  // Each recipe has a heading of its own in the chapter, and the chapter's headings, the examples' included, never skip a level.
-  const outline = await page.locator('#columns').evaluate(chapter => ({
-    levels: [...chapter.querySelectorAll('h2, h3, h4, h5, h6')].map(heading => Number(heading.tagName[1])),
-    headed: [...chapter.querySelectorAll('.example[data-recipe]')].map(example => {
-      let node = example.previousElementSibling
-      while (node && node.tagName !== 'H3') node = node.previousElementSibling
-      return node?.id && document.querySelectorAll(`#${node.id}`).length === 1 && node.id
-    }) }))
-  expect(outline.levels[0]).toBe(2)
-  expect(outline.levels.every((level, i) => !i || level <= outline.levels[i - 1] + 1)).toBe(true)
-  expect(outline.headed).toEqual(['columns-new-row', 'columns-shared-tracks'])
+  // Each recipe has a heading of its own in its chapter, and the chapter's headings, the examples' included, never skip a level.
+  for (const [chapter, ids] of Object.entries(headings)) {
+    const outline = await page.locator('#' + chapter).evaluate(chapter => ({
+      levels: [...chapter.querySelectorAll('h2, h3, h4, h5, h6')].map(heading => Number(heading.tagName[1])),
+      headed: [...chapter.querySelectorAll('.example[data-recipe]')].map(example => {
+        let node = example.previousElementSibling
+        while (node && node.tagName !== 'H3') node = node.previousElementSibling
+        return node?.id && document.querySelectorAll(`#${node.id}`).length === 1 && node.id
+      }) }))
+    expect(outline.levels[0], chapter).toBe(2)
+    expect(outline.levels.every((level, i) => !i || level <= outline.levels[i - 1] + 1), chapter).toBe(true)
+    expect(outline.headed, chapter).toEqual(ids)
+  }
   for (const recipe of found) {
-    expect(recipe, recipe.name).toMatchObject({ wide: true, chapter: 'columns', head: true, first: true, same: true, helpers: [],
+    expect(recipe, recipe.name).toMatchObject({ wide: true, chapter: chapters[recipe.name], head: true, first: true, same: true, helpers: [],
       kickers: ['HTML', 'Author CSS'], buttons: ['Copy HTML', 'Copy author CSS'], statuses: [[1, 1, 0], [1, 1, 0]] })
+    expect(recipe.ids.every(([, count]) => count === 1), recipe.name).toBe(true)
+    expect(recipe.links.every(([, inside]) => inside), recipe.name).toBe(true)
+    // The Columns recipes need no id at all.
+    if (chapters[recipe.name] === 'columns') expect(recipe.ids, recipe.name).toEqual([])
     expect(recipe.css.split('\n').map(line => line.trim()).join('\n'), recipe.name).toBe(recipe.live)
     // The listing keeps the author's indentation and drops the guide's.
     expect(recipe.css, recipe.name).toMatch(/^\S/)
@@ -181,11 +250,101 @@ test('recipe rules reach only their own example and work without the guide’s s
     await bare.setViewportSize({ width, height: 900 })
     await bare.evaluate(root => document.documentElement.style.fontSize = root, root)
     for (const name of recipes) {
-      const found = await bare.locator(`.example[data-recipe="${name}"] > .preview > ${roots[name]}`).evaluate(read)
+      const found = await bare.locator(`.example[data-recipe="${name}"] > .preview > ${roots[name]}`).evaluate(readRecipe[name])
       expectRecipe[name](found, name + ' ' + width + ' ' + (root || '100%'))
     }
   }
   await bare.close()
+})
+
+test('the dark masthead sets its own scheme, on screen only, and keeps its link and indicator readable', async ({ page, browserName }) => {
+  test.setTimeout(120_000)
+  const band = page.locator('.example[data-recipe="masthead"] > .preview > .page')
+  const link = band.locator('.masthead a')
+  // Reach the band's link with the keyboard, from the listing just before it.
+  const focus = async () => {
+    await page.locator('#page .example:not([data-recipe]) .copy').focus()
+    await page.keyboard.press(next(browserName))
+    await expect(link).toBeFocused()
+  }
+  // Remove one of the band's screen declarations from the live rules, or put it back.
+  const declaration = (name, value) => page.evaluate(([name, value]) => {
+    const media = [...document.querySelector('style[data-recipe="masthead"]').sheet.cssRules].find(rule => rule.media)
+    const rule = media.cssRules[0].style
+    if (value) rule.setProperty(name, value)
+    else rule.removeProperty(name)
+  }, [name, value])
+
+  for (const [width, root] of [[1280, ''], [320, '200%']]) for (const scheme of ['light', 'dark']) {
+    const label = scheme + ' ' + width + ' ' + (root || '100%')
+    await page.emulateMedia({ colorScheme: scheme, media: 'screen' })
+    await page.setViewportSize({ width, height: 800 })
+    await page.evaluate(root => document.documentElement.style.fontSize = root, root)
+    await focus()
+    const found = await band.evaluate(readMasthead)
+    expectMasthead(found, label)
+    expect(found.scheme, label).toBe('dark')
+    expect(found.focused && found.outline === 'solid' && found.inside, label + ' indicator').toBe(true)
+    expect(found.ring, label + ' ring').toBeGreaterThanOrEqual(3)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), label).toBe(0)
+    const round = values => JSON.stringify(Object.fromEntries(Object.entries(values).map(([key, value]) => [key, Math.round(value * 100) / 100])))
+    console.log(browserName, label, round({ text: found.text, link: found.link, ring: found.ring }))
+    // Both declarations matter in the light scheme. Without the band's scheme the link and its indicator keep the page's
+    // dark blue. Without its colour the text keeps the dark colour the page resolved for itself.
+    if (scheme === 'light') {
+      await declaration('color')
+      const inherited = await band.evaluate(readMasthead)
+      await declaration('color', 'var(--alma-text)')
+      await declaration('color-scheme')
+      await focus()
+      const unscoped = await band.evaluate(readMasthead)
+      await declaration('color-scheme', 'dark')
+      console.log(browserName, label, 'without one declaration', round({ text: inherited.text, link: unscoped.link, ring: unscoped.ring }))
+      expect(inherited.text, label + ' without color').toBeLessThan(4.5)
+      expect(inherited.link, label + ' without color').toBeGreaterThanOrEqual(4.5)
+      expect(unscoped.link, label + ' without color-scheme').toBeLessThan(4.5)
+      expect(unscoped.ring, label + ' without color-scheme').toBeLessThan(3)
+      expect(await band.evaluate(readMasthead), label + ' restored').toMatchObject({ text: found.text, link: found.link })
+    }
+    // Following the link brings the departures below the guide's sticky chrome.
+    await focus()
+    await page.keyboard.press('Enter')
+    const hash = await link.evaluate(link => link.hash)
+    await expect(page).toHaveURL(new RegExp(hash + '$'))
+    const target = await page.evaluate(hash => {
+      const heading = document.querySelector(hash + ' h4').getBoundingClientRect()
+      const chrome = Math.max(...[...document.querySelectorAll('.bar, .nav')].map(part => part.getBoundingClientRect())
+        .filter(part => part.left < heading.right && part.right > heading.left).map(part => part.bottom))
+      return { top: heading.top, bottom: heading.bottom, chrome, height: innerHeight }
+    }, hash)
+    expect(target.top, label + ' target').toBeGreaterThanOrEqual(target.chrome)
+    expect(target.bottom, label + ' target').toBeLessThanOrEqual(target.height)
+    await page.evaluate(() => history.replaceState(null, '', location.pathname))
+  }
+  await page.evaluate(() => document.documentElement.style.fontSize = '')
+  await page.setViewportSize({ width: 1280, height: 800 })
+
+  // Under print emulation the band takes the page's scheme and colour, paints nothing and keeps its padding.
+  for (const scheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: scheme, media: 'print' })
+    const printed = await band.evaluate(root => {
+      const [style, section] = [getComputedStyle(root.querySelector('.masthead')), getComputedStyle(root.querySelector('section'))]
+      return { scheme: style.colorScheme === getComputedStyle(root).colorScheme, background: style.backgroundColor, colour: style.color === section.color,
+        padding: [style.paddingTop, style.paddingBottom], em: style.fontSize }
+    })
+    expect(printed, scheme).toEqual({ scheme: true, background: 'rgba(0, 0, 0, 0)', colour: true, padding: ['16px', '16px'], em: '16px' })
+  }
+
+  // Forced colours replace the band's colours with the system's, and the text, the link and the indicator stay readable.
+  if (browserName !== 'webkit') for (const scheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: scheme, media: 'screen', forcedColors: 'active' })
+    await focus()
+    const forced = await band.evaluate(readMasthead)
+    console.log(browserName, 'forced', scheme, forced.background, JSON.stringify([forced.text, forced.link, forced.ring].map(value => Math.round(value * 100) / 100)))
+    expect(forced.text, 'forced ' + scheme).toBeGreaterThanOrEqual(4.5)
+    expect(forced.link, 'forced ' + scheme).toBeGreaterThanOrEqual(4.5)
+    expect(forced.focused && forced.outline !== 'none' && forced.ring >= 3, 'forced ' + scheme + ' ring ' + forced.ring).toBe(true)
+  }
 })
 
 test('copied HTML and author CSS work the same on a page that links only Alma', async ({ page, browser, browserName }) => {
@@ -246,7 +405,7 @@ test('copied HTML and author CSS work the same on a page that links only Alma', 
         ['x', 'y', 'w', 'h'].some(key => Math.abs(box[key] - before[j][key]) > 0.5) ||
         box.tracks.length !== before[j].tracks.length || box.tracks.some((track, k) => Math.abs(track - before[j].tracks[k]) > 0.5))
       expect(moved.map(box => ({ after: box, before: before[after.indexOf(box)] })), label + ' ' + name).toEqual([])
-      expectRecipe[name](await copy.evaluate(read), label + ' ' + name)
+      expectRecipe[name](await copy.evaluate(readRecipe[name]), label + ' ' + name)
     }
   }
   for (const view of [page, standalone]) await view.evaluate(() => document.documentElement.style.fontSize = '')
@@ -270,13 +429,20 @@ test('copied HTML and author CSS work the same on a page that links only Alma', 
       'Mercado da Ribeira e o seu mercado gastronómico', 'Oficina de azulejos tradicionais', 'Cruzeiro ao fim da tarde no Tejo',
       'Pastelariadebelémcomcafédamanhãedepoisamuralhadocastelo']
     document.querySelectorAll('.card').forEach((card, i) => card.lastChild.textContent = ' ' + names[i % names.length])
+    // The masthead and its section in Portuguese: long plain text with an unbroken word, and a long link.
+    const band = document.querySelector('.masthead')
+    band.querySelector('h4').textContent = 'Transportes fluviais do Tejo, da Margem Sul e do estuário Bilhetesválidosemtodasascarreirasdoestuário'
+    band.querySelector('a').textContent = 'Partidas ao fim da tarde e à noite entre o Cais do Sodré e Cacilhas'
+    const section = band.nextElementSibling
+    section.querySelector('h4').textContent = 'Do Cais do Sodré a Cacilhas, com ligação aos autocarros da Margem Sul'
+    section.querySelector('p').textContent = 'Horário de exemplo, apenas para ilustrar a composição: 19:05, 19:25 e 19:45.'
   })
   for (const [width, frame, root] of [[320, '', '200%'], [1800, '30rem', ''], [1800, '840px', ''], [1800, '1100px', '']]) {
     await standalone.setViewportSize({ width, height: 900 })
     await standalone.evaluate(root => document.documentElement.style.fontSize = root, root)
     for (const [i, name] of recipes.entries()) {
       await frames.nth(i).evaluate((element, frame) => element.style.width = frame, frame)
-      expectRecipe[name](await frames.nth(i).locator(':scope > ' + roots[name]).evaluate(read), 'long ' + width + ' ' + frame + ' ' + name)
+      expectRecipe[name](await frames.nth(i).locator(':scope > ' + roots[name]).evaluate(readRecipe[name]), 'long ' + width + ' ' + frame + ' ' + name)
     }
   }
 
@@ -377,7 +543,7 @@ test('the Bulma comparison keeps its original examples and leaves the recipes ou
   await bare.goto(guide)
   const count = await bare.evaluate(() => ({ all: document.querySelectorAll('#columns .preview').length, recipes: document.querySelectorAll('#columns [data-recipe] > .preview').length }))
   const found = await bare.evaluate(comparisonExamples)
-  expect(count.recipes).toBe(recipes.length)
+  expect(count.recipes).toBe(recipes.filter(name => chapters[name] === 'columns').length)
   // The four rows of the original chapter, starting with a quarter beside three quarters.
   expect(found.columns).toHaveLength(4)
   expect(count.all - count.recipes).toBe(4)

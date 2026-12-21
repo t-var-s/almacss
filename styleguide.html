@@ -156,6 +156,8 @@
     .copy:hover { background: var(--line) }
     /* The example inside is a page region and keeps its own distance from the edge. */
     .preview.flush { padding-inline: 0 }
+    /* The example shows the start of a page, so its first child meets the top of the frame and takes its rounded corners. */
+    .preview.at-start { padding-block-start: 0; border-radius: 13px 13px 0 0; overflow: clip }
     .picker, .spacing { margin-top: 18px; gap: 12px; font-size: 0.875rem }
     .picker input { cursor: pointer; width: 42px; height: 32px; padding: 1px 3px; border: 1px solid var(--line); border-radius: 6px; background: var(--alma-page) }
     .picker output, .spacing output { font: 0.8125rem var(--alma-mono); color: var(--muted) }
@@ -207,7 +209,13 @@
       .source-link span { display: none }
     }
   </style>
-  <!-- Author CSS for the recipes in the Columns chapter. The guide lists each rule set beside its example's HTML. -->
+  <!-- Author CSS for the recipes in the Page and Columns chapters. The guide lists each rule set beside its example's HTML. -->
+  <style data-recipe="masthead">
+    .masthead { padding-block: 1em }
+    @media screen {
+      .masthead { background: #16213a; color-scheme: dark; color: var(--alma-text) }
+    }
+  </style>
   <style data-recipe="new-row">
     /* An item placed at the first column line moves to the start of the next row. */
     .grid > .starts-row { grid-column-start: 1 }
@@ -511,6 +519,25 @@
           </div>
         </div>
         <p class="note prose">A full child lays out its own children on the same lines and adds no inset. Set <code>--alma-page-limit</code> and <code>--alma-page-inset</code> on the region, and <code>--alma-measure</code> on the prose. Each direct child of a region fills its lines, so put a button or a link inside a paragraph or a group.</p>
+        <h3 id="page-dark-band">A dark band that sets its own scheme</h3>
+        <div class="note prose">
+          <p>Alma can’t see a background you paint yourself. On a dark band, declare <code>color-scheme: dark</code> for its links, focus indicators and controls, and <code>color: var(--alma-text)</code> for the text it inherits.</p>
+          <p>Padding of <code>1em</code> inside the band leaves room for a focus indicator. Keeping the palette inside <code>@media screen</code> lets paper use the page’s colours.</p>
+        </div>
+        <div class="example wide" data-recipe="masthead">
+          <div class="preview flush at-start">
+            <div class="page stack">
+              <header class="is-full masthead">
+                <h4>Tagus ferries</h4>
+                <p><a href="#evening-departures">Evening departures</a></p>
+              </header>
+              <section id="evening-departures">
+                <h4>Cais do Sodré to Cacilhas</h4>
+                <p>Sample timetable: 19:05, 19:25 and 19:45.</p>
+              </section>
+            </div>
+          </div>
+        </div>
       </section>
       <section class="chapter" id="composition">
         <h2>Composition</h2>
