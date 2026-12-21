@@ -834,6 +834,27 @@
       event.target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     })
 
+    // A control reached with the keyboard shows its whole indicator between the sticky chrome above it and the
+    // bottom of the window. The browser scrolls it into view first, a frame late in WebKit, and the page then
+    // moves by what is still hidden. A control too tall for that room shows its start. A pointer moves nothing.
+    let pointer = false
+    addEventListener('pointerdown', () => { pointer = true }, true)
+    addEventListener('keydown', () => { pointer = false }, true)
+    document.querySelector('main').addEventListener('focusin', ({ target }) => {
+      if (!pointer) requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (document.activeElement !== target || !target.matches(':focus-visible')) return
+        const style = getComputedStyle(target)
+        const reach = style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset))
+        const box = target.getBoundingClientRect()
+        const chrome = [...document.querySelectorAll('.bar, .nav')].map(part => part.getBoundingClientRect())
+          .filter(part => part.left < box.right + reach && part.right > box.left - reach)
+        const top = Math.max(0, ...chrome.map(part => part.bottom)) + reach
+        const bottom = document.documentElement.clientHeight - reach
+        if (box.top < top || box.height > bottom - top) scrollBy(0, Math.floor(box.top - top))
+        else if (box.bottom > bottom) scrollBy(0, Math.ceil(box.bottom - bottom))
+      }))
+    })
+
     const links = [...document.querySelectorAll('.nav a')]
     function markSection() {
       const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2

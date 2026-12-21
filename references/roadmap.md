@@ -46,7 +46,6 @@ The [December CSS review](../research/review/css-review.md) is complete. These i
 
 ### Guide layout and navigation
 
-- [ ] **Reverse tabbing under the navigation.** At 320 by 680px with a doubled root, Shift+Tab in Firefox left the top of the large button and of the Editions table region under the sticky strip. Check both directions through the whole guide. Moving part of the root’s scroll padding onto chapter headings hid more controls in all three engines.
 - [ ] **The intro's title beside the chapter headings.** With a 200% root and the sidebar, at 817px, the title fits on one line beside the illustration at 45.6px, below the 60px chapter headings. Decide whether a narrow intro may move the illustration off the title's line to let it grow.
 - [ ] **A current chapter that survives forced colours.** The navigation's current link differs only by weight there. Decide with the pressed and current state above.
 - [ ] **The comparison page and the layout study.** Review the [comparison page](../comparison.html) at 860 and 540px and its frame readouts at 520, 356 and 220px, keeping the exact 390 and 900px test viewports. Review the [layout study's](../research/layout/layout.html) toolbar and page at 820 and 480px.

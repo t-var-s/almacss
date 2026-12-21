@@ -788,6 +788,25 @@ expectations:
       and a 200% root, at 320 by 680px, on both sides of the navigation's
       change at 390px tall and at 1280 by 800px.
 
+  - id: styleguide-focus-clear
+    title: A control reached with the keyboard clears the guide's sticky chrome
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#the-guides-own-chrome]
+    status: ready
+    expectation: >-
+      With scripting enabled and all disclosures open, tabbing through the
+      guide in either direction keeps the whole focus indicator in view
+      between the sticky bar or navigation strip and the bottom edge of
+      the window. A stop taller than that room shows its start
+      and the top of its indicator, and the rest scrolls normally. This holds
+      at 320 by 680px and on both sides of the navigation's change at 390px
+      tall with a 200% root, at 375 by 667 and 1280 by 800px at the default
+      size, and in dark forced colours where supported. The walks follow
+      source order and its reverse. A stop that already shows in full
+      takes focus without moving the page. Focusing a field or a button with the
+      pointer, typing, dragging a slider, scrolling the table's region with
+      the arrow keys and scrolling the page while a control keeps focus move
+      the page no more than the browser does on its own.
+
   - id: styleguide-preview-room
     title: A wide preview holds Bulma's tightest rows
     grounded_in: [specifications.md#styleguide, implementations.md#columns, implementations.md#the-guides-own-chrome]

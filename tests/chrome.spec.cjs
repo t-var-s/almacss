@@ -529,6 +529,157 @@ test('the keyboard follows the guide’s source order', async ({ page, browserNa
   }
 })
 
+const back = browserName => 'Shift+' + next(browserName)
+// Native focus scrolling can land a frame late in WebKit.
+const settle = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
+
+// How far the focused element and its indicator reach under the sticky chrome above it or past the bottom of the window.
+const obscured = () => {
+  const el = document.activeElement
+  const at = [...document.querySelectorAll('*')].indexOf(el)
+  if (!el.closest('main')) return { at }
+  const style = getComputedStyle(el)
+  const reach = style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset))
+  const box = el.getBoundingClientRect()
+  // The strip covers main. The sidebar is beside it.
+  const sidebar = getComputedStyle(document.querySelector('.shell')).display === 'grid'
+  const top = document.querySelector(sidebar ? '.bar' : '.nav').getBoundingClientRect().bottom
+  const bottom = document.documentElement.clientHeight
+  return { at, name: (el.getAttribute('aria-label') || el.id || el.textContent.trim().slice(0, 20) || el.tagName) + ' in #' + el.closest('.chapter')?.id,
+    fits: box.height + 2 * reach <= bottom - top, reach, above: top - (box.top - reach), below: box.bottom + reach - bottom }
+}
+
+// Tab through the guide from the bar to its last stop, then back again, measuring every stop in main.
+async function traverse(page, browserName, root) {
+  await page.goto(guide)
+  await page.evaluate(root => document.documentElement.style.fontSize = root, root)
+  await openAll(page)
+  const [first, last] = await page.evaluate(() => {
+    const all = [...document.querySelectorAll('*')]
+    const stops = [...document.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), select, textarea, summary, [tabindex="0"]')]
+      .filter(el => el.getClientRects().length).map(el => all.indexOf(el))
+    return [stops[0], stops.at(-1)]
+  })
+  const walks = { forward: [], reverse: [] }
+  for (const [direction, key, end] of [['forward', next(browserName), last], ['reverse', back(browserName), first]]) {
+    for (let i = 0; i < 300; i++) {
+      await page.keyboard.press(key)
+      await settle(page)
+      const found = await page.evaluate(obscured)
+      walks[direction].push(found)
+      if (found.at === end || found.at < 0) break
+    }
+  }
+  return { ...walks, first, last }
+}
+
+// A stop is clear when its whole indicator shows between the chrome and the bottom of the window,
+// or, where it is taller than that room, when its start and the top of its indicator show.
+const unclear = stops => stops.filter(stop => stop.name && (stop.reach <= 0 || stop.above > 0.5 || (stop.fits ? stop.below > 0.5 : stop.above < -1.01)))
+  .map(({ name, above, below, fits, reach }) => name + (reach ? '' : ' (no indicator)') + (fits ? '' : ' (taller than the room)') + ' above ' + Math.round(above) + ' below ' + Math.round(below))
+
+test('every stop the keyboard reaches in either direction shows its whole indicator between the chrome and the window’s bottom', async ({ page, browserName }) => {
+  test.setTimeout(240_000)
+  // With a doubled root on both sides of the navigation's change and at 320px, then at the default size, and once in dark forced colours.
+  const light = { colorScheme: 'light', forcedColors: 'none' }
+  for (const [root, width, height, media] of [['200%', 320, 680, light], ['200%', 816, 390, light], ['200%', 817, 390, light], ['', 375, 667, light],
+    ['', 1280, 800, light], ['200%', 320, 680, { colorScheme: 'dark', forcedColors: 'active' }]]) {
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia(media)
+    const walks = await traverse(page, browserName, root)
+    const label = (root || '100%') + ' ' + width + 'x' + height + ' ' + Object.values(media).join(' ')
+    const forward = walks.forward.map(stop => stop.at)
+    const reverse = walks.reverse.map(stop => stop.at)
+    // Both walks cover every stop, in source order one way and its reverse the other, from the bar to the last control.
+    expect(forward.length, label).toBeGreaterThan(40)
+    expect(forward.every((at, i) => i === 0 || at > forward[i - 1]), label).toBe(true)
+    expect([forward[0], forward.at(-1)], label).toEqual([walks.first, walks.last])
+    expect(reverse, label).toEqual(forward.slice(0, -1).reverse())
+    expect.soft(unclear(walks.forward), label + ' forward').toEqual([])
+    expect.soft(unclear(walks.reverse), label + ' reverse').toEqual([])
+  }
+})
+
+test('the page moves for the keyboard only by what is hidden, and never for a pointer, a scrolling region or the reader', async ({ page, browserName }) => {
+  const scrollY = () => page.evaluate(() => scrollY)
+  // A control that already shows in full takes focus without moving the page.
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto(guide)
+  do await page.keyboard.press(next(browserName))
+  while (!await page.evaluate(() => !!document.activeElement.closest('main')))
+  await settle(page)
+  expect(await scrollY()).toBe(0)
+  expect(unclear([await page.evaluate(obscured)])).toEqual([])
+  // Typing in a field keeps the page where it was. Within the root's scroll padding of the top, the browser would move it to reveal the caret.
+  await page.locator('#message').evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await page.locator('#message').click()
+  const typing = await scrollY()
+  await page.keyboard.type('Hello')
+  await settle(page)
+  expect(await page.locator('#message').inputValue()).toBe('Hello')
+  expect(await scrollY()).toBe(typing)
+
+  await page.setViewportSize({ width: 816, height: 390 })
+  await page.evaluate(() => document.documentElement.style.fontSize = '200%')
+  // Place a control partly under the bar, or partly past the bottom of the window, and use it with the pointer.
+  const place = (selector, edge, by) => page.evaluate(([selector, edge, by]) => {
+    const box = document.querySelector(selector).getBoundingClientRect()
+    // The bar, and the navigation where it is a strip above the chapters.
+    const chrome = Math.max(...[...document.querySelectorAll('.bar, .nav')].map(part => part.getBoundingClientRect())
+      .filter(part => part.left < box.right && part.right > box.left).map(part => part.bottom))
+    scrollBy(0, edge === 'top' ? Math.round(box.top - chrome + by) : Math.round(box.bottom - innerHeight - by))
+    const after = document.querySelector(selector).getBoundingClientRect()
+    // The middle of the part that shows.
+    return { x: after.left + after.width / 2, y: (Math.max(after.top, chrome) + Math.min(after.bottom, innerHeight)) / 2 }
+  }, [selector, edge, by])
+  for (const [selector, edge] of [['#message', 'top'], ['#name', 'bottom'], ['#email', 'top'], ['#buttons .button.is-large', 'bottom']]) {
+    await page.evaluate(() => document.activeElement.blur())
+    const point = await place(selector, edge, 12)
+    const before = await scrollY()
+    await page.mouse.click(point.x, point.y)
+    await settle(page)
+    await settle(page)
+    // WebKit on macOS leaves a clicked button unfocused, as Safari does. Every engine focuses a field.
+    const focused = await page.evaluate(selector => document.activeElement === document.querySelector(selector), selector)
+    if (!selector.includes('button')) expect(focused, selector).toBe(true)
+    expect(await scrollY(), selector).toBe(before)
+  }
+  // Dragging a slider moves its value and not the page.
+  const slider = await place('#gap', 'bottom', 8)
+  const dragging = await scrollY()
+  await page.mouse.move(slider.x, slider.y)
+  await page.mouse.down()
+  await page.mouse.move(slider.x + 60, slider.y, { steps: 4 })
+  await page.mouse.up()
+  await settle(page)
+  expect(await page.locator('#gap').inputValue()).not.toBe('1')
+  expect(await scrollY()).toBe(dragging)
+
+  // The arrow keys scroll the table's region inside itself, and reading on leaves the focused region behind.
+  const region = page.getByRole('region', { name: 'Editions' })
+  await region.evaluate(el => el.closest('.example').querySelector('.copy').focus())
+  await page.keyboard.press(back(browserName))
+  await expect(region).toBeFocused()
+  await settle(page)
+  const steady = await scrollY()
+  // WebKit animates scrolling while the key is held. A quick press can end before the first frame.
+  const left = await region.evaluate(el => el.scrollLeft)
+  await page.keyboard.down('ArrowRight')
+  try {
+    await expect.poll(() => region.evaluate(el => el.scrollLeft)).toBeGreaterThan(left)
+  } finally {
+    await page.keyboard.up('ArrowRight')
+  }
+  await settle(page)
+  expect(await scrollY()).toBe(steady)
+  await page.evaluate(() => scrollBy(0, 300))
+  const reading = await scrollY()
+  await settle(page)
+  await settle(page)
+  expect(await scrollY()).toBe(reading)
+  await expect(region).toBeFocused()
+})
+
 test('a wide preview from a 1280px window holds a quarter beside three quarters and a half beside two neighbours', async ({ page }) => {
   for (const width of [1280, 1366, 1440, 1700]) {
     await page.setViewportSize({ width, height: 900 })
