@@ -1,4 +1,6 @@
-const { test, expect, guide } = require('./fixture.cjs')
+// The layout study as it stood at e91e726. Its page loads prototype.css, so these describe the
+// prototype's columns: four shared tracks, one stacking width and a half that stays a half.
+const { test, expect, guide } = require('../../tests/fixture.cjs')
 
 test.use({ viewport: { width: 1440, height: 900 } })
 test.beforeEach(async ({ page }) => {

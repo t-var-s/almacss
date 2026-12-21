@@ -439,7 +439,7 @@
       </section>
       <section class="chapter" id="columns">
         <h2>Columns</h2>
-        <p class="note">Columns share the available width equally. Give one column <code>is-half</code> and its neighbours share the rest. Columns stack until the row is wider than <code>max(48em, 48rem)</code>. Increasing the row’s or the page’s font size gives the text more room.</p>
+        <p class="note">Columns share their row equally. Give a column <code>is-half</code>, <code>is-one-third</code>, <code>is-two-thirds</code>, <code>is-one-quarter</code> or <code>is-three-quarters</code> and its neighbours share the rest. The row sizes its direct children, so Bulma’s <code>column</code> class is optional.</p>
         <div class="example wide">
           <div class="preview">
             <div class="columns">
@@ -448,6 +448,20 @@
               <div class="column"><div class="card card-content">Three</div></div>
             </div>
             <div class="columns">
+              <div class="column is-one-third"><div class="card card-content">One third</div></div>
+              <div class="column is-two-thirds"><div class="card card-content">Two thirds</div></div>
+            </div>
+            <div class="columns">
+              <div class="column is-one-quarter"><div class="card card-content">One quarter</div></div>
+              <div class="column"><div class="card card-content">Auto</div></div>
+              <div class="column"><div class="card card-content">Auto</div></div>
+            </div>
+          </div>
+        </div>
+        <p class="note">A column is never narrower than 12rem. One that does not fit moves to the next line, and each line shares its own width. In this 34rem row the half and one neighbour share the first line and the other neighbour takes the second.</p>
+        <div class="example wide">
+          <div class="preview">
+            <div class="columns" style="max-inline-size: 34rem">
               <div class="column is-half"><div class="card card-content">Half</div></div>
               <div class="column"><div class="card card-content">Auto</div></div>
               <div class="column"><div class="card card-content">Auto</div></div>
@@ -457,7 +471,7 @@
         <p class="note">Each nested row measures its own space. The name fields can stack while the email field stays alongside them. The outer gap is one line of the row’s text (<code>1lh</code>). The inner gap is <code>1rem</code>.</p>
         <div class="example wide">
           <div class="preview">
-            <div class="columns" style="--alma-gap: 1lh">
+            <form class="columns" style="--alma-gap: 1lh">
               <div class="column is-half">
                 <div class="columns" style="--alma-gap: 1rem">
                   <label class="column">First name<input class="input" autocomplete="given-name"></label>
@@ -465,22 +479,19 @@
                 </div>
               </div>
               <label class="column">Email address<input class="input" type="email" autocomplete="email"></label>
-            </div>
+            </form>
           </div>
         </div>
-        <p class="note">Use <code>is-multiline</code> for four shared tracks. Each column takes one track and a half takes two. Long content wraps inside its track.</p>
+        <p class="note">Set <code>--alma-column-min</code> on a row to change its minimum. A postcode needs less than 12rem, so this row takes 8rem and the quarter stays beside the street in a narrower space.</p>
         <div class="example wide">
           <div class="preview">
-            <div class="columns is-multiline" style="--alma-color: #ffe4cf">
-              <div class="column is-half"><div class="card card-content">Half</div></div>
-              <div class="column"><div class="card card-content">Three</div></div>
-              <div class="column"><div class="card card-content">Four</div></div>
-              <div class="column is-half"><div class="card card-content">A longer line of text in the same two tracks.</div></div>
-              <div class="column"><div class="card card-content">Three</div></div>
-              <div class="column"><div class="card card-content">Four</div></div>
-            </div>
+            <form class="columns" style="--alma-column-min: 8rem">
+              <label class="column is-three-quarters">Street<input class="input" autocomplete="address-line1"></label>
+              <label class="column is-one-quarter">Postcode<input class="input" autocomplete="postal-code"></label>
+            </form>
           </div>
         </div>
+        <p class="note">Each line of a row is laid out by itself, so columns on different lines do not line up. Use the <a href="#grid">grid</a> when they should. To keep a row on one line at any width, set <code>flex-wrap</code> to <code>nowrap</code> on it.</p>
       </section>
       <section class="chapter" id="grid">
         <h2>Grid</h2>
@@ -546,7 +557,7 @@
           <dt>--alma-radius</dt><dd>Corner radius of controls. Cards use twice this value.</dd>
           <dt>--alma-space</dt><dd>Block spacing, card padding and the default layout gap. Defaults to 1.5rem.</dd>
           <dt>--alma-gap</dt><dd>Space between the items of one stack, cluster, row of columns, grid or button group. Set it on that layout and use a nonnegative length. The layouts inside keep their own gap. Button groups default to 0.75rem.</dd>
-          <dt>--alma-column-min</dt><dd>Preferred minimum column width in a grid. Set it on the grid and use a positive length. Defaults to 14rem and never forces a column wider than the grid.</dd>
+          <dt>--alma-column-min</dt><dd>Preferred minimum column width in a grid or a row of columns. Set it on that grid or row and use a positive length. Defaults to 14rem in a grid and 12rem in a row, and never forces a column wider than its layout.</dd>
         </dl>
       </section>
     </main>

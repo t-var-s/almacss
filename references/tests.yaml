@@ -216,86 +216,96 @@ expectations:
       all but two items gives each 438px. A single visible item fills 900px.
       Showing the hidden items restores their original positions.
 
-  - id: columns-grid
-    title: Columns use CSS Grid
-    grounded_in: [specifications.md#layout]
-    candidate: E13
+  - id: columns-wrap
+    title: Columns are a wrapping group in source order
+    grounded_in: [specifications.md#layout, implementations.md#columns]
     status: ready
-    expectation: The columns container has a computed display value of grid.
+    expectation: >-
+      A row of columns lays out its direct children, with or without Bulma's
+      column class. A column that does not fit on a line moves to the next
+      line on its own. Each line distributes its own space, so a column alone
+      on a line fills it. Columns keep source order on screen and for the
+      keyboard, in left-to-right and right-to-left text, and nothing leaves
+      the row. Columns on different lines are not expected to line up.
 
   - id: columns-aligned-rows
-    title: Columns line up across rows
-    grounded_in: [specifications.md#layout]
+    title: Columns line up across rows in a grid
+    grounded_in: [specifications.md#layout, implementations.md#auto-fitting-grid]
     candidate: E13
     status: ready
     expectation: >-
-      In a columns container with several rows, items that occupy the same tracks
-      have the same left and right edges, even when their content differs in length.
+      In a grid with several rows, items in the same column have the same left
+      and right edges, even when their content differs in length. This is the
+      grid's promise. A row of columns makes no such promise across its lines.
 
   - id: columns-unsized-equal
-    title: Unsized columns share their row equally
-    grounded_in: [specifications.md#layout, implementations.md#column-tracks]
+    title: Unsized columns share their line equally
+    grounded_in: [specifications.md#layout, implementations.md#columns]
     status: ready
     expectation: >-
-      Above the stacking threshold, one to twelve unsized columns have
-      equal widths and fill the container including the gaps, within 1px.
+      One to twelve unsized columns that fit on one line have equal widths and
+      fill the row including the gaps, within 1px. Four fit a 900px row at the
+      default minimum and twelve fit with a smaller one. An unbroken word in
+      one column does not change the shares.
 
   - id: columns-sized-fraction
     title: Sized columns take a fraction of the row
-    grounded_in: [specifications.md#layout, implementations.md#column-tracks]
+    grounded_in: [specifications.md#layout, implementations.md#columns]
     status: ready
     expectation: >-
-      In a plain row above the stacking threshold with one to twelve visible columns
-      and one is-half, the half measures (row width minus one gap) / 2 within
-      1px, including when alone. Unsized neighbours divide the rest equally
-      after the remaining gaps. This holds for different values of --alma-gap
-      or its --alma-space fallback, any position of the half, and live hiding
-      and restoring of neighbours.
+      A column with is-one-quarter, is-one-third, is-half, is-two-thirds or
+      is-three-quarters measures (row width plus one gap) times its share,
+      minus one gap, within 1px, when at least one unsized column shares its
+      line. The unsized neighbours divide the rest equally. This holds for
+      different values of --alma-gap or its --alma-space fallback, any
+      position of the sized column, and live hiding and restoring of
+      neighbours. Sized columns whose shares add up to one row share one line,
+      including at fractional widths and gaps. With no unsized column on its
+      line a sized column grows: alone it fills the line, and two quarters
+      become two halves. A sized column is never narrower than the row's
+      minimum.
 
   - id: columns-gap-length
-    title: A half uses the same gap as its row
-    grounded_in: [implementations.md#column-tracks, implementations.md#browser-support]
+    title: A sized column uses the same gap and minimum as its row
+    grounded_in: [implementations.md#columns, implementations.md#browser-support]
     status: ready
     expectation: >-
       With property registration, a nonnegative length set through --alma-gap
       on the row resolves there. Changing the half’s font size or line height
       leaves its width unchanged for em and lh gaps. A 900px row with 16px
       text, a line height of 1.5 and a 1lh gap gives a 438px half even when
-      the half uses 24px text. Without registration, the default 1.5rem gap
-      still gives the correct split and narrow rows still stack.
+      the half uses 24px text. A minimum in em set through --alma-column-min
+      means the row's text, whatever the size of a column's own. Without
+      registration, the default 1.5rem gap and 12rem minimum still give the
+      correct split and narrow rows still wrap.
 
   - id: columns-two-halves
-    title: Two halves fill a row
-    grounded_in: [implementations.md#column-tracks]
+    title: Columns that ask for more than a row wrap
+    grounded_in: [implementations.md#columns]
     status: ready
     expectation: >-
-      In plain columns above the stacking threshold, two consecutive halves at the
-      start of a row share it equally. A third item starts below the first
-      and occupies one of two equal tracks.
+      Two consecutive halves fill a line. A third column starts below the
+      first and fills the next line. Two columns that each ask for more than
+      half the row take a line each. Nothing overflows the row.
 
-  - id: columns-multiline
-    title: Wrapped rows keep shared tracks
-    grounded_in: [specifications.md#layout, implementations.md#column-tracks]
-    status: provisional
-    expectation: >-
-      In is-multiline, items occupy shared tracks in document order. A half
-      spans two tracks. Incomplete rows leave unused tracks empty.
-    threshold: Four equal tracks above the stacking threshold.
-
-  - id: columns-stack-narrow
-    title: Each row stacks according to its own width
-    grounded_in: [specifications.md#layout, implementations.md#column-tracks]
+  - id: columns-item-minimum
+    title: A column that would be too narrow moves to the next line
+    grounded_in: [specifications.md#layout, implementations.md#columns]
     status: ready
     expectation: >-
-      Plain and multiline rows stack in document order at or below
-      max(48em, 48rem) of content width. Each column takes the full width,
-      including is-half. Above that threshold, columns sit side by side.
-      The threshold is 768px when the row and root both use 16px text.
-      Raising either font to 20px moves it to 960px. Changing the row width
-      or either font size updates the layout without a viewport resize.
-      Nested rows stack independently of their parents. Inside a flex row
-      with a fixed sidebar, columns use the remaining width and respond to
-      changes in the sidebar width.
+      An unsized column starts at the row's minimum, which is 12rem unless
+      --alma-column-min is set on the row. With a 16px root and default
+      spacing, three unsized columns share a line from 624px. At 623px two
+      share the first line and the third fills the second. Below 408px they
+      stack in document order, and in a row narrower than one minimum each
+      column takes the row's width. The minimum follows the root font size.
+      A minimum set on the row applies and one set on an ancestor does not
+      reach it. Changing the row's width updates the layout without a
+      viewport resize. A nested row decides by its own width and its own
+      minimum. Inside a flex row with a fixed sidebar the row uses the
+      remaining width. Alone in a box sized by its content the row takes a
+      width from that content and nothing leaves it. A row whose author sets flex-wrap to nowrap keeps every column
+      on one line.
 
   # Accessibility and appearance
 
@@ -317,7 +327,9 @@ expectations:
       Use the platform’s full keyboard navigation keys, including Option+Tab
       in macOS WebKit when Tab skips native buttons. Buttons activate with
       Space and text inputs accept keyboard edits. A button whose label has
-      wrapped is reached and activated the same way.
+      wrapped is reached and activated the same way. Fields in a row of
+      columns that has wrapped unevenly are reached in document order, in
+      left-to-right and right-to-left text.
 
   - id: focus-visible
     title: Focus is visible
@@ -431,9 +443,13 @@ expectations:
     grounded_in: [specifications.md#what-alma-should-feel-like]
     status: ready
     expectation: >-
-      The first version's components use Bulma's class names button, input, card,
-      columns and column. The button colour modifiers are is-primary, is-info,
-      is-success, is-warning and is-danger. Alma defines no Bulma helper classes.
+      The first version's components use Bulma's class names button, input, card
+      and columns. The button colour modifiers are is-primary, is-info,
+      is-success, is-warning and is-danger. The column sizes are is-half,
+      is-one-third, is-two-thirds, is-one-quarter and is-three-quarters.
+      Bulma's markup for a row works unchanged. Its column class is accepted
+      and not required, since a row sizes its direct children. Alma defines
+      no Bulma helper classes.
 
   - id: element-coverage
     title: Alma covers Bulma's elements

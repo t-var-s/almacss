@@ -39,6 +39,13 @@
     initial-value: 0;
   }
 
+  /* The same for the row's minimum, so an em length means the row's text. */
+  @property --_alma-column-min {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0;
+  }
+
   :root {
     color-scheme: light dark;
     --alma-font: Allo, system-ui, sans-serif;
@@ -230,7 +237,7 @@
   /* A gap or a minimum belongs to the layout that sets it. An inherited value is dropped here
      and each var() below falls back to that layout's own default. */
   :where(.stack, .cluster, .columns, .grid, .buttons) { --alma-gap: initial }
-  :where(.grid) { --alma-column-min: initial }
+  :where(.columns, .grid) { --alma-column-min: initial }
 
   /* Only the layout's direct children give up their block margins. */
   :where(:is(.stack, .cluster, .columns, .grid, .buttons) > *) {
@@ -257,38 +264,30 @@
   }
   :where(.grid > *) { min-inline-size: 0 }
 
+  /* One wrapping flex line. An item that does not fit moves to the next line on its own. */
   :where(.columns) {
     --_alma-column-gap: var(--alma-gap, var(--alma-space));
-    container: alma-columns / inline-size;
-    /* A contained row has no intrinsic width to offer a flex parent. */
-    inline-size: 100%;
-    display: grid;
+    --_alma-column-min: var(--alma-column-min, 12rem);
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--_alma-column-gap);
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(auto, 1fr);
+    /* Beside a sidebar in an author's flex row, start from the space available.
+       Left to its content, the row measures its widest words and stacks. */
+    inline-size: 100%;
   }
-  :where(.column) { min-inline-size: 0; overflow-wrap: anywhere }
-
-  /* Two halves exhaust the row. Place further items in the next pair of slots. */
-  :where(.columns:has(> .column.is-half:not([hidden]) ~ .column.is-half:not([hidden]))) {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* An unsized item starts at the row's minimum and takes any spare width. */
+  :where(.columns > *) {
+    flex: 9999 1 min(100%, var(--_alma-column-min));
+    min-inline-size: 0;
   }
-  :where(.columns.is-multiline) {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  /* Stack by default. Each row positions its own children independently. */
-  :where(.columns > *) { grid-column: 1 / -1 }
-  @container alma-columns (inline-size > max(48em, 48rem)) {
-    :where(.columns > *) { grid-column: auto }
-    :where(.columns:not(.is-multiline) > .column.is-half) {
-      /* Reserve the half before sharing free space. A lone half stays half. */
-      --_half-width: calc((100cqi - var(--_alma-column-gap)) / 2);
-      min-inline-size: var(--_half-width);
-      inline-size: var(--_half-width);
-    }
-    :where(.columns.is-multiline > .column.is-half) { grid-column: span 2 }
+  /* A sized item starts at its share of the row and is never narrower than the minimum.
+     It grows only when nothing unsized shares its line. */
+  :where(.columns > .is-one-quarter) { --_share: 1 / 4 }
+  :where(.columns > .is-one-third) { --_share: 1 / 3 }
+  :where(.columns > .is-half) { --_share: 1 / 2 }
+  :where(.columns > .is-two-thirds) { --_share: 2 / 3 }
+  :where(.columns > .is-three-quarters) { --_share: 3 / 4 }
+  :where(.columns > :is(.is-one-quarter, .is-one-third, .is-half, .is-two-thirds, .is-three-quarters)) {
+    flex: 1 1 max((100% + var(--_alma-column-gap)) * (var(--_share)) - var(--_alma-column-gap), min(100%, var(--_alma-column-min)));
   }
 }

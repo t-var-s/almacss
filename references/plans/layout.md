@@ -4,7 +4,7 @@ Updated 18 December 2026 · Prototype for review
 
 Open the [layout study](layout.html) from disk. On a wide screen, enter 720 in the width field and switch between Basic and Custom. Then try the sidebar at 960 and 1080. The browser stays the same width throughout. Each example reports its first row of item widths, excluding gaps, and flags horizontal overflow.
 
-Both versions use [Alma](../../alma.css). Basic uses multiline columns for the cards and leaves out authored tracks and spans. Custom uses the grid class for the collection and native Grid declarations for bespoke proportions and spans. The gap control works in both versions. View HTML shows the selected version. Only the controls, measurements and source views need JavaScript.
+Both versions use the [prototype stylesheet](prototype.css), a copy of alma.css at e91e726. The framework's columns became a wrapping flex line in the [fifth implementation step](css-review.md#implementation), so this page is a record of the row it studied. Basic uses multiline columns for the cards and leaves out authored tracks and spans. Custom uses the grid class for the collection and native Grid declarations for bespoke proportions and spans. The gap control works in both versions. View HTML shows the selected version. Only the controls, measurements and source views need JavaScript.
 
 ## Adopted and remaining work
 
@@ -68,6 +68,6 @@ Registering the private gap as an inherited length with [@property](https://deve
 
 ## Validation
 
-Run npm test -- layout-study for the [study checks](../../tests/layout-study.spec.cjs) or npm test for the full offline suite. The study checks run in Chromium, Firefox and WebKit. The [column checks](../../tests/layout.spec.cjs) now cover the 135 sizing cases in the main guide. The [grid checks](../../tests/grid.spec.cjs) cover the track thresholds and sparse collections there. The twelve-track and auto-fill comparisons were temporary Playwright trials.
+Run npm test -- --config references/plans/widths.config.cjs layout.spec.cjs for the [study checks](layout.spec.cjs). They moved from the established suite to the exploratory one in the fifth implementation step and describe the prototype's columns. They run in Chromium, Firefox and WebKit. The [column checks](../../tests/layout.spec.cjs) cover the framework's own row in the main guide. The [grid checks](../../tests/grid.spec.cjs) cover the track thresholds and sparse collections there. The twelve-track and auto-fill comparisons were temporary Playwright trials.
 
 When promoting a behaviour, move its useful checks to the main styleguide and record the agreement in the implementation notes and tests.yaml. Keep checks for actual edges, available width, independent nested reflow, gaps versus padding, live hiding and source order. Avoid pinning selector counts, exact button text widths or a screenshot of every possible width. The dense row is a visual warning, not a layout to preserve.

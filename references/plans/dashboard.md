@@ -150,7 +150,7 @@ No expectation or framework file changed. Review these in [tests.yaml](../tests.
 - columns-two-halves expects a third item to take one of two tracks on the next row. On a flex line an unsized third item fills that line.
 - columns-gap-length holds if the flex line uses the same registered gap.
 - columns-multiline goes with the retired modifier. bulma-class-names holds.
-- The [implementation notes](../implementations.md#column-tracks) on containment and the 100% starting width would no longer apply to a flex line.
+- The [implementation notes](../implementations.md#columns) on containment and the 100% starting width would no longer apply to a flex line.
 
 ## Reproduce and limits
 
@@ -161,3 +161,5 @@ npm test -- --config references/plans/widths.config.cjs dashboard.spec.cjs
 The [checks](dashboard.spec.cjs) ran eleven tests in each of Chromium, Firefox and WebKit and all 33 passed. They assert what every build must keep. A row that promises to stay together is all open or all stacked at every sampled width. A wrapping row leaves no line with unused space. Items stay in source order. Nothing scrolls sideways inside a page region at 320 to 1920px, in two languages and at a 200% root, with and without an app sidebar. Known failures are asserted as failures: the automatic grid losing the half, the parent recipe past two neighbours, a Grid row asked for more than its width, and containment in a content-sized box.
 
 Values are rounded CSS pixels with Allo and a 16px root unless stated. The root size is set in CSS, which is not the same as a browser font preference or zoom. The stacking totals depend on this page's wording and on an 8px sampling step. They compare rules with each other and do not predict another page.
+
+Since the fifth implementation step the study loads [prototype.css](prototype.css), a copy of the stylesheet at e91e726, because the framework's columns are now a wrapping flex line. The Grid row, the single stacking width and is-multiline that the study measures exist only in that copy.

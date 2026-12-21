@@ -103,3 +103,5 @@ At actual viewport widths of 320, 390, 824 and 1440px with 100%, 125% and 200% r
 - Should a measured text group and a single outer inset be part of Alma's first documented composition, or should Alma supply a dedicated class for either? A common example can establish the behaviour before we name it.
 
 The next questions are column stacking, grid minimum, multiline tracks, spacing and control height. Their answers depend on which outer constraints authors can rely on and which content must remain usable inside them.
+
+Since the fifth implementation step the study loads [prototype.css](prototype.css), a copy of the stylesheet at e91e726, because the framework's columns are now a wrapping flex line. The Grid row, the single stacking width and is-multiline that the study measures exist only in that copy.

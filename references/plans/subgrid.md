@@ -58,3 +58,5 @@ Keep layout choices local. Share tracks explicitly when alignment across a bound
 Start with a recipe. Consider a public option if several real compositions need the same shared axis and span, including when fields disappear, text grows and items wrap. Making shared columns the default would make the parent's internal track count part of Alma's public behaviour. The stacking question remains open.
 
 Run npm test -- --config references/plans/widths.config.cjs subgrid to repeat the [measurements](subgrid.spec.cjs). Chromium, Firefox and WebKit agreed on the arrangements and overflow in 16 cases each. Text offsets sometimes differed by a pixel. The width control caps the host within the window. The root control changes text and rem lengths, and the name labels are placeholders for studying geometry. This study does not assess real form interaction or full browser zoom.
+
+Since the fifth implementation step the study loads [prototype.css](prototype.css), a copy of the stylesheet at e91e726, because the framework's columns are now a wrapping flex line. The Grid row, the single stacking width and is-multiline that the study measures exist only in that copy.

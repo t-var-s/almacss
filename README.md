@@ -1,6 +1,6 @@
 # Alma
 
-Alma is an open-source CSS framework in early development. Inspired by [Bulma](https://github.com/jgthms/bulma), it aims to offer familiar proportions, Grid-based columns and styles you can override with plain CSS.
+Alma is an open-source CSS framework in early development. Inspired by [Bulma](https://github.com/jgthms/bulma), it aims to offer familiar proportions, columns that wrap, a grid that lines up and styles you can override with plain CSS.
 
 Open [styleguide.html](styleguide.html) directly in a browser to try the prototype. Switch colour schemes, pick a custom colour and copy the HTML beside each example. There’s no release to install yet.
 
@@ -15,13 +15,15 @@ Set --alma-color on a component or section to change its colour. The [property r
 
 For layout, use a container to centre the page, a stack to space items vertically and a cluster to wrap a row of controls. Try the [live gap control](styleguide.html#composition) to change the space between items while keeping card padding intact.
 
-For collections, put the items directly inside a div with class="grid". Try the [auto-fitting grid](styleguide.html#grid) to see how many columns fit at different widths. Set --alma-column-min to change the preferred minimum of 14rem.
+For collections, put the items directly inside a div with class="grid". Try the [auto-fitting grid](styleguide.html#grid) to see how many columns fit at different widths. Set --alma-column-min on the grid to change the preferred minimum of 14rem.
+
+For a deliberate split, put the items inside a div with class="columns". They share the row equally, and a size such as is-half or is-one-third gives one item its share. An item that would be narrower than 12rem moves to the next line. The [columns chapter](styleguide.html#columns) shows the five sizes and how to change the minimum.
 
 ## Working on Alma
 
 Alma is developed from three documents in [references](references): the specification, the [implementation notes](references/implementations.md) and the expectations in [tests.yaml](references/tests.yaml). Explorations and plans live in [references/plans](references/plans). [UPSTREAMS.yaml](UPSTREAMS.yaml) records the projects that inform Alma.
 
-Open the [layout study](references/plans/layout.html) from disk to resize eight layouts and compare ordinary columns with the auto-fitting grid, proportional tracks and a sidebar. Both versions use alma.css. The [findings](references/plans/layout.md) explain the trade-offs.
+Open the [layout study](references/plans/layout.html) from disk to resize eight layouts and compare the prototype's columns with the auto-fitting grid, proportional tracks and a sidebar. It is a record of the first prototype and uses a copy of that stylesheet. The [findings](references/plans/layout.md) explain the trade-offs, and the [review plan](references/plans/css-review.md) records what changed since.
 
 Edit the example in the styleguide and the rule in the stylesheet together. The guide derives copyable HTML from the live examples.
 

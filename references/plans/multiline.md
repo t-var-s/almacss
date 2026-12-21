@@ -56,3 +56,5 @@ Reconsider a built-in pattern if several real layouts need the same fractions, e
 ## Reproduce
 
 Run npm test -- --config references/plans/widths.config.cjs multiline.spec.cjs. The [study checks](multiline.spec.cjs) exercise 136 combinations per engine in Chromium, Firefox and WebKit. They compare position, width, row membership, visual sequence and horizontal overflow. They do not measure comprehension or assistive technology output. All choices of place names, emphasis and trial widths belong to this example.
+
+Since the fifth implementation step the study loads [prototype.css](prototype.css), a copy of the stylesheet at e91e726, because the framework's columns are now a wrapping flex line. The Grid row, the single stacking width and is-multiline that the study measures exist only in that copy.

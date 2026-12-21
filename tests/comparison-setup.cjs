@@ -38,8 +38,8 @@ module.exports = async function prepareComparison() {
     const page = await browser.newPage({ javaScriptEnabled: false })
     await page.goto(pathToFileURL(join(root, 'styleguide.html')).href)
     const examples = await page.evaluate(() => {
-      // Compare defaults. The guide deliberately customises a card and a
-      // multiline row to teach local overrides, which Bulma would ignore.
+      // Compare defaults. The guide deliberately customises a card and some
+      // rows of columns to teach local overrides, which Bulma would ignore.
       for (const element of document.querySelectorAll('#cards [style], #columns [style]')) {
         for (const key of [...element.style]) {
           if (key.startsWith('--alma-')) element.style.removeProperty(key)
