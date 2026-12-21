@@ -55,11 +55,18 @@ When revisiting a component, check [MDN’s guide to numeric data types](https:/
 
 Review the relevant MDN feature pages when starting a new exploration and before a release. Check the specific syntax and compatibility data, then verify the behaviour in the styleguide. Record findings that affect a decision alongside the example or implementation notes.
 
-The specification limits the core to features that are Baseline widely available when a version is released. Derive the minimum Chromium, Firefox and Safari versions from that rule at each release and record them alongside the browser tests, rather than fixing them in advance. Any feature outside the rule needs a fallback that keeps the page usable and readable.
+The [specification](specifications.md) targets Baseline newly available features, with fallbacks for core functionality. That gives two rules.
 
-Run npm run compatibility after changing alma.css and before a release. The [Stylelint configuration](../stylelint.config.mjs) uses [stylelint-plugin-use-baseline](https://github.com/ryo-manba/stylelint-plugin-use-baseline) at the widely available level. The command checks only the distributed stylesheet. The rule reports warnings so an intentional enhancement can stay while its fallback is reviewed.
+- **Whatever can be made to work with Baseline widely available features is core, and has to work with them.** The test is feasibility, not importance. A newer feature may improve something core as an enhancement. It then needs a fallback that keeps the page usable and readable, as the colour paths without contrast-color() are.
+- **Whatever cannot be made to work that way is not core.** It is supported where the features it needs are newly available and gets no fallback below that. A modal that opens without script is the owner's example. The styleguide makes the distinction clear: an element outside the core says so in its chapter and names the feature it needs.
 
-For each warning, check the exact syntax on MDN. For an enhancement, test the fallback with the feature disabled and document it here. Review any guard flagged as redundant against the release browser targets before removing it. A clean report covers only the syntax recognised by the pinned plugin. Recheck the plugin’s data when preparing a release.
+Layout is core, because Grid and Flexbox can always produce a working layout. So a layout cannot rely on a newer feature, however fundamental that feature could become. The sibling functions are the owner's example. [sibling-count()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/sibling-count) and sibling-index() could shape how a row or a gallery divides its space, and until they are widely available Alma may use them only to enhance a layout that already works without them.
+
+Which side an element falls on is judged at each release, since features become widely available over time. Nothing in Alma today is outside the core. Nothing uses a feature that is not yet newly available, unless the page works fully without it. Derive two sets of minimum Chromium, Firefox and Safari versions at each release, one for core functionality and one for everything, and record them alongside the browser tests rather than fixing them in advance.
+
+Run npm run compatibility after changing alma.css and before a release. The [Stylelint configuration](../stylelint.config.mjs) uses [stylelint-plugin-use-baseline](https://github.com/ryo-manba/stylelint-plugin-use-baseline) at the widely available level. The command checks only the distributed stylesheet. The rule reports warnings so an intentional use of a newer feature can stay while it is reviewed.
+
+For each warning, check the exact syntax on MDN and decide which rule applies. Ask first whether the same result can be had with widely available features. If it can, the feature is an enhancement: test the fallback with the feature disabled and document it here. If it cannot, the element is outside the core: confirm the feature is newly available, record the dependency here and mark the element in the styleguide. Review any guard flagged as redundant against the release browser targets before removing it. A clean report covers only the syntax recognised by the pinned plugin. Recheck the plugin’s data when preparing a release.
 
 The first audit with stylelint-plugin-use-baseline 1.5.0 on 17 December 2026 produced two warnings. Keep both visible for release review.
 
@@ -98,9 +105,50 @@ The core stylesheet names Allo at the head of the sans-serif stack and loads no 
 
 ## Cross-browser normalisation
 
-The reset includes the box model, body margin and selected form rules from [modern-normalize](https://github.com/sindresorhus/modern-normalize), with its MIT notice and an [upstream record](../UPSTREAMS.yaml). Alma supplies the font stack and line height.
+The reset includes the box model, body margin and form typography from [modern-normalize](https://github.com/sindresorhus/modern-normalize), with its MIT notice and an [upstream record](../UPSTREAMS.yaml). Alma supplies the font stack and line height. The typography rule covers button, input, optgroup, select and textarea, as upstream does. With only buttons and inputs covered, a select stayed at 13.3px in Chromium and Firefox and 11px in WebKit while the page's text was 32px.
 
-All three engines gave the unclassed text input a 16px font and 24px line height on the test machine. Native padding was 1px by 2px in Chromium and Firefox and 4px by 8px in WebKit. Their borders also differed. Test the properties Alma sets on plain elements. Reserve strict control geometry for the input and button classes. Revisit individual normalisation rules when the guide covers more native controls.
+All three engines gave the unclassed text input a 16px font and 24px line height on the test machine. Native padding was 1px by 2px in Chromium and Firefox and 4px by 8px in WebKit. Their borders also differed. Browsers keep their own line height on a select, so only its font family and size follow the page. Test the properties Alma sets on plain elements. Reserve strict control geometry for the input and button classes. Revisit individual normalisation rules when the guide covers more native controls.
+
+### Ordinary elements in a narrow container
+
+Two rules in the reset are Alma's own. Images and video take a maximum inline size of 100% and an automatic block size, so an image keeps the proportions of its width and height attributes as it shrinks. Inputs, selects and textareas take the same maximum. Both use :where(), so any author rule replaces them.
+
+- Before these rules a 640px image scrolled a 320px page by 320px in all three engines. With a 200% root a plain text field ran 23 to 124px past the same page.
+- With a 32px font preference the [guide's plain field](../styleguide.html#html) left its preview by 130px in Firefox and 22px in Chromium at a 1031px viewport. It now fits at every measured width in both.
+- The cap follows the container. A field in an author's flex row can still be held wide by its neighbours unless the row lets it shrink.
+
+### Long words
+
+The body sets overflow-wrap to break-word, which every element inherits. A word breaks only when it cannot fit on a line by itself. At 320px an unbroken key used to run 127px past the viewport in a paragraph and 167px in a list. The [accessibility study](plans/access.md#fourth-finding--a-long-word-needs-a-rule-on-all-text) compares the alternatives.
+
+- The value [anywhere also lowers an element's smallest width](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow-wrap). Applied to all text it stopped every overflow and split ordinary words in a table whose columns had shrunk to between 33 and 52px.
+- With break-word a table or an author's own flex row can still be pushed wide by one long word. Put a wide table in a labelled region that scrolls and can take keyboard focus, as the [guide's example](../styleguide.html#html) does. That example sets overflow in a style attribute because Alma has no class for it yet.
+- Headings, cards and the direct children of layouts keep anywhere. There it also lets a layout item shrink below its longest word.
+
+## Element coverage
+
+The [specification](specifications.md#first-version) asks for element coverage close to Bulma's. For now that means [Bulma's elements](https://github.com/jgthms/bulma/tree/c5cd04baf0258cfcc77b4e8610488a0d439effa2/sass/elements) at the commit in the [upstream record](../UPSTREAMS.yaml). Its other form controls, components and layouts are outside this scope, except where the specification asks for them by another route, as it does for [interactions without JavaScript](#interactions-without-javascript). Close does not mean identical. An element counts as covered when Alma offers the same thing under Bulma's class name, or styles the plain HTML that the class exists to style in Bulma.
+
+- **Covered by a class.** button.
+- **Covered on plain HTML.** Bulma resets every element and restores typography through title, block and content. Alma styles headings, paragraph spacing, links and code without a class, so it needs none of the three. Lists, quotations and figures have no rule yet. The text group planned as prose sets a reading measure and is not Bulma's content.
+- **Partly covered.** image. The reset keeps an image inside its container. Bulma's fixed sizes and ratios have no equivalent.
+- **Missing.** box, delete, icon, loader, notification, progress, table and tag. A table brings Bulma's table-container with it, for the [scrolling region](#long-words) the guide writes by hand today.
+
+Each missing element goes through the styleguide first, like any other change. Leaving one out is a decision to record here with its reason. The [review plan](plans/css-review.md#open-with-no-step-yet) tracks which are scheduled.
+
+### Interactions without JavaScript
+
+The [specification](specifications.md#interactions-without-javascript) asks separately for interface elements whose interaction needs no script, and names accordions, modals, close buttons, popovers, carousels and masonries. The list is open. This scope stands beside Bulma's elements and reaches into Bulma's components.
+
+- **Accordion.** The details element, with the name attribute for a group where one item is open at a time. Bulma has no equivalent, so the name is Alma's to choose.
+- **Modal.** The [dialog element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog) and its backdrop, opened by a button through the [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_Commands_API). Bulma's modal needs a script to add is-active, so only the class name carries over.
+- **Close button.** Bulma's delete, which is also one of the missing elements above. One piece of work serves both scopes.
+- **Popover.** The [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API), opened by popovertarget. Bulma's dropdown is the nearest component.
+- **Carousel and masonry.** Bulma has neither. Nothing has been tried for either.
+
+The [support policy](#browser-support) sorts each one by whether widely available features can make it work. An accordion can, since the details element is enough, so it is core and the name attribute only enhances it. A modal that opens without script cannot, since it depends on the command button, so it is outside the core and the styleguide says so. Sort the popover, the carousel and the masonry layout the same way when each is built, against the support data of that day.
+
+Nothing here is built. No rule in the stylesheet styles a dialog, a popover or a details element yet, and the guide has no example of one. The remaining questions are in the [review plan](plans/css-review.md#open-with-no-step-yet).
 
 ## Styleguide tooling
 
@@ -157,7 +205,7 @@ The [specification](specifications.md#building-your-own-alma-with-an-agent) call
 
 Playwright Test runs the [browser suite](../tests) against the file on disk. The first run used Chromium 160.0.8195.19, Firefox 162.0 and WebKit 27.2 on macOS. The [lockfile](../package-lock.json) pins the Playwright build available with those browsers. Use the same version locally or through the managed CLI. The framework has no runtime dependency on the runner.
 
-- Run npm test on each change. Keep checks for overrides, colour scope, text contrast in all three paths, keyboard operation, control sizing, column widths and alignment, source portability and guide isolation. Check that equal columns fill the row. Equality alone would pass a row of five tiny tracks with most of the container empty.
+- Run npm test on each change. Keep checks for overrides, colour scope, text contrast in all three paths, keyboard operation, control sizing, plain elements and long words in a narrow container, column widths and alignment, source portability and guide isolation. Check that equal columns fill the row. Equality alone would pass a row of five tiny tracks with most of the container empty.
 - Run npm run compare for release work and geometry changes. The [comparison test](../tests/geometry.spec.cjs) uses the same pinned Bulma 1.0.4 and Allo Friendly as the visual comparison. It reuses the guide’s button, input and two rows of cards. Compare visible card edges, spacing and control dimensions within 1px. Bulma uses padded column wrappers and negative margins where Alma uses Grid gaps. Requiring identical wrapper padding would reject the same visible result. All three engines passed this comparison.
 - Review the full guide for visual quality. Check minimum browser versions, stylesheet size and optional font delivery before release. Validate the agent skill separately in a consumer project. These are separate from routine component checks.
 

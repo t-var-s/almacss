@@ -123,10 +123,13 @@ test('guide styles do not leak into copyable examples', async ({ page }) => {
 
 test('normalisation, control heights and reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  for (const selector of ['#html .preview button', '#name']) {
-    const native = page.locator(selector)
+  const family = await page.locator('body').evaluate(body => getComputedStyle(body).fontFamily)
+  for (const selector of ['#html .preview button', '#name', '#city', '#city option', '#message']) {
+    const native = page.locator(selector).first()
+    await expect(native).toHaveCSS('font-family', family)
     await expect(native).toHaveCSS('font-size', '16px')
-    await expect(native).toHaveCSS('line-height', '24px')
+    // Browsers keep their own line height on a select and its options.
+    if (!selector.startsWith('#city')) await expect(native).toHaveCSS('line-height', '24px')
     await expect(native).toHaveCSS('box-sizing', 'border-box')
     await expect(native).toHaveCSS('margin-top', '0px')
   }
@@ -137,6 +140,42 @@ test('normalisation, control heights and reduced motion', async ({ page }) => {
     }
   }
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+})
+
+test('ordinary elements and long words stay inside their container', async ({ page }) => {
+  for (const root of ['100%', '200%']) for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    const found = await page.evaluate(root => {
+      document.documentElement.style.fontSize = root
+      const outside = []
+      for (const preview of document.querySelectorAll('#html .preview')) {
+        const style = getComputedStyle(preview)
+        const box = preview.getBoundingClientRect()
+        const [start, end] = [box.left + parseFloat(style.paddingLeft), box.right - parseFloat(style.paddingRight)]
+        for (const element of preview.querySelectorAll('*')) {
+          // A table or a code listing scrolls inside its own box. The box itself has to fit.
+          let scrolls = false
+          for (let parent = element.parentElement; parent !== preview; parent = parent.parentElement) {
+            scrolls ||= getComputedStyle(parent).overflowX !== 'visible'
+          }
+          if (scrolls || !element.getClientRects().length) continue
+          const item = element.getBoundingClientRect()
+          if (item.left < start - 0.5 || item.right > end + 0.5) outside.push(element.tagName + ' ' + Math.round(item.right - end))
+        }
+        // Text that runs past its own box widens the preview's scrolling area.
+        if (preview.scrollWidth > preview.clientWidth) outside.push('text ' + (preview.scrollWidth - preview.clientWidth))
+      }
+      const region = document.querySelector('#html [role=region]')
+      return { outside, page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        table: region.scrollWidth > region.clientWidth, image: document.querySelector('#html img').getBoundingClientRect().width }
+    }, root)
+    const label = root + ' ' + width
+    expect(found.outside, label).toEqual([])
+    expect(found.page, label).toBe(0)
+    // The image is 960px wide by its attributes and the table holds two unbroken words.
+    expect(found.image, label).toBeLessThan(960)
+    expect(found.table, label).toBe(true)
+  }
 })
 
 test('mobile navigation reaches each example and the source link opens Alma', async ({ page }) => {

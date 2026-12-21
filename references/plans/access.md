@@ -186,4 +186,6 @@ Ratios are WCAG 2 contrast ratios from colours the browser resolved through a ca
 
 The two older colour paths are restated in the study so a reader can switch them. The checks confirm they paint what the stylesheet paints with the newer rules removed. Running current browsers this way exercises the older CSS. It does not test an older browser.
 
+Since the first implementation step the study pages load [prototype.css](prototype.css), a copy of the stylesheet at e91e726, because the framework has adopted the remedies for long words and ordinary elements. The check on the guide's reflow opens the live guide and now asserts that the overflow is gone.
+
 The remedies are unlayered rules in a study page. Inside Alma's layers the same declarations meet different competition, most plainly a halo against a component's own shadow. Each needs checking again where it finally lives.

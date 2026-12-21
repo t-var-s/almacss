@@ -46,5 +46,5 @@ sources:
       - Cross-browser normalisation for the alma.reset layer
     imported:
       - "alma.css, alma.reset: border-box sizing and body margin"
-      - "alma.css, alma.reset: button and input typography and margin, adapted for Alma's line height"
+      - "alma.css, alma.reset: button, input, optgroup, select and textarea typography and margin, adapted for Alma's line height"
       - "alma.css, alma.reset: MIT licence and copyright notices"

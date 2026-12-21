@@ -10,7 +10,8 @@ const { tmpdir } = require('node:os')
 const { pathToFileURL } = require('node:url')
 
 const url = (file, query = '') => pathToFileURL(join(__dirname, file)).href + (query ? '?' + query : '')
-const css = readFileSync(join(__dirname, '../../alma.css'), 'utf8')
+// The study pages load the reviewed prototype, so these findings stay reproducible as the framework changes.
+const css = readFileSync(join(__dirname, 'prototype.css'), 'utf8')
 const log = (browserName, topic, row) => console.log(JSON.stringify({ browserName, topic, ...row }))
 const nextKey = browserName => browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
 
@@ -646,10 +647,14 @@ test('the guide with a 32px font preference, and the smallest changes that let i
           text: { button: sizes('#buttons .button'), nav: sizes('.nav a'), note: sizes('.note'), source: sizes('.source pre') } }
       })
       log(browserName, 'guide reflow', { trial: name, width, ...row })
-      // Reproduced. Example text follows the reader, the guide's own text does not, and the plain field leaves its preview.
+      // Reproduced. Example text follows the reader and the guide's own text does not.
       if (name === 'prototype') expect(row.text).toEqual({ button: 32, nav: width > 800 ? 15 : 14, note: 15, source: 13 })
-      if (name === 'prototype' && width === 1031) { expect(row.panes).toBe(2); expect(row.past).toBeGreaterThan(0) }
-      if (name === 'both') { expect(row.past, 'both' + width).toBe(0); expect(row.scroll, 'both' + width).toBe(0) }
+      if (name === 'prototype' && width === 1031) expect(row.panes).toBe(2)
+      // This test opens the live guide. Until 20 December 2026 the plain field left its preview at 1031px, by 130px
+      // in Firefox and 22px in Chromium, and the page scrolled at 320px. The first implementation step capped
+      // fields in the reset, so every trial now fits, the unchanged guide included.
+      expect(row.past, name + width).toBe(0)
+      expect(row.scroll, name + width).toBe(0)
     }
     await context.close()
   })

@@ -17,12 +17,16 @@
   */
   *, ::before, ::after { box-sizing: border-box }
   body { margin: 0 }
-  button, input {
+  button, input, optgroup, select, textarea {
     font-family: inherit;
     font-size: 100%;
     line-height: inherit;
     margin: 0;
   }
+
+  /* Alma's own. Ordinary elements stay within their container. */
+  :where(img, video) { max-inline-size: 100%; block-size: auto }
+  :where(input, select, textarea) { max-inline-size: 100% }
 
   [hidden]:not([hidden="until-found"]) { display: none !important }
 }
@@ -59,6 +63,8 @@
     background: var(--alma-page);
     color: var(--alma-text);
     font: 1rem/1.5 var(--alma-font);
+    /* A word breaks only when it cannot fit on a line by itself. */
+    overflow-wrap: break-word;
   }
 
   :where(h1, h2, h3, h4, h5, h6, p, pre) { margin: 0 }

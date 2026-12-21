@@ -3,7 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Accessibility and robustness · Alma studies</title>
-<link rel="stylesheet" href="../../alma.css">
+<!-- The reviewed prototype, kept as it was. The framework has since adopted some of these remedies. -->
+<link rel="stylesheet" href="prototype.css">
 <style>
   @font-face {
     font-family: Allo;
@@ -129,7 +130,7 @@
   }
 
   /* 5 · The three colour paths, restated so a reader can switch them without the stylesheet's source.
-     The checks compare these with the real rules removed from alma.css. */
+     The checks compare these with the real rules removed from the prototype. */
   [data-path="fallback"] :where(.button, .input, .card) { --_background: color-mix(in srgb-linear, var(--_paint) 80%, white); --_text: black }
   [data-path="fallback"] :where(.button) { --_text: color-mix(in oklab, var(--_background) 25%, black) }
   [data-path="bw"] :where(.button) { --_text: contrast-color(var(--_paint)) }

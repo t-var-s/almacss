@@ -1,0 +1,258 @@
+/* The prototype reviewed by the CSS review: alma.css at e91e726, before any implementation step.
+   The accessibility study measures what this stylesheet did, so its findings stay reproducible
+   as the framework changes. Do not edit. */
+/*! Alma | MIT License | Copyright (c) 2026 Alma contributors */
+@layer alma.reset, alma.tokens, alma.base, alma.components, alma.utilities;
+
+@layer alma.reset {
+  /*! Selected rules from modern-normalize 3.0.1
+  MIT License
+
+  Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+  Copyright (c) Jonathan Neal
+  Copyright (c) Nicolas Gallagher
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+  */
+  *, ::before, ::after { box-sizing: border-box }
+  body { margin: 0 }
+  button, input {
+    font-family: inherit;
+    font-size: 100%;
+    line-height: inherit;
+    margin: 0;
+  }
+
+  [hidden]:not([hidden="until-found"]) { display: none !important }
+}
+
+@layer alma.tokens {
+  /* Resolve relative lengths on the row before its children inherit the gap. */
+  @property --_alma-column-gap {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  :root {
+    color-scheme: light dark;
+    --alma-font: Allo, system-ui, sans-serif;
+    --alma-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+    --alma-page: light-dark(white, oklch(20% 0.012 266));
+    --alma-text: light-dark(oklch(26% 0.018 266), oklch(94% 0.008 266));
+    --alma-surface: light-dark(white, oklch(26% 0.018 266));
+    --alma-border: light-dark(oklch(79% 0.016 266), oklch(54% 0.022 266));
+    --alma-focus: light-dark(#3453ce, #abc4ff);
+    --alma-primary: oklch(68% 0.17 248);
+    --alma-info: oklch(81% 0.11 229);
+    --alma-success: oklch(76% 0.15 155);
+    --alma-warning: oklch(85% 0.16 86);
+    --alma-danger: oklch(69% 0.19 17);
+    --alma-radius: 0.375rem;
+    --alma-space: 1.5rem;
+  }
+}
+
+@layer alma.base {
+  body {
+    background: var(--alma-page);
+    color: var(--alma-text);
+    font: 1rem/1.5 var(--alma-font);
+  }
+
+  :where(h1, h2, h3, h4, h5, h6, p, pre) { margin: 0 }
+  :where(h1, h2, h3, h4, h5, h6) {
+    overflow-wrap: anywhere;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+  h1 { font-size: 3rem }
+  h2 { font-size: 2.5rem }
+  h3 { font-size: 2rem }
+  h4 { font-size: 1.5rem }
+  h5 { font-size: 1.25rem }
+  h6 { font-size: 1rem }
+  :where(:is(p, pre, .card, .columns):not(:last-child)) { margin-block-end: var(--alma-space) }
+  :where(:is(h1, h2, h3, h4, h5, h6):not(:last-child)) { margin-block-end: 0.5em }
+  a {
+    color: var(--alma-focus);
+    text-underline-offset: 0.16em;
+  }
+  :where(code, pre) { font-family: var(--alma-mono) }
+  :where(:not(pre) > code) {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    padding: 0.12em 0.32em;
+    border-radius: 0.25em;
+    font-size: 0.9em;
+  }
+  pre { overflow: auto }
+  ::placeholder { color: inherit; opacity: 1; font-style: italic }
+  :focus-visible { outline: 3px solid var(--alma-focus); outline-offset: 3px }
+}
+
+@layer alma.components {
+  :where(.button, .input, .card) {
+    --_variant: var(--alma-surface);
+    --_paint: var(--alma-color, var(--_variant));
+
+    /* Reserve enough luminance for dark text even on pure black. */
+    --_background: color-mix(in srgb-linear, var(--_paint) 80%, white);
+    --_text: black;
+    background-color: var(--_background);
+    color: var(--alma-color-text, var(--_text));
+  }
+  :where(.button) {
+    --_text: color-mix(in oklab, var(--_background) 25%, black);
+  }
+  @supports (color: contrast-color(red)) {
+    :where(.button, .input, .card) {
+      --_background: var(--_paint);
+      --_text: contrast-color(var(--_paint));
+    }
+    @supports (color: color(from red srgb-linear round(up, r, 1) g b)) {
+      :where(.button) {
+        /* Below the black/white contrast crossover, use white. Above it,
+           ease in the tint only as the background gains contrast headroom.
+           Mixing 25% of a colour into black in OKLab scales linear RGB by 0.25³. */
+        --_y: calc(0.2126 * r + 0.7152 * g + 0.0722 * b);
+        --_white: round(up, 0.179 - var(--_y), 1);
+        --_tint: clamp(0, (var(--_y) - 0.182) * 2, 1 / 64);
+        --_text: color(from var(--_paint) srgb-linear
+          calc(var(--_white) + r * var(--_tint))
+          calc(var(--_white) + g * var(--_tint))
+          calc(var(--_white) + b * var(--_tint)));
+      }
+    }
+  }
+
+  :where(.button, .input) {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: top;
+    font: 1rem/1.5 var(--alma-font);
+    height: 2.5em;
+    padding: calc(0.5em - 1px) calc(0.75em - 1px);
+    border: 1px solid var(--alma-border);
+    border-radius: var(--alma-radius);
+  }
+  :where(.input) {
+    width: 100%;
+    min-width: 0;
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 6%);
+  }
+  :where(.input:focus) { border-color: var(--alma-focus) }
+  :where(.button) {
+    justify-content: center;
+    font-weight: 500;
+    padding-inline: calc(1em - 1px);
+    cursor: pointer;
+    white-space: nowrap;
+    text-decoration: none;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+  }
+  :where(.button.is-primary) { --_variant: var(--alma-primary) }
+  :where(.button.is-info) { --_variant: var(--alma-info) }
+  :where(.button.is-success) { --_variant: var(--alma-success) }
+  :where(.button.is-warning) { --_variant: var(--alma-warning) }
+  :where(.button.is-danger) { --_variant: var(--alma-danger) }
+  :where(.button:is(.is-primary, .is-info, .is-success, .is-warning, .is-danger)) {
+    border-color: transparent;
+  }
+
+  :where(.button, .input):where(.is-small) { font-size: 0.75rem }
+  :where(.button, .input):where(.is-medium) { font-size: 1.25rem }
+  :where(.button, .input):where(.is-large) { font-size: 1.5rem }
+
+  :where(.button, .input):where(:hover:not(:disabled)) {
+    --_paint: color-mix(in oklab, var(--alma-color, var(--_variant)), light-dark(black, white) 6%);
+    border-color: color-mix(in srgb, currentColor 36%, transparent);
+  }
+  :where(.button, .input):where(:active:not(:disabled)) {
+    --_paint: color-mix(in oklab, var(--alma-color, var(--_variant)), light-dark(black, white) 12%);
+  }
+  :where(.button:disabled, .input:disabled) {
+    cursor: not-allowed;
+    border-style: dashed;
+    box-shadow: none;
+  }
+
+  :where(.card) {
+    max-width: 100%;
+    border-radius: calc(2 * var(--alma-radius));
+    box-shadow: 0 0 0 1px rgb(120 125 135 / 16%), 0 0.5em 1em -0.125em rgb(10 10 10 / 10%);
+    overflow-wrap: anywhere;
+  }
+  :where(.card-content) { padding: var(--alma-space) }
+
+  :where(.container) {
+    inline-size: 100%;
+    max-inline-size: 60rem;
+    margin-inline: auto;
+  }
+
+  /* Only the layout's direct children give up their block margins. */
+  :where(:is(.stack, .cluster, .columns, .grid, .buttons) > *) {
+    margin-block: 0;
+    overflow-wrap: anywhere;
+  }
+  :where(.stack, .cluster, .grid) { gap: var(--alma-gap, var(--alma-space)) }
+  :where(.stack) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  :where(.cluster, .buttons) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  :where(.cluster > .input) { flex: 1 1 14rem }
+  :where(.buttons) { gap: var(--alma-gap, 0.75rem) }
+
+  :where(.grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--alma-column-min, 14rem)), 1fr));
+  }
+  :where(.grid > *) { min-inline-size: 0 }
+
+  :where(.columns) {
+    --_alma-column-gap: var(--alma-gap, var(--alma-space));
+    container: alma-columns / inline-size;
+    /* A contained row has no intrinsic width to offer a flex parent. */
+    inline-size: 100%;
+    display: grid;
+    gap: var(--_alma-column-gap);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(auto, 1fr);
+  }
+  :where(.column) { min-inline-size: 0; overflow-wrap: anywhere }
+
+  /* Two halves exhaust the row. Place further items in the next pair of slots. */
+  :where(.columns:has(> .column.is-half:not([hidden]) ~ .column.is-half:not([hidden]))) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :where(.columns.is-multiline) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* Stack by default. Each row positions its own children independently. */
+  :where(.columns > *) { grid-column: 1 / -1 }
+  @container alma-columns (inline-size > max(48em, 48rem)) {
+    :where(.columns > *) { grid-column: auto }
+    :where(.columns:not(.is-multiline) > .column.is-half) {
+      /* Reserve the half before sharing free space. A lone half stays half. */
+      --_half-width: calc((100cqi - var(--_alma-column-gap)) / 2);
+      min-inline-size: var(--_half-width);
+      inline-size: var(--_half-width);
+    }
+    :where(.columns.is-multiline > .column.is-half) { grid-column: span 2 }
+  }
+}
