@@ -1,6 +1,6 @@
 # Alma
 
-Alma is a modern no-build CSS framework for people who want to start with familiar, well-proportioned controls and layouts that they can override as needed. With an LLM agent, Alma also becomes a starting point for building your own CSS framework. 
+Alma is a modern no-build CSS framework for people who want to start with familiar, well-proportioned controls and layouts that they can override as needed. With an LLM agent, Alma also becomes a starting point for building your own CSS framework. It targets baseline newly available features with fallbacks for core functionality.
 
 ## What Alma should feel like
 
