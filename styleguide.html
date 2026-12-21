@@ -212,7 +212,7 @@
       .source-link span { display: none }
     }
   </style>
-  <!-- Author CSS for the recipes in the Page and Columns chapters. The guide lists each rule set beside its example's HTML. -->
+  <!-- Author CSS for the recipes in the Page, Columns and Grid chapters. The guide lists each rule set beside its example's HTML. -->
   <style data-recipe="masthead">
     .masthead { padding-block: 1em }
     @media screen {
@@ -243,6 +243,10 @@
       .trip-days { grid-template-columns: repeat(4, minmax(0, 1fr)) }
       .trip-half { grid-column: span 2 }
     }
+  </style>
+  <style data-recipe="results">
+    /* Empty tracks stay, so a lone result keeps its width. */
+    .results { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--alma-column-min, 14rem)), 1fr)) }
   </style>
 </head>
 <body id="top" class="page">
@@ -702,6 +706,7 @@
           <p>Use <code>grid</code> for a collection. It fits as many equal columns as the available width allows. Each column starts at 14rem and can shrink to fit a narrower space.</p>
           <p>Resize the preview or change <code>--alma-column-min</code>. Watch how the last row stays aligned with the first.</p>
         </div>
+        <h3 id="grid-fit">Fit cards to the available space</h3>
         <div class="grid-controls">
           <div class="spacing">
             <label for="grid-width">Preview width</label>
@@ -736,6 +741,19 @@
               <article class="card card-content" style="--alma-color: #c5e5ff">
                 <h4>Faro</h4>
                 <p>Walk along the lagoon.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+        <h3 id="grid-filtered">Keep the width of filtered results</h3>
+        <p class="note prose">The grid uses <code>auto-fit</code>, which collapses empty tracks so a lone card fills the row. For search or filtered results, a class of your own with <code>auto-fill</code> keeps those tracks, so each result keeps its width.</p>
+        <div class="example wide" data-recipe="results">
+          <div class="preview">
+            <p>One destination matches “ferry”.</p>
+            <div class="grid results">
+              <article class="card card-content" style="--alma-color: #ffdbbd">
+                <h4>Lisbon</h4>
+                <p>Take the ferry across the Tagus.</p>
               </article>
             </div>
           </div>
@@ -847,7 +865,7 @@
       showSource(preview)
     }
 
-    const gridPreview = document.querySelector('#grid .preview')
+    const gridPreview = document.querySelector('#grid .example:not([data-recipe]) > .preview')
     const gridWidth = document.querySelector('#grid-width')
     // Resize the frame only. Its measurement stays out of the copied HTML.
     let requestedWidth = Infinity

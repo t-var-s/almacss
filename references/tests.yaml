@@ -267,6 +267,34 @@ expectations:
       all but two items gives each 438px. A single visible item fills 900px.
       Showing the hidden items restores their original positions.
 
+  - id: grid-filtered-results
+    title: A filtered collection can keep the width of its results
+    grounded_in: [specifications.md#layout, specifications.md#styleguide, implementations.md#filtered-results-that-keep-their-width]
+    status: provisional
+    expectation: >-
+      The Grid chapter has an h3 before the slider example and another
+      before a closing recipe, so no heading in it skips a level. The
+      recipe's one result is the same card as the first card of the slider
+      example and, at a 1280px window with the controls untouched, starts
+      at the same place and is as wide within 0.1px. Only the width is
+      kept. Height follows the card's content and its row. The recipe lists
+      HTML and author CSS separately for copying. The CSS adds a single
+      site-specific class. One visible result starts where the
+      first card of a fully occupied grid starts and is as wide, within
+      0.1px, whether its neighbours are shown, hidden or removed. This holds
+      at 160, 320, 471, 472, 719, 720, 1392 and 3392px, in both directions,
+      with long translated text, in both schemes, with scripting off, at a
+      larger root size and with a minimum and gap set on the grid. A
+      minimum or gap set on the root does not reach it. Below the minimum
+      one track takes the whole width. A grid nested inside a result keeps
+      auto-fit, so its single item takes its whole width, including with a
+      4rem minimum where auto-fill would leave empty tracks. The default
+      grid still lets a lone card fill its row. The sliders leave the
+      recipe and its listings unchanged.
+    threshold: >-
+      With a 16px root and default spacing, one track up to 471px, two from
+      472px, three from 720px and thirteen 238.77px tracks at 3392px.
+
   - id: columns-wrap
     title: Columns are a wrapping group in source order
     grounded_in: [specifications.md#layout, implementations.md#columns]

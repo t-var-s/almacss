@@ -256,7 +256,7 @@ const layout = () => {
   const box = el => el.getBoundingClientRect()
   return { sidebar: getComputedStyle(document.querySelector('.shell')).display === 'grid',
     chapter: box(document.querySelector('#buttons')).width / parseFloat(getComputedStyle(document.documentElement).fontSize),
-    cards: getComputedStyle(document.querySelector('#grid .preview .grid')).gridTemplateColumns.split(' ').length,
+    cards: getComputedStyle(document.querySelector('#grid > .example:not([data-recipe]) > .preview > .grid')).gridTemplateColumns.split(' ').length,
     examples: [...document.querySelectorAll('.example')].map(example => {
       // A recipe has two sources, its HTML and then its author CSS.
       const [preview, sources] = [example.querySelector(':scope > .preview'), [...example.querySelectorAll(':scope > .source')]]

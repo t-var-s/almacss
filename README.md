@@ -20,7 +20,7 @@ Set --alma-color on a component or section to change its colour. The [property r
 
 Inside a page, use a stack to space items vertically, a cluster to wrap a row of controls and a container to centre a narrower block. Try the [live gap control](styleguide.html#composition) to change the space between items while keeping card padding intact.
 
-For collections, put the items directly inside a div with class="grid". Try the [auto-fitting grid](styleguide.html#grid) to see how many columns fit at different widths. Set --alma-column-min on the grid to change the preferred minimum of 14rem.
+For collections, put the items directly inside a div with class="grid". Try the [auto-fitting grid](styleguide.html#grid) to see how many columns fit at different widths. Set --alma-column-min on the grid to change the preferred minimum of 14rem. A lone card fills the row. When a search or filter should keep results the same width, copy the [filtered results recipe](styleguide.html#grid-filtered).
 
 For a deliberate split, put the items inside a div with class="columns". They share the row equally, and a size such as is-half or is-one-third gives one item its share. An item that would be narrower than 12rem moves to the next line. The [columns chapter](styleguide.html#columns) shows the five sizes and how to change the minimum.
 

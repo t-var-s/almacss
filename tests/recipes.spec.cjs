@@ -1,4 +1,4 @@
-// Recipes in the Page and Columns chapters: author CSS that a composition copies along with its HTML.
+// Recipes in the Page, Columns and Grid chapters: author CSS that a composition copies along with its HTML.
 const { test, expect, guide } = require('./fixture.cjs')
 const { readFileSync } = require('node:fs')
 const { examples: comparisonExamples } = require('./comparison-setup.cjs')
@@ -6,9 +6,9 @@ const alma = readFileSync(require.resolve('../alma.css'), 'utf8')
 
 const next = browserName => browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
 // In document order, each with its chapter and the heading that introduces it.
-const recipes = ['masthead', 'first-link', 'new-row', 'trip']
-const chapters = { masthead: 'page', 'first-link': 'page', 'new-row': 'columns', trip: 'columns' }
-const headings = { page: ['page-dark-band', 'page-first-link'], columns: ['columns-new-row', 'columns-shared-tracks'] }
+const recipes = ['masthead', 'first-link', 'new-row', 'trip', 'results']
+const chapters = { masthead: 'page', 'first-link': 'page', 'new-row': 'columns', trip: 'columns', results: 'grid' }
+const headings = { page: ['page-dark-band', 'page-first-link'], columns: ['columns-new-row', 'columns-shared-tracks'], grid: ['grid-filtered'] }
 
 // Keep what each copy button writes instead of touching the system clipboard.
 const recordCopies = page => page.evaluate(() => {
@@ -94,6 +94,49 @@ function expectNewRow(found, label) {
   // Saturday starts at the first column of a row of its own.
   expect(Math.abs(saturday[0].x), label).toBeLessThanOrEqual(0.5)
   expect(saturday[0].y, label).toBeGreaterThan(Math.max(...friday.map(card => card.y)))
+}
+// The filtered results: the tracks the grid keeps, what Grid fits at this width, and where each visible result starts and ends.
+// The start is measured from the inline start, so right to left reads the same. A nested grid is read beside its first item.
+const readResults = root => {
+  const frame = root.getBoundingClientRect()
+  const style = getComputedStyle(root)
+  const rtl = style.direction === 'rtl'
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+  const gap = parseFloat(style.columnGap)
+  // The minimum the grid reads, resolved where the grid resolves it.
+  const probe = document.createElement('div')
+  probe.style.cssText = 'position: absolute; inline-size: var(--alma-column-min, 14rem)'
+  root.append(probe)
+  const min = probe.getBoundingClientRect().width
+  probe.remove()
+  const fit = Math.max(1, Math.floor((frame.width + gap + 0.01) / (Math.min(frame.width, min) + gap)))
+  const at = element => { const box = element.getBoundingClientRect(); return { start: rtl ? frame.right - box.right : box.left - frame.left, w: box.width, y: box.top - frame.top } }
+  // A hidden result has no box to measure.
+  const overflow = [root, ...root.querySelectorAll('*')].filter(element => element.getClientRects().length).some(element =>
+    (getComputedStyle(element).display !== 'inline' && element.scrollWidth > element.clientWidth + 1) ||
+    element.getBoundingClientRect().right > frame.right + 0.5 || element.getBoundingClientRect().left < frame.left - 0.5)
+  return { width: frame.width, rem, gap, min, fit, overflow,
+    tracks: style.gridTemplateColumns.split(' ').map(parseFloat),
+    cards: [...root.children].filter(card => card.getClientRects().length).map(at),
+    nested: [...root.querySelectorAll('.grid')].map(grid => [grid.getBoundingClientRect().width, grid.firstElementChild.getBoundingClientRect().width]) }
+}
+
+// Every track Grid fits stays, empty or not, and each result takes one of them from the first line.
+// Below the minimum one track takes the whole width, so nothing is reserved that the results cannot use.
+function expectResults(found, label) {
+  const near = (a, b, tolerance = 0.5) => Math.abs(a - b) <= tolerance
+  const track = (found.width - (found.fit - 1) * found.gap) / found.fit
+  expect(found.overflow, label).toBe(false)
+  expect(found.tracks.length, label + ' tracks ' + found.tracks).toBe(found.fit)
+  for (const width of found.tracks) expect(near(width, track), label + ' track ' + width + ' ' + track).toBe(true)
+  expect(near(found.cards[0].start, 0), label + ' start ' + found.cards[0].start).toBe(true)
+  for (const card of found.cards) {
+    expect(near(card.w, track), label + ' width ' + card.w + ' ' + track).toBe(true)
+    const column = card.start / (track + found.gap)
+    expect(near(column, Math.round(column), 0.01), label + ' column ' + column).toBe(true)
+  }
+  // A grid inside a result is an ordinary one, so its single item still takes its whole width.
+  for (const [grid, item] of found.nested) expect(near(item, grid), label + ' nested ' + item + ' ' + grid).toBe(true)
 }
 // Relative luminance and contrast of opaque sRGB colours, resolved through a canvas so any CSS colour reads the same way.
 const readMasthead = root => {
@@ -205,9 +248,9 @@ function expectWholeRing(found, label) {
   expect(found.corners, label + ' corners').toBe(true)
 }
 
-const expectRecipe = { masthead: expectMasthead, 'first-link': expectFirstLink, 'new-row': expectNewRow, trip: expectTrip }
-const readRecipe = { masthead: readMasthead, 'first-link': readFirstLink, 'new-row': read, trip: read }
-const roots = { masthead: '.page', 'first-link': '.page', 'new-row': '.grid', trip: '.trip' }
+const expectRecipe = { masthead: expectMasthead, 'first-link': expectFirstLink, 'new-row': expectNewRow, trip: expectTrip, results: expectResults }
+const readRecipe = { masthead: readMasthead, 'first-link': readFirstLink, 'new-row': read, trip: read, results: readResults }
+const roots = { masthead: '.page', 'first-link': '.page', 'new-row': '.grid', trip: '.trip', results: '.results' }
 // The gallery in Portuguese, with a link long enough to wrap at small widths.
 const gallery = { link: 'Saltar diretamente para o horário de abertura da galeria junto ao rio', heading: 'Galeria Ribeirinha, gravuras e fotografias do rio que trabalha' }
 // The original, mirrored, Portuguese and Arabic, each as language, direction and text.
@@ -260,8 +303,8 @@ test('a recipe shows its HTML first and its author CSS separately, each copied f
       kickers: ['HTML', 'Author CSS'], buttons: ['Copy HTML', 'Copy author CSS'], statuses: [[1, 1, 0], [1, 1, 0]] })
     expect(recipe.ids.every(([, count]) => count === 1), recipe.name).toBe(true)
     expect(recipe.links.every(([, inside]) => inside), recipe.name).toBe(true)
-    // The Columns recipes need no id at all.
-    if (chapters[recipe.name] === 'columns') expect(recipe.ids, recipe.name).toEqual([])
+    // The Columns and Grid recipes need no id at all.
+    if (['columns', 'grid'].includes(chapters[recipe.name])) expect(recipe.ids, recipe.name).toEqual([])
     expect(recipe.css.split('\n').map(line => line.trim()).join('\n'), recipe.name).toBe(recipe.live)
     // The listing keeps the author's indentation and drops the guide's.
     expect(recipe.css, recipe.name).toMatch(/^\S/)
@@ -610,6 +653,64 @@ test('copied HTML and author CSS work the same on a page that links only Alma', 
   expect(hidden.cards.filter(card => card.day === 'Sat').some(card => Math.abs(card.y - hidden.cards[0].y) <= 0.5)).toBe(true)
   await marked.evaluate(card => { card.classList.remove('starts-row'); card.nextElementSibling.classList.add('starts-row') })
   expectNewRow(await departures.locator('.grid').evaluate(read), 'filtered')
+
+  // Filtering the results. One result starts where the first of a full grid starts and is as wide, whether its
+  // neighbours are shown, hidden or removed, in both directions, with the root's and the grid's own settings.
+  const results = frames.nth(recipes.indexOf('results'))
+  const list = results.locator('.results')
+  // The card keeps its long Portuguese text from above. Two tag lists inside it are ordinary grids, one with the
+  // default minimum and one with a minimum small enough that empty tracks would show if it took the recipe's tracks.
+  const single = await list.evaluate(grid => {
+    for (const min of ['', '4rem']) {
+      const tags = document.createElement('div')
+      tags.className = 'grid'
+      tags.style.setProperty('--alma-column-min', min)
+      tags.innerHTML = '<span>Ferry</span>'
+      grid.firstElementChild.append(tags)
+    }
+    return grid.innerHTML
+  })
+  const states = {
+    // Enough destinations to fill the first row at any width measured.
+    full: grid => { const card = grid.firstElementChild; for (let i = 0; i < 31; i++) grid.append(card.cloneNode(true)) },
+    // All hidden but one in the middle, so the first result shown is not the first child.
+    hidden: grid => [...grid.children].forEach((card, i) => card.hidden = i !== 5),
+    removed: grid => [...grid.children].forEach((card, i) => i !== 5 && card.remove()),
+  }
+  const settings = [
+    // Settings on the root do not reach the grid. Only its text size does.
+    ['default', '', '', 14, 1.5],
+    ['root', 'font-size: 20px; --alma-column-min: 30rem; --alma-gap: 0', '', 14, 1.5],
+    ['local', '', '--alma-column-min: 10rem; --alma-gap: 0.5rem', 10, 0.5],
+    ['enlarged', 'font-size: 32px', '--alma-column-min: 10rem; --alma-gap: 0.5rem', 10, 0.5],
+  ]
+  // Grid fits one track up to 471px, two from 472px and three from 720px at the default settings.
+  const tracks = { 160: 1, 320: 1, 471: 1, 472: 2, 719: 2, 720: 3, 1392: 5, 3392: 13 }
+  for (const [width, count] of Object.entries(tracks)) {
+    await standalone.setViewportSize({ width: Math.max(1440, Number(width) + 48), height: 900 })
+    await results.evaluate((frame, width) => frame.style.width = width + 'px', width)
+    for (const [name, root, local, min, gap] of settings) for (const dir of ['ltr', 'rtl']) {
+      const label = 'results ' + width + ' ' + name + ' ' + dir
+      await standalone.evaluate(root => document.documentElement.style.cssText = root, root)
+      await results.evaluate((frame, dir) => frame.dir = dir, dir)
+      await list.evaluate((grid, [html, local]) => { grid.innerHTML = html; grid.style.cssText = local }, [single, local])
+      const found = { single: await list.evaluate(readResults) }
+      for (const [state, change] of Object.entries(states)) {
+        await list.evaluate(change)
+        found[state] = await list.evaluate(readResults)
+      }
+      const { rem } = found.single
+      expect([found.single.min, found.single.gap], label).toEqual([min * rem, gap * rem])
+      if (name === 'default') expect(found.single.fit, label).toBe(count)
+      // The first row of the full grid is occupied, so it is the reference.
+      expect(found.full.cards.filter(card => Math.abs(card.y - found.full.cards[0].y) <= 0.5), label).toHaveLength(found.full.fit)
+      for (const state of ['single', 'full', 'hidden', 'removed']) {
+        expect(found[state].cards, label + ' ' + state).toHaveLength(state === 'full' ? 32 : 1)
+        expectResults(found[state], label + ' ' + state)
+        for (const key of ['start', 'w']) expect(Math.abs(found[state].cards[0][key] - found.full.cards[0][key]), label + ' ' + state + ' ' + key).toBeLessThanOrEqual(0.1)
+      }
+    }
+  }
   await context.close()
 })
 

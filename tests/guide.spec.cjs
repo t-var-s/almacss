@@ -8,7 +8,7 @@ test('copyable HTML matches each live example, including edits', async ({ page }
   await page.locator('#gap').fill('0.5')
   await expect(page.locator('#composition .source')).toContainText('--alma-gap: 0.5rem')
   await page.locator('#column-min').fill('18')
-  await expect(page.locator('#grid .source')).toContainText('--alma-column-min: 18rem')
+  await expect(page.locator('#grid > .example:not([data-recipe]) .source')).toContainText('--alma-column-min: 18rem')
   expect(await page.locator('.preview').evaluateAll(examples => examples.every(example => {
     const parsed = document.createElement('template')
     parsed.innerHTML = example.nextElementSibling.querySelector('code').textContent
