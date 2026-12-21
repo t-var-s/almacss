@@ -3,9 +3,15 @@
 const { test } = require('../../tests/fixture.cjs')
 const { pathToFileURL } = require('node:url')
 const { join } = require('node:path')
+const { readFileSync } = require('node:fs')
+// The stylesheet at e91e726. The framework made these settings local in the fourth implementation step.
+const prototype = readFileSync(join(__dirname, 'prototype.css'), 'utf8')
 
 test('compare inherited and local layout preferences', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
+  await page.evaluate(css => {
+    document.querySelector('link[rel=stylesheet]').replaceWith(Object.assign(document.createElement('style'), { textContent: css }))
+  }, prototype)
   await page.addStyleTag({ path: join(__dirname, 'scope.css') })
   const guide = await page.evaluate(() => {
     const root = document.documentElement

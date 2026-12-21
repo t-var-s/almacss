@@ -24,7 +24,7 @@ test('columns appear exactly when the grid can fit the minimums and gaps', async
   expect(await page.locator('#grid .source code').textContent()).toBe(markup)
 })
 
-test('custom minimums, root font size and inherited gaps independently reflow a grid', async ({ page }) => {
+test('a minimum and a gap set on the grid, and the root font size, each reflow it', async ({ page }) => {
   await resize(page, 900)
   const count = async () => {
     const boxes = await cards(page)
@@ -34,7 +34,10 @@ test('custom minimums, root font size and inherited gaps independently reflow a 
   expect(await count()).toBe(2)
   await page.locator('#column-min').fill('14')
   expect(await count()).toBe(3)
-  await page.locator('#grid').evaluate(el => el.style.setProperty('--alma-gap', '0'))
+  // Neither setting reaches the grid from the chapter around it.
+  await page.locator('#grid').evaluate(el => { el.style.setProperty('--alma-gap', '0'); el.style.setProperty('--alma-column-min', '18rem') })
+  expect(await count()).toBe(3)
+  await page.locator('#grid .grid').evaluate(el => el.style.setProperty('--alma-gap', '0'))
   expect(await count()).toBe(4)
   await expect(page.locator('#grid .card').first()).toHaveCSS('padding', '24px')
   await page.evaluate(() => document.documentElement.style.fontSize = '20px')

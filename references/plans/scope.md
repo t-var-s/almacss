@@ -77,6 +77,8 @@ For these unregistered properties [initial activates the existing var() fallback
 
 ## Evidence and limits
 
-Run npm test -- --config references/plans/widths.config.cjs scope for the [in-memory guide and card comparisons](scope.spec.cjs). All three engines agreed with Allo cached on macOS. The guide experiment applies the trial to the loaded page and tests an author rule before the linked stylesheet. No production file or established expectation has changed.
+Run npm test -- --config references/plans/widths.config.cjs scope for the [in-memory guide and card comparisons](scope.spec.cjs). All three engines agreed with Allo cached on macOS. The guide experiment applies the trial to the loaded page and tests an author rule before the linked stylesheet. No production file or established expectation has changed by this study.
+
+Since the fourth implementation step the study loads [prototype.css](prototype.css), a copy of the stylesheet at e91e726, because the framework has adopted the local resets. The inherited settings it compares against exist only in that copy.
 
 I would revisit the default for gaps if common compositions repeatedly need authors to list every nested layout just to preserve a shared rhythm. The strongest case for a local minimum is that the outer grid sizes cards and the inner grid sizes their contents. Even if authors prefer broader spacing control, those two requests are independent.

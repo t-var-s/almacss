@@ -153,15 +153,19 @@ expectations:
 
   - id: layout-gap
     title: Layout spacing is independent of card padding and ordinary block spacing
-    grounded_in: [specifications.md#layout, implementations.md#spacing-and-composition]
+    grounded_in: [specifications.md#layout, implementations.md#spacing-and-composition, implementations.md#local-settings]
     status: ready
     expectation: >-
       A stack places items vertically in document order. Stacks, clusters,
       columns and grids default to --alma-space. Button groups default to 0.75rem.
-      Setting --alma-gap on an ancestor changes the gap of all these layouts.
-      A local override affects only its subtree. Zero is a valid gap. Direct
-      children have no extra block margins. Card padding and heading margins
-      inside ordinary cards are unaffected.
+      Setting --alma-gap on a layout changes the gap of that layout alone.
+      The layouts inside it keep their own, and a value set on the root, a
+      section or a wrapper reaches none of them. A style attribute or an
+      author's class on the layout applies, and zero is a valid gap. A nested
+      layout that sets --alma-gap to inherit takes its parent's gap. Changing
+      --alma-space still changes every default gap. Direct children have no
+      extra block margins. Card padding and heading margins inside ordinary
+      cards are unaffected.
 
   - id: cluster-wrap
     title: A cluster wraps an action beside a flexible input
@@ -197,8 +201,9 @@ expectations:
     expectation: >-
       With five direct items, a 16px root and default spacing, a grid fits one
       column at 471px, two at 472px through 719px and three at 720px.
-      Changing --alma-column-min, the inherited gap or the root font size
-      updates the count without resizing the viewport. Below the preferred
+      Changing --alma-column-min or --alma-gap on the grid, or the root font
+      size, updates the count without resizing the viewport. Neither setting
+      reaches the grid from an ancestor. Below the preferred
       minimum, even a nested grid uses one full-width column and wraps long text.
 
   - id: grid-empty-tracks

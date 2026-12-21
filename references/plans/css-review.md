@@ -1,8 +1,8 @@
 # Alma CSS review and work plan
 
-20 December 2026 · Prototype reviewed at c9ec0d9 · Design agreed · Implementation steps 1 to 3 of 7 done
+20 December 2026 · Prototype reviewed at c9ec0d9 · Design agreed · Implementation steps 1 to 4 of 7 done
 
-**Start with the [implementation steps](#implementation).** The design review is complete. [Round A](#round-a--page-composition), [Round B](#later-rounds), [Round C](#later-rounds) and the [design handoff](#later-rounds) are closed and their decisions are recorded. The [nine principles](#agreed-design-principles) are agreed. The first three of seven implementation steps are done. Each later step needs its scope named before it starts.
+**Start with the [implementation steps](#implementation).** The design review is complete. [Round A](#round-a--page-composition), [Round B](#later-rounds), [Round C](#later-rounds) and the [design handoff](#later-rounds) are closed and their decisions are recorded. The [nine principles](#agreed-design-principles) are agreed. The first four of seven implementation steps are done. Each later step needs its scope named before it starts.
 
 The [specification](../specifications.md) sets the goals. The current CSS and [tests](../tests.yaml) record how the prototype behaves. The studies are separate from the framework.
 
@@ -172,7 +172,14 @@ Each step ends with the guide, the notes, the expectations and the checks agreei
     - Logical padding. With the physical shorthand a control in vertical writing measured 48px thick, above the 2.5em the minimum promises.
   - **Found and decided.** The agreed overflow-wrap value, anywhere, let a button be squeezed to a few letters wherever its neighbours took its room. In an author's 260px flex row that does not wrap, Save draft took four lines in a 67px button where the prototype kept 108px. The owner chose flex-shrink set to 0 on 21 December 2026, from the three remedies in the [notes](../implementations.md#controls). Several buttons in such a row now overflow it where they would have wrapped. A table still squeezes a button, which is tracked under [Open, with no step yet](#open-with-no-step-yet).
   - **Print, as measured.** In Chromium's PDF output a card set across the edge of a sheet was split at seven of nine positions before the rule and at none after. A button was already whole without it. The established check reads only the declaration, since writing a PDF needs Chromium and a PDF reader.
-- [ ] **Step 4 · Local settings.** The gap and the minimum stay on the layout that sets them.
+- [x] **Step 4 · Local settings.** Done on 21 December 2026.
+  - **Stylesheet.** Two rules. Every layout class sets --alma-gap to initial on itself and a grid does the same for --alma-column-min, so an inherited value is dropped and each var() falls back to that layout's default. A setting on the layout itself still applies.
+  - **Guide.** The [Composition chapter](../../styleguide.html#composition) keeps its markup and its slider. The slider now moves the stack's own three items, and the row of cards and the cluster keep 1.5rem. Its note says so and names inherit as the way to follow a parent. The property reference tells an author to set both properties on the layout.
+  - **Contracts.** [layout-gap](../tests.yaml) and grid-fit were reworded. The [implementation notes](../implementations.md#local-settings) gained a section on local settings, and the grid's notes no longer offer an ancestor. The agent skill tells an agent where to set a gap and to add a new layout to the reset.
+  - **Validation.** The established suite keeps 147 checks and all pass. Three were rewritten first and failed on the previous stylesheet in every engine: the stack's gap against the nested layouts and the cards, a gap on the root, a section and a wrapper against a gap on the layout, and the grid's two settings from its chapter. They also cover an author's class, zero, inherit and --alma-space. The comparison with Bulma passed, the Baseline check kept its two warnings and the exploratory suite kept 236 passed and 7 skipped.
+  - **The scope study now loads the prototype copy.** It compares inherited settings with local ones and only logs, so it passed while both sides had quietly become local. [card.html](card.html) and the [scope checks](scope.spec.cjs) use [prototype.css](prototype.css) and show the two policies apart again.
+  - **Left for step 5.** A row does not read --alma-column-min yet, so only the grid resets it. The row joins that rule when it takes its 12rem minimum.
+  - **Worth knowing.** --alma-gap on the root now does nothing. A site-wide change goes through --alma-space, which also moves card padding and block spacing, or through a selector that names the layouts.
 - [ ] **Step 5 · Columns.** The wrapping row with a 12rem minimum and a 100% starting width, the five sizes and the end of is-multiline.
 - [ ] **Step 6 · The page region and the text group.** With the guide's first example, the README's first snippet and the agent skill.
 - [ ] **Step 7 · The guide itself.** Its typography in rem, room for the indicator in its navigation and a pressed state that survives forced colours.
@@ -205,7 +212,7 @@ Work that an implementation step or a change to the specification exposed and no
 
 Give each layout consistent defaults. A collection decides how much room its cards need and how far apart they sit. Each card decides how to arrange its own contents in the space it receives. When several layouts should change together, let the author make that relationship explicit, for example by referencing a shared design token. Matching numbers alone do not establish that relationship.
 
-The [scope study](scope.md) records the evidence and a candidate implementation. The principle is agreed. The exact properties, defaults and CSS remain under review.
+The [scope study](scope.md) records the evidence and a candidate implementation. The principle is agreed, and [step 4](#implementation) adopted its two resets.
 
 **Design with Baseline Newly available features. Keep essential behaviour usable with Baseline Widely available CSS.**
 
@@ -279,7 +286,7 @@ The 60rem cap first appeared in the experimental [weekend itinerary](layout.html
 
 ### What the checks establish
 
-The review run passed all 117 established checks across Chromium, Firefox and WebKit. Step 1 added one check, step 2 four and step 3 five, so the suite now has 147. Of 243 exploratory checks, 236 passed and 7 were skipped because that engine could not establish the result. The two suites exercise different CSS. The first protects the current prototype. The second compares isolated alternatives and deliberately reproduces failures. The [page checks](page.spec.cjs) add one complete page for the width, inset, measure, collection and control decisions. The [dashboard](dashboard.spec.cjs) and [row](rows.spec.cjs) checks put the column decisions inside that page region. The [accessibility checks](access.spec.cjs) put a link, a focused control and a field on coloured cards and run the agreed patterns in right-to-left text, vertical writing, forced colours, enlarged text and print. The [handoff checks](handoff.spec.cjs) set each open value on those study pages and run the candidate stylesheet under its proposed names.
+The review run passed all 117 established checks across Chromium, Firefox and WebKit. Step 1 added one check, step 2 four and step 3 five, so the suite now has 147. Step 4 rewrote three and added none. Of 243 exploratory checks, 236 passed and 7 were skipped because that engine could not establish the result. The two suites exercise different CSS. The first protects the current prototype. The second compares isolated alternatives and deliberately reproduces failures. The [page checks](page.spec.cjs) add one complete page for the width, inset, measure, collection and control decisions. The [dashboard](dashboard.spec.cjs) and [row](rows.spec.cjs) checks put the column decisions inside that page region. The [accessibility checks](access.spec.cjs) put a link, a focused control and a field on coloured cards and run the agreed patterns in right-to-left text, vertical writing, forced colours, enlarged text and print. The [handoff checks](handoff.spec.cjs) set each open value on those study pages and run the candidate stylesheet under its proposed names.
 
 When implementation begins, revisit these [expectations](../tests.yaml) alongside the [implementation notes](../implementations.md). The [handoff report](handoff.md#expectations-to-change) sorts every expectation into unchanged, extend, reword, replace, retire or new, from a run of the established checks against the candidate.
 

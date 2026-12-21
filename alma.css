@@ -227,6 +227,11 @@
     margin-inline: auto;
   }
 
+  /* A gap or a minimum belongs to the layout that sets it. An inherited value is dropped here
+     and each var() below falls back to that layout's own default. */
+  :where(.stack, .cluster, .columns, .grid, .buttons) { --alma-gap: initial }
+  :where(.grid) { --alma-column-min: initial }
+
   /* Only the layout's direct children give up their block margins. */
   :where(:is(.stack, .cluster, .columns, .grid, .buttons) > *) {
     margin-block: 0;

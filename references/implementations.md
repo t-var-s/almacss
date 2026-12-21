@@ -22,7 +22,17 @@ The [composition example](../styleguide.html#composition) combines three indepen
 - A stack uses one Grid track sized with minmax(0, 1fr). It places items in document order and keeps them at the start if extra height is available.
 - A cluster uses [wrapping Flexbox](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/flex-wrap) with centred cross-axis alignment. A direct input with the input class starts at 14rem and grows or shrinks to fit. A button uses its natural width. When the pair cannot fit together, the input fills its line and the action moves to the next. An action wider than that line wraps its label, as described under [controls](#controls).
 
-Set --alma-gap to a single nonnegative length on a layout or an enclosing section. It inherits into nested layouts. Override it locally or set it to initial to restore that layout’s default. Stacks, clusters, columns and grids fall back to --alma-space (1.5rem). Button groups retain their 0.75rem default. Only --alma-space controls card padding and ordinary block spacing.
+Set --alma-gap to a single nonnegative length on the layout it should space. Stacks, clusters, columns and grids fall back to --alma-space (1.5rem). Button groups retain their 0.75rem default. Only --alma-space controls card padding and ordinary block spacing.
+
+### Local settings
+
+A gap belongs to the layout that sets it, and a grid's preferred minimum to that grid. Every layout class sets --alma-gap to initial on itself, and a grid does the same for --alma-column-min. For an unregistered property [initial activates the var() fallback](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/var), so a value inherited from a section, a wrapper or the root is dropped and the layout uses its own default. The resets have zero specificity inside Alma's layer. A style attribute or any author rule on the layout itself still wins, including zero and relative lengths. The [scope study](plans/scope.md) has the comparison that led here.
+
+- **Why.** With inheritance, restating the default 1.5rem on a grid of cards doubled the space between the buttons inside each card, from 12 to 24px. At a constant 600px slot the outer gap and minimum changed a card's height from 563 to 707px.
+- **What authors give up.** A setting on the root or a section no longer configures the layouts below it. In the [guide's example](../styleguide.html#composition) a gap on the stack used to reach the row of cards and the cluster. It now spaces the stack's three items and the other two keep 1.5rem.
+- **Sharing on purpose.** A nested layout follows its parent by setting --alma-gap to inherit. With no gap set on the parent it keeps its own default. For layouts further apart, set the property on each with one selector, or give each the same custom property of the author's own.
+- **What still travels.** Colour and typography. --alma-space, so a section that sets it to 2rem still gets 32px card padding and 32px default gaps. The private computed gap of a row, which its half needs.
+- **Columns.** A row does not read --alma-column-min yet. It gets the same reset when it starts to.
 
 [Margins can add to a Grid or Flexbox gap](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/gap). Stacks, clusters, columns, grids and button groups clear block margins on their direct children. A heading inside a card keeps its usual margin unless that card is itself a layout. Author margins still win through the cascade. The [composition checks](../tests/composition.spec.cjs) measure visible edges, including zero gaps, rather than relying on computed gap alone.
 
@@ -57,7 +67,7 @@ Use --alma-gap on the row to set a gap such as 1rem or 1lh independently of padd
 
 Use the [grid class](../styleguide.html#grid) for a collection whose column count depends on the space each item needs. Put items directly inside the grid. Use columns for a deliberate split such as a half beside two equal neighbours.
 
-The preferred minimum is 14rem so it scales with the root text size. Set --alma-column-min to a positive length on a grid or an ancestor to suit the content. The [minmax()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/minmax) minimum is capped at 100% so even a narrow sidebar gets one full-width track. A maximum of 1fr distributes spare space evenly.
+The preferred minimum is 14rem so it scales with the root text size. Set --alma-column-min to a positive length on the grid to suit the content. It is a [local setting](#local-settings), so a value on an ancestor does not reach the grid. The [minmax()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/minmax) minimum is capped at 100% so even a narrow sidebar gets one full-width track. A maximum of 1fr distributes spare space evenly.
 
 With a 16px root and the default 1.5rem gap, two 224px tracks fit at 472px, three at 720px and four at 968px. These widths follow from the minimum and gap. The grid needs no breakpoint. In [repeat()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/repeat), auto-fit collapses tracks that are empty across the entire grid. Two cards can therefore fill a wide row. With five cards in three columns, the last two stay aligned with the first two above them. The [grid checks](../tests/grid.spec.cjs) exercise both cases, live resizing and nested content.
 

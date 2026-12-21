@@ -2,7 +2,7 @@ const { test, expect } = require('./fixture.cjs')
 
 const sample = '#composition .preview'
 
-test('one gap controls visible spacing without changing the contents of cards', async ({ page }) => {
+test('a stack’s gap spaces its own items and leaves the layouts and cards inside alone', async ({ page }) => {
   for (const [width, gap] of [[1440, 0.5], [1440, 0], [375, 2], [320, 1]]) {
     await page.setViewportSize({ width, height: 900 })
     await page.locator('#gap').fill(String(gap))
@@ -13,10 +13,11 @@ test('one gap controls visible spacing without changing the contents of cards', 
       const field = box('.input')
       const button = box('.button')
       return {
-        gaps: [
-          a.top - box('h3').bottom,
+        // Between the stack's own items: heading, row of cards and form.
+        own: [a.top - box('h3').bottom, field.top - b.bottom],
+        // Between the cards of the row, and between the field and its action.
+        nested: [
           a.top === b.top ? b.left - a.right : b.top - a.bottom,
-          field.top - b.bottom,
           field.top === button.top ? button.left - field.right : button.top - field.bottom,
         ],
         equalBottoms: a.bottom === b.bottom,
@@ -25,7 +26,8 @@ test('one gap controls visible spacing without changing the contents of cards', 
         overflow: preview.scrollWidth - preview.clientWidth,
       }
     })
-    for (const distance of result.gaps) expect(distance).toBeCloseTo(gap * 16, 0)
+    for (const distance of result.own) expect(distance).toBeCloseTo(gap * 16, 0)
+    for (const distance of result.nested) expect(distance).toBeCloseTo(24, 0)
     expect(result.equalBottoms).toBe(width === 1440)
     expect(result.inside).toBeCloseTo(12, 0)
     expect(result.padding).toBeCloseTo(24, 0)
@@ -48,24 +50,52 @@ test('containers centre within available space and scale with the root font', as
   expect(cases).toEqual([[960, 120, 120], [1080, 60, 60], [360, 0, 0]])
 })
 
-test('nested gap overrides stay local and buttons retain their default spacing', async ({ page }) => {
+test('a gap set on an ancestor stays there, and a gap set on a layout applies to it', async ({ page }) => {
   const stack = page.locator(sample + ' .stack')
   const cols = stack.locator('.columns')
   const cluster = stack.locator('.cluster')
   const buttons = page.locator('#buttons .buttons').first()
+  const set = (layout, value) => layout.evaluate((el, value) => value === null ? el.style.removeProperty('--alma-gap') : el.style.setProperty('--alma-gap', value), value)
   await expect(buttons).toHaveCSS('gap', '12px')
-  await stack.evaluate(el => el.style.removeProperty('--alma-gap'))
+  await set(stack, null)
   for (const layout of [stack, cols, cluster]) await expect(layout).toHaveCSS('gap', '24px')
+
+  // On the stack it reaches the stack alone.
   await page.locator('#gap').fill('2')
-  await cols.evaluate(el => el.style.setProperty('--alma-gap', '0.5rem'))
   await expect(stack).toHaveCSS('gap', '32px')
-  await expect(cols).toHaveCSS('gap', '8px')
-  await expect(cluster).toHaveCSS('gap', '32px')
-  await expect(buttons).toHaveCSS('gap', '12px')
-  await cols.evaluate(el => el.style.setProperty('--alma-gap', 'initial'))
-  await expect(cols).toHaveCSS('gap', '24px')
+  for (const layout of [cols, cluster]) await expect(layout).toHaveCSS('gap', '24px')
+
+  // On the root, a section or a plain wrapper it reaches no layout at all.
+  await page.evaluate(() => document.documentElement.style.setProperty('--alma-gap', '3rem'))
   await buttons.evaluate(el => el.parentElement.style.setProperty('--alma-gap', '0'))
+  await set(stack, null)
+  for (const layout of [stack, cols, cluster]) await expect(layout).toHaveCSS('gap', '24px')
+  await expect(buttons).toHaveCSS('gap', '12px')
+
+  // On the layout itself: a length, zero, an author's class and a return to the default.
+  await set(cols, '0.5rem')
+  await set(buttons, '0')
+  await page.addStyleTag({ content: '.roomy { --alma-gap: 2.5rem }' })
+  await cluster.evaluate(el => el.classList.add('roomy'))
+  await expect(cols).toHaveCSS('gap', '8px')
   await expect(buttons).toHaveCSS('gap', '0px')
+  await expect(cluster).toHaveCSS('gap', '40px')
+  await expect(stack).toHaveCSS('gap', '24px')
+  await set(cols, 'initial')
+  await expect(cols).toHaveCSS('gap', '24px')
+
+  // A nested layout can ask for its parent's gap. With none set there it keeps its own default.
+  await set(cols, 'inherit')
+  await expect(cols).toHaveCSS('gap', '24px')
+  await set(stack, '2rem')
+  await expect(cols).toHaveCSS('gap', '32px')
+
+  // The shared spacing scale still travels, to default gaps and to card padding.
+  await set(cols, null)
+  await stack.evaluate(el => el.parentElement.style.setProperty('--alma-space', '2.5rem'))
+  await expect(cols).toHaveCSS('gap', '40px')
+  await expect(stack).toHaveCSS('gap', '32px')
+  await expect(stack.locator('.card').first()).toHaveCSS('padding', '40px')
 })
 
 test('only direct children lose their block margins and an author can restore one', async ({ page }) => {

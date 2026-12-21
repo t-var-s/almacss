@@ -61,6 +61,7 @@ Go down this list and stop at the first step that covers the request.
 - Keep normal text at a contrast ratio of at least 4.5:1 at rest, on hover and while active, in both colour schemes.
 - A component that paints its own background, as a card does, keeps --alma-color to itself and lends its text colour to the links and focus indicators inside it. Follow the card when adding one. Check a link, a focused control and a field on it in both schemes.
 - Draw a boundary that has to survive forced colours with a border or an outline. A shadow disappears there.
+- Set --alma-gap on the layout it should space, and --alma-column-min on the grid. Neither reaches a layout from a section or the root. When adding a layout class, add it to the rule that resets --alma-gap so an outer gap does not reach it.
 - Size a control with a minimum block size and logical properties. Do not give it a fixed height or stop its label wrapping, so a long or translated label can make it taller.
 - Preserve native behaviour, keyboard operation and visible focus, and stop nonessential motion under prefers-reduced-motion.
 - Keep Alma usable by linking the stylesheet alone, with no build step or JavaScript.
