@@ -18,8 +18,10 @@
       --hot: light-dark(#b43d18, #ff9673);
       --tint: light-dark(#ffede4, #43291f);
       --accent: #ff6133;
+      /* The bar's height. The scroll offset below is that plus 2rem, and the narrow one adds the strip. On the root it is
+         in em, which is the root's own size: WebKit resolves rem there against 16px, so a 200% root kept a 136px offset. */
       --top: 4.75rem;
-      scroll-padding-top: calc(var(--top) + 2rem);
+      scroll-padding-top: 6.75em;
     }
     /* The body is an Alma page region. The bar reaches both edges, and its contents and the shell
        share the content lines. 4% of the window up to 83.5rem, which is 1336px at the default size. */
@@ -77,25 +79,36 @@
     }
     .nav a:hover { background: var(--wash); color: var(--ink) }
     .nav a[aria-current] { color: var(--hot); background: var(--tint); font-weight: 600 }
-    main { min-width: 0; padding-bottom: 15vh }
+    /* The intro is main's full width, so main is the container that arranges it, whatever the window and the navigation. */
+    main { min-width: 0; padding-bottom: 15vh; container-type: inline-size }
     .intro {
       min-height: 214px; justify-content: space-between; gap: 24px;
       padding-block: 48px; border-bottom: 1px solid var(--line);
     }
     .intro .stack { --alma-gap: 16px }
-    .intro h1 { font-size: clamp(3rem, 5vw, 4.75rem); letter-spacing: -0.04em; line-height: 1; margin: 0; font-weight: 680 }
+    /* The title stops growing where it would no longer fit beside the illustration. */
+    .intro h1 { font-size: min(clamp(3rem, 5vw, 4.75rem), 12cqi); letter-spacing: -0.04em; line-height: 1; margin: 0; font-weight: 680 }
     .intro p, .note { color: var(--muted); margin: 0; text-wrap: pretty }
     .intro p { font-size: 1.0625rem }
     .art { width: 37%; max-width: 380px; flex: none; color: var(--ink) }
-    .chapter { margin-top: 46px; min-width: 0 }
+    /* A narrow intro sets the illustration in the title's corner and lets the line below run under both. */
+    @container (max-width: 32rem) {
+      .intro { display: grid; justify-content: stretch }
+      .intro > * { grid-area: 1 / 1 }
+      .intro h1 { font-size: min(3rem, 13cqi) }
+      .art { width: 34%; justify-self: end; align-self: start }
+    }
+    /* Each chapter is a container, so the examples and the reference respond to the room it has. */
+    .chapter { margin-top: 46px; min-width: 0; container-type: inline-size }
     .chapter + .chapter { margin-top: 64px }
     .chapter > h2 { font-size: 1.875rem; letter-spacing: -0.04em; margin: 0 0 10px }
     /* Notes and property descriptions are Alma prose groups, which gives them their measure. */
     .note { font-size: 0.9375rem }
     .chapter > details, .example + .note { margin-top: 20px }
     .chapter > details > summary { cursor: pointer; color: var(--muted); font-weight: 500; font-size: 0.9375rem }
+    /* One column by default, with the source below. The script adds the source, so without it the preview fills the frame. */
     .example {
-      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      display: grid; grid-auto-columns: minmax(0, 1fr);
       border: 1px solid var(--line); border-radius: 14px; margin-top: 22px;
       background: var(--alma-page);
     }
@@ -107,8 +120,14 @@
       color: var(--alma-text);
     }
     .source {
-      position: relative; min-width: 0; padding: 26px; border-radius: 0 14px 14px 0;
-      background: var(--wash); border-left: 1px solid var(--line);
+      position: relative; min-width: 0; padding: 26px; border-radius: 0 0 14px 14px;
+      background: var(--wash); border-top: 1px solid var(--line);
+    }
+    /* From 47rem of chapter the source sits beside its example. The navigation's change at 51em leaves a 46.92em chapter
+       just before it, so no chapter opens two panes there and closes them again once the sidebar appears. */
+    @container (min-width: 47rem) {
+      .example:not(.wide) { grid-auto-flow: column }
+      .example:not(.wide) > .source { border-top: 0; border-left: 1px solid var(--line); border-radius: 0 14px 14px 0 }
     }
     .source .kicker { margin-bottom: 15px; font: 600 0.6875rem/1.5 var(--alma-mono) }
     .source pre { margin: 0; font-size: 0.8125rem; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere }
@@ -119,39 +138,34 @@
     .copy span {
       position: absolute; right: 100%; font-size: 0.75rem; color: var(--muted); white-space: nowrap;
     }
-    .wide { grid-template-columns: 1fr }
     /* The example inside is a page region and keeps its own distance from the edge. */
     .preview.flush { padding-inline: 0 }
-    .wide .source { border: 0; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px }
     .picker, .spacing { margin-top: 18px; gap: 12px; font-size: 0.875rem }
     .picker input { cursor: pointer; width: 42px; height: 32px; padding: 1px 3px; border: 1px solid var(--line); border-radius: 6px; background: var(--alma-page) }
     .picker output, .spacing output { font: 0.8125rem var(--alma-mono); color: var(--muted) }
-    .spacing input { accent-color: var(--hot); cursor: pointer; margin: 0; width: min(14rem, 42%); min-width: 0 }
+    /* A slider keeps at least 5rem of track. Where its label, track and output do not fit on one line they wrap in that order. */
+    .spacing { flex-wrap: wrap }
+    .spacing input { accent-color: var(--hot); cursor: pointer; margin: 0; flex: 1 1 5rem; max-width: 14rem; min-width: 0 }
+    /* Each output keeps room for its longest value, so the row holds still while the value changes. */
+    .spacing output { min-width: 6ch }
+    output[for=gap] { min-width: 7ch }
     .grid-controls { display: flex; flex-wrap: wrap; column-gap: 2rem }
     .grid-controls .spacing { flex: 1 1 19rem; min-width: 0 }
-    .grid-controls input { flex: 1; max-width: 12rem }
-    .grid-controls output { min-width: 6ch }
-    #grid .example { grid-template-columns: minmax(0, 1fr) }
+    .grid-controls input { max-width: 12rem }
     #grid .preview { justify-self: center; box-sizing: content-box; width: calc(100% - 2 * var(--gutter)) }
     .tokens { display: grid; grid-template-columns: max-content 1fr; margin-top: 24px; font-size: 0.9375rem }
     .tokens > * { margin: 0; padding: 12px 12px 12px 0; border-top: 1px solid var(--line) }
     .tokens dt { font: 0.875rem/1.65 var(--alma-mono); color: var(--hot); overflow-wrap: anywhere }
     .tokens dd { color: var(--muted) }
-    /* A chapter too narrow for names beside their descriptions puts each name above its own, as the narrow layout does. */
-    #properties { container-type: inline-size }
+    /* A chapter too narrow for names beside their descriptions puts each name above its own. */
     @container (max-width: 32rem) {
       .tokens dt { padding-inline-end: 0 }
       .tokens { grid-template-columns: 1fr }
       .tokens dd { border: none; padding-top: 0 }
     }
-    /* 1030, 800 and 540px at the default size. In em they follow the reader's font size as zoom does. */
-    @media (max-width: 64.375em) {
-      .example { grid-template-columns: 1fr }
-      .source { border: 0; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px }
-      .art { width: 32% }
-    }
-    @media (max-width: 50em) {
-      :root { --top: 3.875rem; scroll-padding-top: 8.5rem }
+    /* 816 and 540px at the default size. In em they follow the reader's font size as zoom does. */
+    @media (max-width: 51em) {
+      :root { --top: 3.875rem; scroll-padding-top: 8.5em }
       .shell { display: block }
       .nav {
         display: flex; gap: 4px; background: var(--paper); z-index: 2; padding-block: 9px;
@@ -172,15 +186,9 @@
       .chapter > h2 { font-size: 1.625rem }
       .source { padding: 20px }
       .copy { top: 12px }
-      .tokens { grid-template-columns: 1fr }
-      .tokens dd { border: none; padding-top: 0 }
     }
     @media (max-width: 33.75em) {
       .source-link span { display: none }
-      .intro { display: block; position: relative }
-      /* The last limit keeps enlarged text on one line and clear of the illustration beside it. */
-      .intro h1 { font-size: min(clamp(2.1875rem, 9.5vw, 3rem), 12vw) }
-      .art { width: 34%; position: absolute; right: 0; top: 36px }
     }
   </style>
 </head>

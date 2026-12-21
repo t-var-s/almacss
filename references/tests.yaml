@@ -643,12 +643,15 @@ expectations:
       listings and reference keep their designed sizes. When the root font
       size doubles, every piece of the guide's own text doubles, apart from
       the title, which is fluid between two sizes. With a browser font
-      preference of 32px the examples and the guide's own text both follow
-      it, the guide's layout changes arrive at twice the width, and nothing
-      scrolls sideways from 320 to 1700px. At a 320px window with a 200% root
-      nothing scrolls sideways, the brand and the scheme control do not
-      collide and the title stays on one line, clear of the illustration
-      beside it.
+      preference of 20 or 32px the examples and the guide's own text both
+      follow it, the guide's layout changes move out in proportion, and
+      nothing scrolls sideways from 320 to 1700px. At a 320px window with
+      a 200% root nothing scrolls sideways and the brand and the scheme
+      control do not collide. From 320 to 1700px at the default, 125% and
+      200% root sizes the title stays on one line, clear of the illustration
+      beside it, at least 1.25 times the size of the guide's notes, the line
+      below it is beside or below the illustration, and the illustration
+      keeps at least a quarter of the intro's width.
 
   - id: styleguide-navigation-focus
     title: The styleguide's navigation shows the whole focus indicator
@@ -694,6 +697,50 @@ expectations:
       chapter is at most 32rem wide each property name sits above its
       description and has the full width available. At 320px with a doubled
       root the current names fit on one line in the tested fonts.
+
+  - id: styleguide-source-layout
+    title: Each chapter decides where its sources sit
+    grounded_in: [specifications.md#styleguide, implementations.md#the-guides-own-chrome]
+    status: ready
+    expectation: >-
+      An example's source sits below it, and beside it only where the
+      chapter is at least 47rem wide, whatever the window. A wide example
+      keeps its source below at every width. The divider and the rounded
+      corners follow the source. With scripting disabled there is no source
+      and each preview fills its frame. At the default text size, as the
+      window widens from 320 to 1700px neither the sources nor the Grid chapter's cards go back to
+      fewer columns. At 51em, where the navigation becomes a sidebar, the
+      chapter just before the change is narrower than 47rem and the cards
+      keep two columns on both sides, at the default size and with real 20
+      and 32px font preferences.
+    threshold: >-
+      47rem of chapter, above the 46.92rem a chapter measures just before
+      the navigation's change at 51em.
+
+  - id: styleguide-sliders
+    title: The guide's sliders stay usable with enlarged text
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#the-guides-own-chrome]
+    status: ready
+    expectation: >-
+      At 320 and 375px, on both sides of the navigation's change and at
+      1280px, with the default and a 200% root, each of the guide's sliders
+      has a track at least 80px wide, its label, track and output do not
+      overlap or leave the chapter, the label and the output stay associated
+      with it and nothing scrolls sideways. The track's position and width
+      and the row's height stay the same through the whole range, including
+      at 363px with a 200% root, and the output always shows the value. An
+      arrow key changes the value, and the output shows the new one.
+
+  - id: styleguide-chapter-links
+    title: A followed chapter link clears the guide's sticky chrome
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#the-guides-own-chrome]
+    status: ready
+    expectation: >-
+      Following any chapter link in the navigation with the keyboard brings
+      the chapter's heading below the bar, and below the navigation where it
+      is a strip, and marks that link as current. This holds at the default
+      and a 200% root, at 320 by 680px, on both sides of the navigation's
+      change at 390px tall and at 1280 by 800px.
 
   - id: styleguide-preview-room
     title: A wide preview holds Bulma's tightest rows

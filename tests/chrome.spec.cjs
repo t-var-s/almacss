@@ -70,19 +70,119 @@ test('the guide’s own text keeps its sizes at the default and doubles with the
     expect(await sizes(page)).toMatchObject({ navLink: 28, note: 30, source: 26, chapter: 52 })
     const found = await page.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect()
+      return { scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth, clear: box('.actions').left - box('.brand').right }
+    })
+    // Nothing scrolls sideways, and the brand and the switch do not collide.
+    expect(found.scroll, String(width)).toBe(0)
+    expect(found.clear, String(width)).toBeGreaterThanOrEqual(0)
+    await page.evaluate(() => document.documentElement.style.fontSize = '')
+  }
+})
+
+test('the title stays large and on one line beside the illustration, whatever room the intro has', async ({ page }) => {
+  test.setTimeout(120_000)
+  for (const root of ['', '125%', '200%']) for (const width of [320, 375, 540, 541, 700, 800, 801, 816, 817, 833, 900, 1030, 1031, 1300, 1700]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.evaluate(root => document.documentElement.style.fontSize = root, root)
+    const found = await page.evaluate(() => {
+      const box = selector => document.querySelector(selector).getBoundingClientRect()
       const title = document.querySelector('.intro h1')
       const range = document.createRange()
       range.selectNodeContents(title)
-      return { scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth, clear: box('.actions').left - box('.brand').right,
-        titleLines: new Set([...range.getClientRects()].map(r => Math.round(r.top))).size, titleClear: box('.art').left - range.getBoundingClientRect().right }
+      const [intro, art, text, line] = [box('.intro'), box('.art'), range.getBoundingClientRect(), box('.intro p')]
+      return { lines: new Set([...range.getClientRects()].map(r => Math.round(r.top))).size, clear: art.left - text.right,
+        // The line under the title is either beside the illustration or below it.
+        under: Math.max(line.top - art.bottom, art.left - line.right),
+        ratio: parseFloat(getComputedStyle(title).fontSize) / parseFloat(getComputedStyle(document.querySelector('.note')).fontSize),
+        art: art.width / intro.width, inside: Math.min(art.top - intro.top, intro.bottom - art.bottom, intro.right - art.right, text.left - intro.left),
+        scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth }
     })
-    // Nothing scrolls sideways, the brand and the switch do not collide, and the title stays on one line
-    // beside the illustration.
-    expect(found.scroll, String(width)).toBe(0)
-    expect(found.clear, String(width)).toBeGreaterThanOrEqual(0)
-    expect(found.titleLines, String(width)).toBe(1)
-    expect(found.titleClear, String(width)).toBeGreaterThanOrEqual(0)
-    await page.evaluate(() => document.documentElement.style.fontSize = '')
+    const label = (root || '100%') + ' ' + width
+    expect(found.lines, label).toBe(1)
+    expect(found.clear, label).toBeGreaterThanOrEqual(0)
+    expect(found.under, label).toBeGreaterThanOrEqual(-0.5)
+    // The title stays well above the running text, and the illustration keeps a quarter of the intro.
+    expect(found.ratio, label).toBeGreaterThanOrEqual(1.25)
+    expect(found.art, label).toBeGreaterThanOrEqual(0.25)
+    expect(found.inside, label).toBeGreaterThanOrEqual(-0.5)
+    expect(found.scroll, label).toBe(0)
+  }
+})
+
+test('the guide’s sliders keep a usable track and a steady row, and work from the keyboard', async ({ page }) => {
+  test.setTimeout(120_000)
+  const unit = { gap: 'rem', 'grid-width': 'px', 'column-min': 'rem' }
+  for (const root of ['', '200%']) for (const width of [320, 363, 375, 816, 817, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(guide)
+    await page.evaluate(root => document.documentElement.style.fontSize = root, root)
+    for (const id of Object.keys(unit)) {
+      const label = (root || '100%') + ' ' + width + ' ' + id
+      // Every value the slider can take, or a spread of them for the width, with its row's geometry at each.
+      const found = await page.evaluate(([id, unit]) => {
+        const input = document.getElementById(id)
+        const output = input.parentElement.querySelector('output')
+        const [min, max, step] = [input.min, input.max, input.step || 1].map(Number)
+        const values = new Set([min, max])
+        for (let value = min; value <= max; value += Math.max(step, (max - min) / 40)) values.add(Math.round(value / step) * step)
+        const apart = (a, b) => a.right <= b.left + 0.5 || b.right <= a.left + 0.5 || a.bottom <= b.top + 0.5 || b.bottom <= a.top + 0.5
+        const chapter = input.closest('.chapter').getBoundingClientRect()
+        const start = input.value
+        const rows = [...values].map(value => {
+          input.value = value
+          input.dispatchEvent(new Event('input'))
+          const parts = [input.labels[0], input, output].map(el => el.getBoundingClientRect())
+          return { shown: output.value === input.value + unit, track: [parts[1].left, parts[1].top, parts[1].width].map(Math.round),
+            row: Math.round(input.parentElement.getBoundingClientRect().height),
+            apart: apart(parts[0], parts[1]) && apart(parts[1], parts[2]) && apart(parts[0], parts[2]),
+            inside: parts.every(box => box.left >= chapter.left - 0.5 && box.right <= chapter.right + 0.5),
+            scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth }
+        })
+        input.value = start
+        input.dispatchEvent(new Event('input'))
+        return { name: input.labels[0].textContent, for: output.htmlFor.value, rows }
+      }, [id, unit[id]])
+      // The label names the slider and the output reports it, wherever each one wraps.
+      expect(found.name.length, label).toBeGreaterThan(2)
+      expect(found.for, label).toBe(id)
+      const first = found.rows[0]
+      expect(first.track[2], label).toBeGreaterThanOrEqual(80)
+      // The track, the row and everything in it hold still through the whole range.
+      expect(found.rows, label).toEqual(found.rows.map(() => ({ ...first, shown: true, apart: true, inside: true, scroll: 0 })))
+      const slider = page.locator('#' + id)
+      const before = await slider.inputValue()
+      await slider.focus()
+      await page.keyboard.press(id === 'grid-width' ? 'ArrowLeft' : 'ArrowRight')
+      const after = await slider.inputValue()
+      expect(after, label).not.toBe(before)
+      await expect(page.locator(`output[for="${id}"]`), label).toHaveText(after + unit[id])
+    }
+  }
+})
+
+test('following a chapter link brings its heading clear of the sticky bar and navigation', async ({ page }) => {
+  test.setTimeout(120_000)
+  for (const root of ['', '200%']) for (const [width, height] of [[320, 680], [816, 390], [817, 390], [1280, 800]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto(guide)
+    await page.evaluate(root => document.documentElement.style.fontSize = root, root)
+    const count = await page.locator('.nav a').count()
+    for (let i = 0; i < count; i++) {
+      const link = page.locator('.nav a').nth(i)
+      await link.focus()
+      await page.keyboard.press('Enter')
+      await page.evaluate(() => new Promise(requestAnimationFrame))
+      const found = await link.evaluate(link => {
+        const box = el => el.getBoundingClientRect()
+        const strip = getComputedStyle(document.querySelector('.shell')).display !== 'grid'
+        // The bar covers the top, and the navigation below it too where it is a strip.
+        const chrome = strip ? box(document.querySelector('.nav')).bottom : box(document.querySelector('.bar')).bottom
+        return { clear: box(document.querySelector(link.hash + ' > h2')).top - chrome, current: link.hasAttribute('aria-current') }
+      })
+      const label = (root || '100%') + ' ' + width + 'x' + height + ' link ' + i
+      expect(found.clear, label).toBeGreaterThanOrEqual(0)
+      expect(found.current, label).toBe(true)
+    }
   }
 })
 
@@ -151,36 +251,126 @@ test('the guide’s own running text keeps Alma’s measure', async ({ page }) =
   }
 })
 
-test('the guide follows a 32px font preference and reflows', async ({ browserName }) => {
+// Where each example's source sits, how many columns the Grid chapter's cards take, and whether the navigation is a sidebar.
+const layout = () => {
+  const box = el => el.getBoundingClientRect()
+  return { sidebar: getComputedStyle(document.querySelector('.shell')).display === 'grid',
+    chapter: box(document.querySelector('#buttons')).width / parseFloat(getComputedStyle(document.documentElement).fontSize),
+    cards: getComputedStyle(document.querySelector('#grid .preview .grid')).gridTemplateColumns.split(' ').length,
+    examples: [...document.querySelectorAll('.example')].map(example => {
+      const [preview, source] = [example.querySelector(':scope > .preview'), example.querySelector(':scope > .source')]
+      const style = source && getComputedStyle(source)
+      return { wide: example.matches('.wide'), id: example.closest('.chapter').id,
+        // The Grid preview has its own width slider. With scripting, measure the source pane.
+        fill: example.clientWidth > 0 && Math.abs(box(source || preview).width - example.clientWidth) <= 0.5,
+        beside: !!source && box(source).left >= box(preview).right - 0.5 && box(source).top < box(preview).bottom,
+        divider: style && [style.borderTopWidth, style.borderLeftWidth],
+        corners: style && [style.borderTopRightRadius, style.borderBottomLeftRadius] }
+    }),
+    scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth }
+}
+
+// A source sits beside its example only where its chapter has 47rem, and a wide example always keeps it below.
+// The divider and the rounded corners follow it. One comparison covers every example.
+function expectSources(found, label) {
+  const expected = found.examples.map(({ id, wide }) => {
+    const beside = found.chapter >= 47 && !wide
+    return { id, wide, fill: !beside, beside, divider: beside ? ['0px', '1px'] : ['1px', '0px'], corners: beside ? ['14px', '0px'] : ['0px', '14px'] }
+  })
+  expect(found.examples, label).toEqual(expected)
+}
+// Examples inside a closed disclosure have no layout until it opens.
+const openAll = page => page.evaluate(() => { for (const details of document.querySelectorAll('.chapter details')) details.open = true })
+
+test('the guide follows real font preferences and its layout changes keep their order', async ({ browserName }) => {
   test.skip(browserName === 'webkit', 'Playwright’s WebKit has no default font size setting to drive')
-  test.setTimeout(120_000)
-  await withFontPreference(browserName, 32, async browser => {
+  test.setTimeout(180_000)
+  for (const size of [20, 32]) await withFontPreference(browserName, size, async browser => {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
     const page = await context.newPage()
-    for (const width of [320, 390, 800, 801, 1030, 1031, 1280, 1440, 1700]) {
+    // 51em is where the navigation becomes a sidebar. The chapter is widest just before it.
+    const change = 51 * size
+    for (const width of [...new Set([320, 390, 800, 801, 1030, 1031, 1280, change, change + 1, 1440, 1700])].sort((a, b) => a - b)) {
       await page.setViewportSize({ width, height: 900 })
       await page.goto(guide)
+      await openAll(page)
       const text = await sizes(page)
-      const found = await page.evaluate(() => {
+      const found = await page.evaluate(layout)
+      const more = await page.evaluate(() => {
         const box = selector => document.querySelector(selector).getBoundingClientRect()
-        return { scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth, clear: box('.actions').left - box('.brand').right,
-          sidebar: getComputedStyle(document.querySelector('.shell')).display === 'grid', panes: getComputedStyle(document.querySelector('.example')).gridTemplateColumns.split(' ').length,
+        return { clear: box('.actions').left - box('.brand').right,
           button: parseFloat(getComputedStyle(document.querySelector('#buttons .button')).fontSize),
-          navLinkLines: Math.round(box('.nav a').height / parseFloat(getComputedStyle(document.querySelector('.nav a')).lineHeight)) }
+          // Lines of text in the first link, without its padding.
+          navLinkLines: (({ height }, style) => Math.round((height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) / parseFloat(style.lineHeight)))(
+            box('.nav a'), getComputedStyle(document.querySelector('.nav a'))) }
       })
-      const label = String(width)
+      const label = size + 'px ' + width
       // The examples and the guide's own text both follow the reader.
-      expect(found.button, label).toBe(32)
-      expect(text, label).toMatchObject({ note: 30, source: 26, navLink: found.sidebar ? 30 : 28 })
-      // Layout changes are in em, so 1600px of 32px text is laid out like 800px of 16px text.
-      expect(found.sidebar, label).toBe(width > 1600)
-      expect(found.panes, label).toBe(1)
-      expect(found.navLinkLines, label).toBe(1)
-      expect(found.clear, label).toBeGreaterThanOrEqual(0)
+      expect(more.button, label).toBe(size)
+      expect(text.note, label).toBeCloseTo(size * 15 / 16, 1)
+      expect(text.source, label).toBeCloseTo(size * 13 / 16, 1)
+      expect(text.navLink, label).toBeCloseTo(size * (found.sidebar ? 15 : 14) / 16, 1)
+      // Layout changes are in em, so a larger preference moves them out as zoom would.
+      expect(found.sidebar, label).toBe(width > change)
+      expectSources(found, label)
+      if (width === change) expect(found.chapter, label).toBeLessThan(47)
+      if (width >= change && width <= change + 1) expect(found.cards, label).toBe(2)
+      expect(more.navLinkLines, label).toBe(1)
+      expect(more.clear, label).toBeGreaterThanOrEqual(0)
       expect(found.scroll, label).toBe(0)
     }
     await context.close()
   })
+})
+
+test('each chapter places its sources by its own width, in one direction as the window widens', async ({ page, browser }) => {
+  test.setTimeout(120_000)
+  // Widen the window a few pixels at a time across every layout change, including both sides of each.
+  const widths = new Set([800, 801, 816, 817, 1030, 1031, 1071, 1072])
+  for (let width = 320; width <= 1700; width += 6) widths.add(width)
+  await openAll(page)
+  let before
+  for (const width of [...widths].sort((a, b) => a - b)) {
+    await page.setViewportSize({ width, height: 900 })
+    const found = await page.evaluate(layout)
+    const label = String(width)
+    expectSources(found, label)
+    expect(found.scroll, label).toBe(0)
+    // Neither the sources nor the cards go back to fewer columns once they have more.
+    const beside = found.examples.some(example => example.beside)
+    if (before) {
+      expect(beside || !before.beside, label).toBe(true)
+      expect(found.cards, label).toBeGreaterThanOrEqual(before.cards)
+    }
+    before = { beside, cards: found.cards }
+  }
+  expect(before.beside).toBe(true)
+
+  // At a fixed window the chapter's own width decides, in rem, whatever the root size.
+  await page.setViewportSize({ width: 1700, height: 900 })
+  for (const root of ['', '125%']) for (const [width, beside] of [['calc(47rem - 1px)', false], ['47rem', true]]) {
+    await page.evaluate(([root, width]) => {
+      document.documentElement.style.fontSize = root
+      document.querySelector('#buttons').style.width = width
+    }, [root, width])
+    const found = await page.evaluate(() => {
+      const example = document.querySelector('#buttons .example')
+      return example.querySelector('.source').getBoundingClientRect().left >= example.querySelector('.preview').getBoundingClientRect().right - 0.5
+    })
+    expect(found, (root || '100%') + ' ' + width).toBe(beside)
+  }
+
+  // Without scripting there is no source, and each example fills its frame at any width.
+  const bare = await browser.newPage({ javaScriptEnabled: false })
+  await bare.goto(guide)
+  await openAll(bare)
+  for (const width of [375, 1280, 1700]) {
+    await bare.setViewportSize({ width, height: 900 })
+    const found = await bare.evaluate(layout)
+    expect(found.examples.length).toBeGreaterThan(20)
+    expect(found.examples.filter(example => !example.fill || example.divider !== null).map(example => example.id), String(width)).toEqual([])
+  }
+  await bare.close()
 })
 
 test('every link in the guide’s navigation shows its whole focus indicator', async ({ page, browserName }) => {
@@ -268,7 +458,7 @@ const edges = () => {
 
 test('the guide’s bar and shell share the lines of an Alma page region', async ({ page }) => {
   test.setTimeout(120_000)
-  for (const root of ['', '125%', '200%']) for (const width of [320, 375, 540, 541, 800, 801, 1030, 1031, 1280, 1440, 1700]) {
+  for (const root of ['', '125%', '200%']) for (const width of [320, 375, 540, 541, 800, 801, 816, 817, 1030, 1031, 1280, 1440, 1700]) {
     await page.setViewportSize({ width, height: 900 })
     await page.evaluate(root => document.documentElement.style.fontSize = root, root)
     const found = await page.evaluate(edges)
@@ -387,7 +577,7 @@ test('consecutive notes are one prose group with paragraphs 1em apart', async ({
 })
 
 test('property names sit above their descriptions when the chapter is narrow', async ({ page }) => {
-  for (const [root, width, columns] of [['', 801, 2], ['', 1280, 2], ['', 390, 1], ['200%', 320, 1], ['200%', 801, 1], ['200%', 1030, 1], ['200%', 1700, 2]]) {
+  for (const [root, width, columns] of [['', 800, 2], ['', 801, 2], ['', 1280, 2], ['', 390, 1], ['200%', 320, 1], ['200%', 801, 1], ['200%', 1030, 1], ['200%', 1700, 2]]) {
     await page.setViewportSize({ width, height: 900 })
     await page.evaluate(root => document.documentElement.style.fontSize = root, root)
     const found = await page.evaluate(() => {
