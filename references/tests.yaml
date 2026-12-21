@@ -187,6 +187,21 @@ expectations:
       break stays inside the group.
     threshold: A measure of 32em.
 
+  - id: prose-paragraphs
+    title: Paragraphs in a prose group sit one em apart
+    grounded_in: [specifications.md#layout, implementations.md#text-group]
+    status: provisional
+    expectation: >-
+      Inside a group with the prose class, a paragraph followed directly by
+      another paragraph is one em of its own text from it, at any depth in the
+      group. The distance follows the root size and the paragraph's own font
+      size. A paragraph before a heading or a list, the last paragraph of a
+      group and every paragraph outside a group keep the ordinary block
+      spacing. Direct children of a stack inside the group, or of a group that
+      is itself a stack, take the stack's gap alone. Paragraph spacing an
+      author or a reader sets with a plain rule replaces both distances.
+    threshold: 1em between paragraphs, where ordinary blocks take 1.5rem.
+
   - id: layout-gap
     title: Layout spacing is independent of card padding and ordinary block spacing
     grounded_in: [specifications.md#layout, implementations.md#spacing-and-composition, implementations.md#local-settings]

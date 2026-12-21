@@ -234,6 +234,11 @@
     margin-inline: auto;
   }
 
+  /* A group of prose with a readable line, and one paragraph 1em from the next. These come before
+     the layouts, so a layout's direct children still give up their block margins. */
+  :where(.prose) { max-inline-size: var(--alma-measure, 32em) }
+  :where(.prose p:has(+ p)) { margin-block-end: 1em }
+
   /* A gap or a minimum belongs to the layout that sets it. An inherited value is dropped here
      and each var() below falls back to that layout's own default. */
   :where(.stack, .cluster, .columns, .grid, .buttons) { --alma-gap: initial }
@@ -312,7 +317,4 @@
     grid-template-columns: subgrid;
     column-gap: 0;
   }
-
-  /* A group of prose with a readable line. */
-  :where(.prose) { max-inline-size: var(--alma-measure, 32em) }
 }

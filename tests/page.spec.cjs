@@ -196,6 +196,50 @@ test('a focus indicator at the edge of a page region shows in full', async ({ pa
   }
 })
 
+test('paragraphs in a prose group sit one em apart', async ({ page }) => {
+  await open(page, `<body class="page">
+    <div class="prose" id="prose">
+      <p id="a">${sentence.repeat(3)}</p><p id="b">${sentence.repeat(3)}</p>
+      <h2 id="heading">Blue hour</h2>
+      <p id="lead" style="font-size: 1.25em">${sentence}</p><p id="c">${sentence.repeat(3)}</p>
+      <ul id="list"><li>${sentence}</li></ul>
+      <p id="d">${sentence}</p>
+      <blockquote><p id="q1">${sentence}</p><p id="q2">${sentence}</p></blockquote>
+      <article class="card card-content"><p id="k1">${sentence}</p><p id="k2">${sentence}</p></article>
+      <div class="stack" id="inner"><p id="s1">${sentence}</p><p id="s2">${sentence}</p></div>
+      <p id="y">${sentence}</p><p id="z">${sentence}</p>
+    </div>
+    <p id="o1">${sentence}</p><p id="o2">${sentence}</p>
+    <div class="prose stack"><p id="t1">${sentence}</p><p id="t2">${sentence}</p></div>
+  </body>`)
+  const gaps = () => page.evaluate(() => {
+    const box = id => document.getElementById(id).getBoundingClientRect()
+    const between = (a, b) => box(b).top - box(a).bottom
+    return { paragraphs: between('a', 'b'), heading: between('b', 'heading'), lead: between('lead', 'c'), list: between('c', 'list'),
+      quoted: between('q1', 'q2'), card: between('k1', 'k2'), innerStack: between('s1', 's2'), outside: between('o1', 'o2'), stack: between('t1', 't2'),
+      last: parseFloat(getComputedStyle(document.getElementById('z')).marginBlockEnd), end: box('prose').bottom - box('z').bottom }
+  })
+  const expectGaps = async (expected, label) => {
+    const found = await gaps()
+    for (const [name, value] of Object.entries(expected)) near(found[name], value, label + ' ' + name)
+  }
+  // One paragraph after another is 1em away, wherever in the group the two are. Before a heading or a list,
+  // and outside the group, a paragraph keeps the 1.5rem of every other block. A layout's gap replaces both.
+  await expectGaps({ paragraphs: 16, heading: 24, lead: 20, list: 24, quoted: 16, card: 16, innerStack: 24, outside: 24, stack: 24, last: 0, end: 0 }, 'default')
+
+  // An em follows the text. A larger root moves both distances and larger text in the group moves only its own.
+  await page.evaluate(() => document.documentElement.style.fontSize = '20px')
+  await expectGaps({ paragraphs: 20, heading: 30, lead: 25, quoted: 20, outside: 30, stack: 30 }, 'root 20px')
+  await page.evaluate(() => document.documentElement.style.fontSize = '')
+  await page.locator('#prose').evaluate(el => el.style.fontSize = '20px')
+  await expectGaps({ paragraphs: 20, heading: 24, lead: 25, innerStack: 24, outside: 24 }, 'larger text')
+  await page.locator('#prose').evaluate(el => el.style.fontSize = '')
+
+  // A reader's or an author's own paragraph spacing still wins.
+  await page.addStyleTag({ content: 'p { margin-block-end: 2em }' })
+  await expectGaps({ paragraphs: 32, outside: 32 }, 'own spacing')
+})
+
 test('the guide’s page example shows the three widths and the measure', async ({ page }) => {
   const example = page.locator('#page .preview')
   const read = () => example.evaluate(preview => {
@@ -205,7 +249,8 @@ test('the guide’s page example shows the three widths and the measure', async 
       return { start: b.left - frame.left, end: frame.right - b.right, width: b.width, top: b.top, bottom: b.bottom }
     }
     const cards = [...preview.querySelectorAll('.card')].map(card => card.getBoundingClientRect().top)
-    return { width: frame.width, prose: box('.prose'), grid: box('.grid'), figure: box('figure'), picture: box('img'), caption: box('figcaption'),
+    const paragraphs = [...preview.querySelectorAll('.prose p')].map(p => p.getBoundingClientRect())
+    return { width: frame.width, paragraphs: paragraphs[1].top - paragraphs[0].bottom, prose: box('.prose'), grid: box('.grid'), figure: box('figure'), picture: box('img'), caption: box('figcaption'),
       oneRow: new Set(cards).size === 1, overflow: preview.scrollWidth - preview.clientWidth }
   })
   const found = await read()
@@ -219,6 +264,7 @@ test('the guide’s page example shows the three widths and the measure', async 
   near(found.grid.end, 24, 'grid')
   expect(found.oneRow).toBe(true)
   for (const part of [found.figure, found.picture]) { near(part.start, 0, 'full'); near(part.end, 0, 'full') }
+  near(found.paragraphs, 16, 'paragraphs')
   near(found.grid.top - found.prose.bottom, 24, 'stack')
   near(found.figure.top - found.grid.bottom, 24, 'stack')
   expect(found.overflow).toBe(0)

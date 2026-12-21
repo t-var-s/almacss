@@ -45,7 +45,16 @@ A full child with position set to sticky stayed at the top of the window in all 
 
 A group with the prose class takes a maximum inline size of 32em, read from --alma-measure. It is start aligned and no element gets a measure by default. An em follows the group's own text. At 16px the block is 512px in every typeface and engine measured, where 60ch moved by 19px between engines. In Allo full lines averaged 68 characters in English and 64 in Portuguese, close to the 66 the review aimed for. A rule on every paragraph was the alternative. It narrowed fields grouped in paragraphs and left a list item beside the text at 151 characters.
 
-A long word breaks through the [rule for all text](#long-words), so the group needs none of its own. Paragraphs inside the group keep the 1.5rem block spacing of paragraphs everywhere. The proposal to use 1em there is not adopted and stays open in the [review plan](plans/css-review.md#open-with-no-step-yet).
+A long word breaks through the [rule for all text](#long-words), so the group needs none of its own.
+
+**Paragraphs.** One paragraph directly followed by another is 1em from it, in place of the 1.5rem between ordinary blocks. The owner chose this on 21 December 2026 from the [spacing study's](plans/spacing.md#what-should-prose-follow) proposal, inside prose only, which is the scope Bulma's content class gives it.
+
+- **An em of the paragraph.** At the default size the two are 16px apart, and 20px at a 20px root or in a group with 20px text. A larger opening paragraph keeps more room below it.
+- **Only between paragraphs.** The rule selects a paragraph with :has(+ p). A paragraph before a heading, a list or a card keeps 1.5rem, so a passage still separates from what follows it. The last paragraph has no margin. Without :has() every paragraph keeps 1.5rem. The Baseline check raised no warning for it.
+- **Anywhere in the group.** A paragraph inside a quotation or a card in the group follows the same rule.
+- **A layout's gap still wins.** The rule sits before the layout rules in the same layer. Direct children of a stack give up their block margins as before, in a stack inside the group and in a group that is also a stack.
+- **An override still works.** The selector has no specificity, so a plain rule on paragraphs from an author or a reader's stylesheet replaces it. With 2em after each paragraph the two measured 32px apart.
+- **Not covered.** A hidden paragraph still counts as the next one, so the paragraph before it takes 1em whatever follows. Lists, quotations and figures have no rhythm of their own yet.
 
 ## Spacing and composition
 
@@ -224,7 +233,7 @@ The body sets overflow-wrap to break-word, which every element inherits. A word 
 The [specification](specifications.md#first-version) asks for element coverage close to Bulma's. For now that means [Bulma's elements](https://github.com/jgthms/bulma/tree/c5cd04baf0258cfcc77b4e8610488a0d439effa2/sass/elements) at the commit in the [upstream record](../UPSTREAMS.yaml). Its other form controls, components and layouts are outside this scope, except where the specification asks for them by another route, as it does for [interactions without JavaScript](#interactions-without-javascript). Close does not mean identical. An element counts as covered when Alma offers the same thing under Bulma's class name, or styles the plain HTML that the class exists to style in Bulma.
 
 - **Covered by a class.** button.
-- **Covered on plain HTML.** Bulma resets every element and restores typography through title, block and content. Alma styles headings, paragraph spacing, links and code without a class, so it needs none of the three. Lists, quotations and figures have no rule yet. The text group planned as prose sets a reading measure and is not Bulma's content.
+- **Covered on plain HTML.** Bulma resets every element and restores typography through title, block and content. Alma styles headings, paragraph spacing, links and code without a class, so it needs none of the three. Lists, quotations and figures have no rule yet. The text group, prose, sets a reading measure and brings paragraphs closer. It is not Bulma's content.
 - **Partly covered.** image. The reset keeps an image inside its container. Bulma's fixed sizes and ratios have no equivalent.
 - **Missing.** box, delete, icon, loader, notification, progress, table and tag. A table brings Bulma's table-container with it, for the [scrolling region](#long-words) the guide writes by hand today.
 
