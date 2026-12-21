@@ -83,7 +83,8 @@
   :where(:is(p, pre, .card, .columns):not(:last-child)) { margin-block-end: var(--alma-space) }
   :where(:is(h1, h2, h3, h4, h5, h6):not(:last-child)) { margin-block-end: 0.5em }
   a {
-    color: var(--alma-focus);
+    /* A coloured card supplies --_accent. Everywhere else it is unset. */
+    color: var(--_accent, var(--alma-focus));
     text-underline-offset: 0.16em;
   }
   :where(code, pre) { font-family: var(--alma-mono) }
@@ -95,7 +96,7 @@
   }
   pre { overflow: auto }
   ::placeholder { color: inherit; opacity: 1; font-style: italic }
-  :focus-visible { outline: 3px solid var(--alma-focus); outline-offset: 3px }
+  :focus-visible { outline: 3px solid var(--_accent, var(--alma-focus)); outline-offset: 3px }
 }
 
 @layer alma.components {
@@ -112,11 +113,19 @@
   :where(.button) {
     --_text: color-mix(in oklab, var(--_background) 25%, black);
   }
+  /* Links and focus indicators inside a card take the card's text colour. Without
+     contrast-color() every card is lightened, so every card lends it. */
+  :where(.card) { --_accent: var(--alma-color-text, var(--_text)) }
+  /* A card keeps its colour to itself. The controls inside return to their own. */
+  :where(.card > *) { --alma-color: initial; --alma-color-text: initial }
   @supports (color: contrast-color(red)) {
     :where(.button, .input, .card) {
       --_background: var(--_paint);
       --_text: contrast-color(var(--_paint));
     }
+    /* Only a card with a colour of its own lends it. With no --alma-color this
+       declaration is invalid, --_accent stays unset and the page's link colour applies. */
+    :where(.card) { --_accent: color-mix(in srgb, var(--alma-color-text, var(--_text)) 100%, var(--alma-color)) }
     @supports (color: color(from red srgb-linear round(up, r, 1) g b)) {
       :where(.button) {
         /* Below the black/white contrast crossover, use white. Above it,
@@ -147,9 +156,11 @@
   :where(.input) {
     width: 100%;
     min-width: 0;
+    /* A field's border is all that marks it, so it follows the field's own text colour. */
+    border-color: color-mix(in srgb, currentColor 58%, transparent);
     box-shadow: inset 0 1px 2px rgb(0 0 0 / 6%);
   }
-  :where(.input:focus) { border-color: var(--alma-focus) }
+  :where(.input:focus) { border-color: var(--_accent, var(--alma-focus)) }
   :where(.button) {
     justify-content: center;
     font-weight: 500;
@@ -176,6 +187,8 @@
     --_paint: color-mix(in oklab, var(--alma-color, var(--_variant)), light-dark(black, white) 6%);
     border-color: color-mix(in srgb, currentColor 36%, transparent);
   }
+  /* A field's hover stays firmer than its resting border. */
+  :where(.input):where(:hover:not(:disabled)) { border-color: color-mix(in srgb, currentColor 78%, transparent) }
   :where(.button, .input):where(:active:not(:disabled)) {
     --_paint: color-mix(in oklab, var(--alma-color, var(--_variant)), light-dark(black, white) 12%);
   }
@@ -192,6 +205,10 @@
     overflow-wrap: anywhere;
   }
   :where(.card-content) { padding: var(--alma-space) }
+  /* Forced colours remove the shadow that draws a card's edge. */
+  @media (forced-colors: active) {
+    :where(.card) { outline: 1px solid CanvasText; outline-offset: -1px }
+  }
 
   :where(.container) {
     inline-size: 100%;

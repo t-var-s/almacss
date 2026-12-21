@@ -1,8 +1,8 @@
 # Alma CSS review and work plan
 
-20 December 2026 · Prototype reviewed at c9ec0d9 · Design agreed · Implementation step 1 of 7 done
+20 December 2026 · Prototype reviewed at c9ec0d9 · Design agreed · Implementation steps 1 and 2 of 7 done
 
-**Start with the [implementation steps](#implementation).** The design review is complete. [Round A](#round-a--page-composition), [Round B](#later-rounds), [Round C](#later-rounds) and the [design handoff](#later-rounds) are closed and their decisions are recorded. The [nine principles](#agreed-design-principles) are agreed. The first of seven implementation steps is done. Each later step needs its scope named before it starts.
+**Start with the [implementation steps](#implementation).** The design review is complete. [Round A](#round-a--page-composition), [Round B](#later-rounds), [Round C](#later-rounds) and the [design handoff](#later-rounds) are closed and their decisions are recorded. The [nine principles](#agreed-design-principles) are agreed. The first two of seven implementation steps are done. Each later step needs its scope named before it starts.
 
 The [specification](../specifications.md) sets the goals. The current CSS and [tests](../tests.yaml) record how the prototype behaves. The studies are separate from the framework.
 
@@ -16,7 +16,7 @@ Round C reviewed accessibility and robustness. The patterns agreed in Rounds A a
 
 The handoff wrote every agreed decision into one [candidate stylesheet](handoff.css) and ran the established checks against a copy of the project that used it. 15 of the 39 checks failed in each engine, all on local layout settings and columns, and the comparison with Bulma passed. The [report](handoff.md) proposed each open value and name, and all were agreed on 20 December 2026.
 
-The framework has taken the [first step](#implementation). Ordinary images, video and fields stay inside their container, a select and a textarea take the page's font, and a long word breaks when it cannot fit. That removed the [guide overflow with enlarged text](#3-make-the-guide-respond-to-its-readers) and the [unbroken word that scrolls a phone sideways](page.md#sixth-finding--a-text-group-works-where-a-rule-on-paragraphs-does-not). The stylesheet still has the [themed link and focus contrast problem](#4-check-contrast-inside-themed-components) and the [focus indicator cut at the page edge](page.md#fourth-finding--alma-already-decides-the-page-edge), and still implements the earlier controls, columns and inherited layout settings. Steps 2 to 6 address each.
+The framework has taken the [first step](#implementation). Ordinary images, video and fields stay inside their container, a select and a textarea take the page's font, and a long word breaks when it cannot fit. That removed the [guide overflow with enlarged text](#3-make-the-guide-respond-to-its-readers) and the [unbroken word that scrolls a phone sideways](page.md#sixth-finding--a-text-group-works-where-a-rule-on-paragraphs-does-not). The [second step](#implementation) removed the [themed link and focus contrast problem](#4-check-contrast-inside-themed-components) and gave a field a border that can be found. The stylesheet still has the [focus indicator cut at the page edge](page.md#fourth-finding--alma-already-decides-the-page-edge), and still implements the earlier controls, columns and inherited layout settings. Steps 3 to 6 address each.
 
 ## How to run the next review
 
@@ -139,7 +139,7 @@ npm test -- --config references/plans/widths.config.cjs
     - The row still needs an inline size of 100%. Beside a sidebar in an author's flex row it measured 294px of 780px without one.
     - A field's hover has to become firmer with its resting border. Today's 36% would lighten it.
     - Every remedy from Round C worked inside Alma's layers at zero specificity.
-  - **Deferred to their steps.** Paragraph spacing inside the text group, the amount on a field's hover, a content-sized column and the fate of the layout study's four checks. The [report](handoff.md#smaller-decisions-that-can-wait-for-their-step) lists each with a recommendation.
+  - **Deferred to their steps.** Paragraph spacing inside the text group, the amount on a field's hover, which step 2 set at 78% for confirmation, a content-sized column and the fate of the layout study's four checks. The [report](handoff.md#smaller-decisions-that-can-wait-for-their-step) lists each with a recommendation.
   - **The design handoff is closed.**
 
 ### Implementation
@@ -153,7 +153,13 @@ Each step ends with the guide, the notes, the expectations and the checks agreei
   - **Validation.** The established suite grew from 117 to 120 checks and all pass. Both new checks failed on the previous stylesheet, where the image ran 715px and the long word 693px past a 320px preview. The comparison with Bulma passed and the Baseline check kept its two warnings. With a real 32px font preference the guide's plain field fits at all eight measured widths in Firefox and Chromium, where it had left its preview by 130 and 22px.
   - **The accessibility study now loads a copy of the prototype.** Four of its checks assert failures this step repaired. Its pages use [prototype.css](prototype.css), the stylesheet at e91e726, so the findings stay reproducible. Its one check on the live guide's reflow now asserts that the overflow is gone. Pin another study the same way when a later step changes what it measured.
   - **Left as found.** A plain table has no styling of its own, so the new example looks bare, and its scrolling region sets overflow in a style attribute. Both are tracked under [Open, with no step yet](#open-with-no-step-yet). A select keeps the browser's line height, which the expectation now states.
-- [ ] **Step 2 · Colour inside cards and the field's boundary.** Links and indicators on a card, the card keeping its colour to itself, 58% in a field's border with a firmer hover, and the card's edge in forced colours.
+- [x] **Step 2 · Colour inside cards and the field's boundary.** Done on 21 December 2026.
+  - **Stylesheet.** A card with a colour of its own lends its text colour to links, focus indicators and a focused field's border, through the internal --_accent. Without contrast-color() every card does. A card's direct children reset --alma-color and --alma-color-text. A field's border takes 58% of its text colour at rest and 78% on hover. A card draws an outline under forced colours.
+  - **Guide.** The [Cards chapter](../../styleguide.html#cards) gained a coloured card and a default card, each with a link, a field and a primary button. The property reference says what --alma-color, --alma-border and --alma-focus now do.
+  - **Contracts.** [colour-local-scope](../tests.yaml), contrast-built-in, contrast-custom and focus-visible were reworded or extended. field-boundary and forced-colours are new. The [implementation notes](../implementations.md#inside-a-card) gained three sections. The agent skill tells an agent to follow the card when a new component paints its own background.
+  - **Validation.** The established suite grew from 120 to 132 checks and all pass. The four new checks failed on the previous stylesheet in every engine. One sweeps the sample colours as a card's colour on all three colour paths. Another reaches each card's link from the keyboard in both schemes. The comparison with Bulma passed, the Baseline check kept its two warnings and the exploratory suite kept 236 passed and 7 skipped. No study needed pinning.
+  - **To confirm.** The 78% on a field's hover. The handoff recorded only that hover must be firmer than 58%, and 78% is the candidate's value.
+  - **Left as found.** Hovering a focused field replaces its accent border with the hover border, as it did before. The outline still shows the focus.
 - [ ] **Step 3 · Controls.** The 2.5em minimum, labels that wrap, logical sizes and the print rule.
 - [ ] **Step 4 · Local settings.** The gap and the minimum stay on the layout that sets them.
 - [ ] **Step 5 · Columns.** The wrapping row with a 12rem minimum and a 100% starting width, the five sizes and the end of is-multiline.
@@ -261,7 +267,7 @@ The 60rem cap first appeared in the experimental [weekend itinerary](layout.html
 
 ### What the checks establish
 
-The review run passed all 117 established checks across Chromium, Firefox and WebKit. Step 1 added one check, so the suite now has 120. Of 243 exploratory checks, 236 passed and 7 were skipped because that engine could not establish the result. The two suites exercise different CSS. The first protects the current prototype. The second compares isolated alternatives and deliberately reproduces failures. The [page checks](page.spec.cjs) add one complete page for the width, inset, measure, collection and control decisions. The [dashboard](dashboard.spec.cjs) and [row](rows.spec.cjs) checks put the column decisions inside that page region. The [accessibility checks](access.spec.cjs) put a link, a focused control and a field on coloured cards and run the agreed patterns in right-to-left text, vertical writing, forced colours, enlarged text and print. The [handoff checks](handoff.spec.cjs) set each open value on those study pages and run the candidate stylesheet under its proposed names.
+The review run passed all 117 established checks across Chromium, Firefox and WebKit. Step 1 added one check and step 2 four, so the suite now has 132. Of 243 exploratory checks, 236 passed and 7 were skipped because that engine could not establish the result. The two suites exercise different CSS. The first protects the current prototype. The second compares isolated alternatives and deliberately reproduces failures. The [page checks](page.spec.cjs) add one complete page for the width, inset, measure, collection and control decisions. The [dashboard](dashboard.spec.cjs) and [row](rows.spec.cjs) checks put the column decisions inside that page region. The [accessibility checks](access.spec.cjs) put a link, a focused control and a field on coloured cards and run the agreed patterns in right-to-left text, vertical writing, forced colours, enlarged text and print. The [handoff checks](handoff.spec.cjs) set each open value on those study pages and run the candidate stylesheet under its proposed names.
 
 When implementation begins, revisit these [expectations](../tests.yaml) alongside the [implementation notes](../implementations.md). The [handoff report](handoff.md#expectations-to-change) sorts every expectation into unchanged, extend, reword, replace, retire or new, from a run of the established checks against the candidate.
 
@@ -328,11 +334,11 @@ The [accessibility study](access.md#eighth-finding--the-guide) reproduced this w
 
 Inserting an ordinary link in the [lavender Lisbon card](../../styleguide.html#cards) gave the card text 15.81:1 contrast in both schemes. The link and its outline had 4.83:1 in light mode and 1.31:1 in dark mode. Both use the page’s focus colour while the card keeps its pale background. The light input border measured 1.93:1 against white.
 
-The [accessibility study](access.md) completed the first two experiments and exercised the third. The failure is wider than this card. Without contrast-color() every card fails in the dark scheme, and a primary button inside any coloured card loses its fill. The [Round C decisions](#later-rounds) record the remedies. The prototype and the established checks are unchanged.
+The [accessibility study](access.md) completed the first two experiments and exercised the third. The failure is wider than this card. Without contrast-color() every card fails in the dark scheme, and a primary button inside any coloured card loses its fill. The [Round C decisions](#later-rounds) record the remedies, and [step 2](#implementation) put them in the stylesheet.
 
 - [x] Add a card with an inline link and a focusable control. Try light and dark surfaces in both schemes, including the colour fallbacks. Compare an underlined link inheriting the card’s text colour with a separate local link colour.
 - [x] Test focus indicators against the surrounding surface. Check 4.5:1 for ordinary text and 3:1 for the focus indicator. Assess the input boundary wherever it identifies the field, following [non-text contrast guidance](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
-- [ ] Exercise forced colours and keyboard navigation. Extend the [colour checks](../../tests/colour.spec.cjs) beyond button labels and the [guide checks](../../tests/guide.spec.cjs) beyond the presence of a solid outline.
+- [x] Exercise forced colours and keyboard navigation. Extend the [colour checks](../../tests/colour.spec.cjs) beyond button labels and the [guide checks](../../tests/guide.spec.cjs) beyond the presence of a solid outline. Step 2 extended the colour checks to links, indicators, field borders and a card's edge under forced colours.
 
 ## 5. Retain the useful exceptions
 
@@ -374,6 +380,6 @@ Alma has no media queries. Flexbox wraps controls, Grid fits collections and a n
 
 Use this section only during an authorised implementation phase.
 
-Start with the complete [styleguide](../../styleguide.html). Add the smallest example that exposes the issue, then exercise the proposed change in Chromium, Firefox and WebKit. Run npm test and npm run compatibility for stylesheet changes, plus npm run compare for geometry changes. The review baseline was 117 passing tests and two existing compatibility warnings concerning @property and the inner relative-colour guard. After step 1 it is 120 passing tests and the same two warnings.
+Start with the complete [styleguide](../../styleguide.html). Add the smallest example that exposes the issue, then exercise the proposed change in Chromium, Firefox and WebKit. Run npm test and npm run compatibility for stylesheet changes, plus npm run compare for geometry changes. The review baseline was 117 passing tests and two existing compatibility warnings concerning @property and the inner relative-colour guard. After step 2 it is 132 passing tests and the same two warnings.
 
 Move adopted decisions into [implementation notes](../implementations.md) and verifiable expectations into [tests.yaml](../tests.yaml). Keep experiments and unresolved choices here.

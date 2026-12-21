@@ -88,6 +88,8 @@ expectations:
       Setting --alma-color on a component changes its rest, hover and active colours.
       Setting it on a section reaches even buttons with a built-in colour modifier.
       A component can replace the inherited colour. Static cards change at rest.
+      A card keeps its colour to itself. The buttons and fields inside it have
+      the colours they would have on the page, unless they set their own.
       Computed colours of elements outside that scope stay unchanged.
 
   - id: contrast-built-in
@@ -98,7 +100,8 @@ expectations:
     expectation: >-
       For every built-in colour, normal text has a contrast ratio of at least 4.5:1
       against its background at rest, on hover and while active, in both the light
-      and dark schemes.
+      and dark schemes. A link inside a default card has at least 4.5:1 against
+      the card and its focus indicator at least 3:1.
 
   - id: contrast-custom
     title: Custom colours keep readable text
@@ -107,7 +110,11 @@ expectations:
     expectation: >-
       For every custom colour in the sample set, the derived text colour has a
       contrast ratio of at least 4.5:1 against its background at rest, on hover and
-      while active, in both the light and dark schemes.
+      while active, in both the light and dark schemes. With each sample as a
+      card's colour, a link inside the card has at least 4.5:1 against the card
+      and its focus indicator at least 3:1. A card with a colour of its own lends
+      its text colour to both. A default card keeps the page's link colour
+      wherever contrast-color() is supported.
     threshold: >-
       Test tinted labels, plain contrast-color() and the fallback. Sample OKLCH lightness
       from 0.30 to 0.90 in steps of 0.05, chroma 0.05 and 0.15, and hue every
@@ -296,10 +303,35 @@ expectations:
     status: provisional
     expectation: >-
       An interactive element focused with the keyboard shows a focus indicator that
-      differs visibly from its unfocused state.
+      differs visibly from its unfocused state, on the page, inside a default
+      card and inside a coloured card, in both schemes.
     threshold: >-
       The indicator has a contrast ratio of at least 3:1 against adjacent colours,
       following WCAG 1.4.11 non-text contrast.
+
+  - id: field-boundary
+    title: A field can be found by its border
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#field-boundary]
+    status: provisional
+    expectation: >-
+      A field's border comes from its own text colour. Where the field has its
+      default colour, the border has a contrast ratio of at least 3:1 against
+      the field's own fill, in both schemes and on all three colour paths. The
+      border is firmer on hover than at rest. A focused field's border takes
+      the colour of the focus indicator.
+    threshold: >-
+      58% of the text colour at rest and 78% on hover. A field with a colour
+      of its own may fall short where its text has little contrast to spare.
+
+  - id: forced-colours
+    title: Boundaries survive forced colours
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#forced-colours]
+    status: ready
+    expectation: >-
+      With forced colours active, a button, a field and a card each keep a
+      visible boundary and a focused element keeps a visible indicator. A
+      card, whose edge is otherwise a shadow, draws an outline that leaves its
+      size unchanged.
 
   - id: reduced-motion
     title: Reduced motion is respected

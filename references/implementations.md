@@ -79,7 +79,7 @@ States use color-mix() and light-dark(). Separate @supports checks guard contras
 
 The [styleguide reference](../styleguide.html#properties) lists the public --alma- properties. Internal properties start with --_. Each component resets --_variant to its surface colour, then a modifier such as is-primary supplies a variant. A local or inherited --alma-color wins over the variant. Setting --alma-color directly in modifiers would mask the value inherited from a section.
 
-The optional --alma-color-text takes precedence over automatic text selection. Both local properties are deliberately unset by default. Keep the token list in the guide in sync with the stylesheet.
+The optional --alma-color-text takes precedence over automatic text selection. Both local properties are deliberately unset by default. A card resets both on its direct children, so its colour stops at the card. Keep the token list in the guide in sync with the stylesheet.
 
 ## Text colour on custom backgrounds
 
@@ -93,7 +93,28 @@ A button or input mixes its local colour with 6% black on hover and 12% while ac
 - Without contrast-color(), the fallback mixes 20% white into the background in linear sRGB. The resulting luminance is at least 0.20, enough for the full button tint and plain black input and card text. This lightens surfaces even in dark mode. These calculations assume opaque sRGB colours. Translucent backgrounds, compositing over images and wide-gamut inputs remain outside the evidence.
 - Authors overriding the text colour own the contrast of that pairing. The first example with forced white text on purple fell to 3.54:1 in the fallback. The guide now uses dark purple on lavender, which passes both paths.
 
-The [contrast checks](../tests/colour.spec.cjs) cover the palette and 232 custom samples per state and scheme. They include the failed clamp() example, five greys around the black-to-white decision and a red close to the full tint threshold. For the sweep, a test-only copy of the CSS substitutes classes for the two pointer pseudo-classes. Browser canvas pixels provide sRGB channels for the ratio calculation. Separate pointer tests use the linked stylesheet unchanged. This is a sample, not proof for every colour.
+### Inside a card
+
+A card paints its own background, so the page's colours cannot be trusted on it. On the guide's lavender card in the dark scheme a link and its focus indicator measured 1.31:1 while the card's text measured 15.81:1. The [accessibility study](plans/access.md) has the comparison of remedies.
+
+- **Links and indicators.** A card with a colour of its own sets the internal --_accent to its text colour. Links, focus outlines and a focused field's border read var(--_accent, var(--alma-focus)). A card on the default surface leaves --_accent unset and keeps the page's link colour. The test for a colour of its own is a color-mix() that names --alma-color. With no colour set the declaration is invalid, and an unregistered custom property then computes to nothing instead of inheriting, so a default card nested in a coloured one also keeps the page's colour.
+- **Without contrast-color().** That path lightens every card, a default one included, so every card lends its text colour. There a default card's link went from 2.27:1 to 5.31:1 in the dark scheme. The plain rule sits outside the feature query and the selective one inside it.
+- **Controls.** The card's direct children reset --alma-color and --alma-color-text to initial. Buttons and fields inside return to their own colours. Before this a primary button in a coloured card had the card's fill and a transparent border. It now measures 2.17:1 against lavender and 4.1:1 against navy. A section that paints nothing still passes its colour on, and an author who wants a card's controls to match it sets the colour on them.
+- **What it costs.** On a coloured card only the underline tells a link from the text around it. In the dark scheme a pale card holds the page's dark controls, which are legible and heavy.
+
+### Field boundary
+
+A field on a white page is white, so its border is all that marks it. The border token measured 1.93:1 there, and a fixed colour cannot follow a coloured surface. A field now takes 58% of its own text colour, as the hover rule already took 36%. A plain button keeps the token, because its label identifies it.
+
+- 58% measures 5.33:1 against the field's fill on white and 6.15:1 in the dark scheme. It is the first amount at which a default field reaches 3:1 on every colour path: 3.06:1 inside a default card in the dark scheme without contrast-color(). Bulma 1.0.4 draws 1.41:1, so this line is deliberately firmer. The [handoff report](plans/handoff.md#fifth-finding--58-is-the-first-amount-that-marks-a-default-field-on-every-path) compares the amounts.
+- A field with a colour of its own can still fall short where its text has little contrast to spare. 36 of 320 sample colours stayed under 3:1.
+- Hover has to stay firmer than rest, so a field's hover takes 78%. A focused field's border takes the accent described above.
+
+### Forced colours
+
+Forced colours remove shadows, and a card's edge is a shadow. Inside the forced-colors media query a card draws a 1px outline in CanvasText, set 1px inwards so its size does not change. Buttons and fields keep their borders there, and a primary button's transparent border becomes visible, which is why it stays.
+
+The [contrast checks](../tests/colour.spec.cjs) cover the palette and 232 custom samples per state and scheme. A second sweep uses the same samples as a card's colour and reads the link, the indicator, the field's border and the controls inside, on all three paths. They include the failed clamp() example, five greys around the black-to-white decision and a red close to the full tint threshold. For the sweep, a test-only copy of the CSS substitutes classes for the two pointer pseudo-classes. Browser canvas pixels provide sRGB channels for the ratio calculation. Separate pointer tests use the linked stylesheet unchanged. This is a sample, not proof for every colour.
 
 ## Allo font delivery
 

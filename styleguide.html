@@ -364,6 +364,29 @@
             </article>
           </div>
         </div>
+        <p class="note">A card with a colour of its own lends its text colour to the links and focus indicators inside it. Its buttons and fields keep their own colours. Tab through both cards in each scheme.</p>
+        <div class="example">
+          <div class="preview">
+            <article class="card" style="--alma-color: #e2dbff">
+              <div class="card-content">
+                <p>Check the <a href="#cards">ferry timetable</a> before you travel.</p>
+                <form class="cluster">
+                  <input class="input" aria-label="Passengers to Cacilhas" placeholder="Passengers">
+                  <button class="button is-primary" type="button">Book</button>
+                </form>
+              </div>
+            </article>
+            <article class="card">
+              <div class="card-content">
+                <p>Check the <a href="#cards">train timetable</a> before you travel.</p>
+                <form class="cluster">
+                  <input class="input" aria-label="Passengers to Porto" placeholder="Passengers">
+                  <button class="button is-primary" type="button">Book</button>
+                </form>
+              </div>
+            </article>
+          </div>
+        </div>
       </section>
       <section class="chapter" id="composition">
         <h2>Composition</h2>
@@ -488,7 +511,7 @@
         <h2>CSS properties</h2>
         <p class="note">Set these on <code>:root</code> to customise your site. Set a component property closer to the element for a local change.</p>
         <dl class="tokens">
-          <dt>--alma-color</dt><dd>Local background for buttons, inputs and cards. Takes precedence over colour modifiers. Use an opaque colour.</dd>
+          <dt>--alma-color</dt><dd>Local background for buttons, inputs and cards. Takes precedence over colour modifiers. Use an opaque colour. A section passes it to everything inside. A card keeps it to itself.</dd>
           <dt>--alma-color-text</dt><dd>Optional text colour for all states. Check its contrast after overriding the automatic choice.</dd>
           <dt>--alma-primary</dt><dd>Primary button, azure blue by default</dd>
           <dt>--alma-info</dt><dd>Information button</dd>
@@ -500,8 +523,8 @@
           <dt>--alma-page</dt><dd>Page background</dd>
           <dt>--alma-text</dt><dd>Body text</dd>
           <dt>--alma-surface</dt><dd>Default control and card background</dd>
-          <dt>--alma-border</dt><dd>Control border</dd>
-          <dt>--alma-focus</dt><dd>Focus ring and inline links</dd>
+          <dt>--alma-border</dt><dd>Border of a plain button. A field draws its border from its own text colour.</dd>
+          <dt>--alma-focus</dt><dd>Focus ring and inline links. Inside a coloured card both take the card’s text colour.</dd>
           <dt>--alma-radius</dt><dd>Corner radius of controls. Cards use twice this value.</dd>
           <dt>--alma-space</dt><dd>Block spacing, card padding and the default layout gap. Defaults to 1.5rem.</dd>
           <dt>--alma-gap</dt><dd>Space between items in stacks, clusters, columns, grids and button groups. Use a nonnegative length. Nested layouts inherit it. Button groups default to 0.75rem.</dd>

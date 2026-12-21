@@ -91,6 +91,109 @@ for (const path of ['tinted', 'black and white', 'fallback']) {
   })
 }
 
+for (const path of ['tinted', 'black and white', 'fallback']) {
+  test(`links, indicators and boundaries inside cards (${path})`, async ({ page }) => {
+    // The same test-only copy of the stylesheet as above. Keyboard focus and hover become
+    // classes so every sample can be read in bulk. A real keyboard walk follows separately.
+    const found = await page.evaluate(({ samples, path, css }) => {
+      const style = document.createElement('style')
+      style.textContent = css
+      document.querySelector('link[rel=stylesheet]').replaceWith(style)
+      const layers = Object.fromEntries([...style.sheet.cssRules].filter(r => r.name).map(r => [r.name, r]))
+      const layer = layers['alma.components']
+      const support = [...layer.cssRules].find(r => r.conditionText?.includes('contrast-color'))
+      if (path === 'fallback') layer.deleteRule([...layer.cssRules].indexOf(support))
+      else if (path === 'black and white') support.deleteRule([...support.cssRules].findIndex(r => r.conditionText?.includes('srgb-linear')))
+      for (const rule of [...layers['alma.base'].cssRules, ...layer.cssRules]) {
+        if (/:focus-visible|:hover/.test(rule.selectorText || '')) rule.selectorText = rule.selectorText.replace(':focus-visible', '.focus-visible').replace(':hover', '.hover')
+      }
+      const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+      const rgba = css => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = css; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data] }
+      const luminance = c => { const [r, g, b] = c.slice(0, 3).map(v => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4 }); return 0.2126*r + 0.7152*g + 0.0722*b }
+      const ratio = (a, b) => { const [x, y] = [luminance(a), luminance(b)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
+      // A translucent border, painted over the control's own fill.
+      const over = (top, under) => top.slice(0, 3).map((v, i) => Math.round(v * top[3] / 255 + under[i] * (1 - top[3] / 255)))
+      const [coloured, plain] = document.querySelectorAll('#cards .example:last-of-type .card')
+      const read = card => {
+        const s = getComputedStyle
+        const [link, input, button] = [card.querySelector('a'), card.querySelector('.input'), card.querySelector('.button')]
+        link.classList.add('focus-visible')
+        const ground = rgba(s(card).backgroundColor)
+        const fill = rgba(s(input).backgroundColor)
+        const edge = () => ratio(over(rgba(s(input).borderTopColor), fill), fill)
+        const rest = edge()
+        input.classList.add('hover')
+        const hover = edge()
+        input.classList.remove('hover')
+        return { text: ratio(rgba(s(card).color), ground), link: ratio(rgba(s(link).color), ground), ring: ratio(rgba(s(link).outlineColor), ground),
+          linkColour: s(link).color, ringStyle: s(link).outlineStyle, fieldEdge: rest, fieldHover: hover, fieldText: ratio(rgba(s(input).color), fill),
+          buttonText: ratio(rgba(s(button).color), rgba(s(button).backgroundColor)), buttonFill: s(button).backgroundColor, fieldFill: s(input).backgroundColor }
+      }
+      const out = { named: [], failures: [] }
+      for (const scheme of ['light', 'dark']) {
+        document.documentElement.style.colorScheme = scheme
+        const page = getComputedStyle(document.querySelector('#html a')).color
+        const outside = { button: getComputedStyle(document.querySelector('#buttons .is-primary')).backgroundColor, field: getComputedStyle(document.querySelector('#email')).backgroundColor }
+        coloured.style.setProperty('--alma-color', '#e2dbff')
+        out.named.push({ scheme, page, outside, coloured: read(coloured), plain: read(plain) })
+        for (const sample of samples) {
+          coloured.style.setProperty('--alma-color', sample)
+          const c = read(coloured)
+          if (c.text < 4.5 || c.link < 4.5 || c.ring < 3 || c.fieldText < 4.5 || c.buttonText < 4.5 || c.buttonFill !== outside.button || c.fieldFill !== outside.field) {
+            out.failures.push({ scheme, sample, text: c.text, link: c.link, ring: c.ring })
+          }
+        }
+      }
+      return out
+    }, { samples, path, css })
+    expect(found.failures).toEqual([])
+    for (const { scheme, page, outside, coloured, plain } of found.named) {
+      for (const card of [coloured, plain]) {
+        expect(card.link, scheme).toBeGreaterThanOrEqual(4.5)
+        expect(card.ringStyle, scheme).toBe('solid')
+        expect(card.ring, scheme).toBeGreaterThanOrEqual(3)
+        // A card keeps its colour to itself. The controls inside match the same controls on the page.
+        expect(card.buttonFill, scheme).toBe(outside.button)
+        expect(card.fieldFill, scheme).toBe(outside.field)
+        // A field's border comes from its own text colour and gets firmer on hover.
+        expect(card.fieldEdge, scheme).toBeGreaterThanOrEqual(3)
+        expect(card.fieldHover, scheme).toBeGreaterThan(card.fieldEdge)
+      }
+      // A coloured card lends its text colour. A default card keeps the page's link colour wherever
+      // the browser can tell the two apart. Without contrast-color() every card is lightened, so every card lends it.
+      expect(coloured.linkColour, scheme).not.toBe(page)
+      if (path === 'fallback') expect(plain.linkColour, scheme).not.toBe(page)
+      else expect(plain.linkColour, scheme).toBe(page)
+    }
+  })
+}
+
+test('a card’s link takes a visible indicator from the keyboard, and forced colours keep the card’s edge', async ({ page, browserName }) => {
+  const next = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
+  const [coloured, plain] = [page.locator('#cards .example:last-of-type .card').first(), page.locator('#cards .example:last-of-type .card').last()]
+  for (const scheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: scheme })
+    const seen = {}
+    for (const [name, card] of [['coloured', coloured], ['plain', plain]]) {
+      // Start on the control before the link, so the link is reached from the keyboard.
+      await card.evaluate(el => { el.tabIndex = -1; el.focus(); el.removeAttribute('tabindex') })
+      await page.keyboard.press(next)
+      const link = card.locator('a')
+      await expect(link).toBeFocused()
+      await expect(link).toHaveCSS('outline-style', 'solid')
+      seen[name] = await link.evaluate(el => [getComputedStyle(el).outlineColor, getComputedStyle(el).color])
+      expect(seen[name][0], scheme + name).toBe(seen[name][1])
+    }
+    expect(seen.coloured[0], scheme).not.toBe(seen.plain[0])
+  }
+  await expect(coloured).toHaveCSS('outline-style', 'none')
+  await page.emulateMedia({ forcedColors: 'active' })
+  for (const card of [coloured, plain]) {
+    await expect(card).toHaveCSS('outline-style', 'solid')
+    await expect(card).toHaveCSS('outline-width', '1px')
+  }
+})
+
 test('blue primary and tinted labels follow the current button background', async ({ page }) => {
   const palette = page.locator('#buttons .buttons').first()
   const primary = palette.locator('.is-primary')
