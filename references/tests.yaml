@@ -615,7 +615,34 @@ expectations:
     status: ready
     expectation: >-
       The styleguide offers a control that switches every example between the light
-      and dark schemes.
+      and dark schemes. With forced colours active the pressed button of that
+      control still differs visibly from the other two.
+
+  - id: styleguide-text-size
+    title: The styleguide's own text follows the reader
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#the-guides-own-chrome]
+    status: ready
+    expectation: >-
+      At the default font size the styleguide's bar, navigation, notes, source
+      listings and reference keep their designed sizes. When the root font
+      size doubles, every piece of the guide's own text doubles, apart from
+      the title, which is fluid between two sizes. With a browser font
+      preference of 32px the examples and the guide's own text both follow
+      it, the guide's layout changes arrive at twice the width, and nothing
+      scrolls sideways from 320 to 1700px. At a 320px window with a 200% root
+      nothing scrolls sideways, the brand and the scheme control do not
+      collide and the title stays on one line, clear of the illustration
+      beside it.
+
+  - id: styleguide-navigation-focus
+    title: The styleguide's navigation shows the whole focus indicator
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#the-guides-own-chrome]
+    status: ready
+    expectation: >-
+      Each link of the styleguide's navigation, reached with the keyboard,
+      shows its whole focus indicator inside the navigation's scrolling box,
+      both as a sidebar and as a strip that scrolls sideways. A link that
+      takes focus while partly outside the strip is brought fully into view.
 
   - id: styleguide-standalone
     title: The styleguide works as standalone HTML

@@ -250,6 +250,18 @@ Nothing here is built. No rule in the stylesheet styles a dialog, a popover or a
 
 A browser test holds the preview content widths fixed, disables the guide’s inline styles and checks that typography, colours, box model and display stay the same inside each example. A layout needed by an example belongs in the copied markup. For example, the buttons class supplies Flexbox wrapping and gaps.
 
+### The guide's own chrome
+
+The guide's bar, navigation, notes and source listings are styled by the page's own style element, outside Alma's layers. Three rules keep that chrome as accessible as the examples it frames. The [chrome checks](../tests/chrome.spec.cjs) cover each.
+
+- **Text in rem, layout changes in em.** Every font size is in rem, and so are the three lengths that must grow with the text: the height of the bar, the width of the sidebar and the scroll offsets. The three media queries are in em, at 64.375, 50 and 33.75em, which are the former 1030, 800 and 540px. [Media queries in em use the browser's font size](https://www.w3.org/TR/mediaqueries-4/#units) and ignore the page's own root rule, so a reader with a 32px preference gets the 800px layout up to 1600px, as full-page zoom would give. Borders, icons, radii and paddings stay in pixels. At the default size the wide layout is the same picture as before, pixel for pixel in all three engines. The narrow layout keeps every box where it was and differs only at the two ends of the navigation strip.
+- **Two sizes stop growing where room runs out.** In the narrow layout the brand is capped at 8.5vw and the title at 12vw. At a 320px window with a 200% root the brand would otherwise meet the scheme control, and the title would run under the illustration beside it.
+- **Icons beside text grow with it.** The brand's mark is sized in em and the icons in the navigation and the source link in rem. The scheme buttons and the copy buttons hold no text and keep their 32px.
+- **Room for the indicator.** The navigation scrolls, so its box clips. It takes 6px of inline padding and the same negative margin, which leaves its links where they were and gives the 6px a focus indicator needs. As a strip, Chromium and WebKit leave a link that is already partly visible where it is when it takes focus. A focusin listener calls scrollIntoView with the nearest alignment, and a scroll padding of 8px keeps the link clear of the edge at whole-pixel scroll positions. Firefox also stops on the scrolling navigation itself before its first link.
+- **A pressed state without colour.** The scheme control marks its pressed button with a fill and a shadow. Forced colours remove both, so inside that media query the pressed button takes a 2px border in ButtonText. Alma still has no pressed or current state of its own, which stays open in the [review plan](plans/css-review.md#later-rounds).
+
+The marker for the current chapter reads its threshold in rem, 155px at the default size, so it keeps pace with the scroll offsets.
+
 ### Iterating in the browser
 
 Start a framework change by writing the example HTML in styleguide.html. Open the complete guide in Playwright and inspect it with the current alma.css. Any of Chromium, Firefox or WebKit can be the working browser. Keep that page open while refining the CSS. Playwright is a development tool and adds no dependency to the shipped files.

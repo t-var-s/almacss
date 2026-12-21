@@ -6,7 +6,9 @@
   <title>Alma · Styleguide</title>
   <link rel="stylesheet" href="alma.css">
   <style>
-    /* Documentation chrome. Leave the contents of each example to Alma. */
+    /* Documentation chrome. Leave the contents of each example to Alma.
+       Text and whatever must grow with it are in rem, and layout changes in em, so the
+       guide follows the reader's font size. Borders, icons and paddings stay in pixels. */
     :root {
       --paper: light-dark(#fffefa, #191917);
       --ink: light-dark(#21211f, #f8f6ef);
@@ -16,8 +18,8 @@
       --hot: light-dark(#b43d18, #ff9673);
       --tint: light-dark(#ffede4, #43291f);
       --accent: #ff6133;
-      --top: 76px;
-      scroll-padding-top: calc(var(--top) + 32px);
+      --top: 4.75rem;
+      scroll-padding-top: calc(var(--top) + 2rem);
     }
     body { background: var(--paper); color: var(--ink) }
     .wrap { width: min(91%, 1336px); margin-inline: auto }
@@ -30,7 +32,9 @@
     }
     .bar > div { height: var(--top); justify-content: space-between }
     .brand, .nav a, .source-link { text-decoration: none; color: inherit }
-    .brand { gap: 10px; font-size: 30px; letter-spacing: -0.04em; font-weight: 750 }
+    .brand { gap: 10px; font-size: 1.875rem; letter-spacing: -0.04em; font-weight: 750 }
+    /* The mark keeps its proportion to the name: 40px beside 30px text. */
+    .brand svg { width: calc(4em / 3); height: calc(4em / 3) }
     .actions { gap: 22px }
     .switch { background: var(--wash); border: 1px solid var(--line); border-radius: 24px; padding: 3px }
     .switch button, .copy {
@@ -40,27 +44,35 @@
     .switch [aria-pressed=true] {
       background: var(--alma-page); color: var(--ink); box-shadow: 0 1px 5px #0002;
     }
+    /* Forced colours drop the fill and the shadow, so a border marks the pressed button there. */
+    @media (forced-colors: active) {
+      .switch [aria-pressed=true] { border: 2px solid ButtonText }
+    }
     .switch button:hover, .copy:hover { color: var(--hot) }
     .icon {
       width: 18px; height: 18px; flex: none; stroke: currentColor;
       fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
     }
-    .source-link { gap: 9px; font-size: 14px; font-weight: 550; border-left: 1px solid var(--line); padding-left: 22px }
+    .source-link { gap: 9px; font-size: 0.875rem; font-weight: 550; border-left: 1px solid var(--line); padding-left: 22px }
     .source-link:hover { color: var(--hot) }
-    .shell { display: grid; grid-template-columns: clamp(180px, 16vw, 226px) minmax(0, 1fr); gap: clamp(36px, 5vw, 88px) }
+    /* Icons beside text grow with it. Icon buttons keep their size. */
+    .nav .icon, .source-link .icon { width: 1.125rem; height: 1.125rem }
+    .shell { display: grid; grid-template-columns: clamp(11.25rem, 16vw, 14.125rem) minmax(0, 1fr); gap: clamp(36px, 5vw, 88px) }
+    /* The navigation scrolls, so it clips. Its inline padding leaves room for a focus indicator. */
     .nav {
       position: sticky; top: var(--top); align-self: start;
-      padding: 56px 0 24px; max-height: calc(100dvh - var(--top)); overflow: auto;
+      padding: 56px 6px 24px; margin-inline: -6px; scroll-padding: 9px 8px;
+      max-height: calc(100dvh - var(--top)); overflow: auto;
     }
     .nav b, .kicker {
-      display: block; font-size: 11px; font-weight: 650; letter-spacing: 0.12em;
+      display: block; font-size: 0.6875rem; font-weight: 650; letter-spacing: 0.12em;
       color: var(--muted); text-transform: uppercase;
     }
     .nav b { margin: 0 0 10px 14px }
     .nav b:not(:first-child) { margin-top: 32px }
     .nav a {
       gap: 13px; padding: 10px 14px; margin-block: 2px; border-radius: 8px;
-      font-size: 15px; font-weight: 480; color: var(--muted);
+      font-size: 0.9375rem; font-weight: 480; color: var(--muted);
     }
     .nav a:hover { background: var(--wash); color: var(--ink) }
     .nav a[aria-current] { color: var(--hot); background: var(--tint); font-weight: 600 }
@@ -69,16 +81,16 @@
       min-height: 214px; justify-content: space-between; gap: 24px;
       padding-block: 48px; border-bottom: 1px solid var(--line);
     }
-    .intro h1 { font-size: clamp(48px, 5vw, 76px); letter-spacing: -0.04em; line-height: 1; margin: 0 0 16px; font-weight: 680 }
+    .intro h1 { font-size: clamp(3rem, 5vw, 4.75rem); letter-spacing: -0.04em; line-height: 1; margin: 0 0 16px; font-weight: 680 }
     .intro p, .note { color: var(--muted); margin: 0; text-wrap: pretty }
-    .intro p { font-size: 17px }
+    .intro p { font-size: 1.0625rem }
     .art { width: 37%; max-width: 380px; flex: none; color: var(--ink) }
     .chapter { margin-top: 46px; min-width: 0 }
     .chapter + .chapter { margin-top: 64px }
-    .chapter > h2 { font-size: 30px; letter-spacing: -0.04em; margin: 0 0 10px }
-    .note { max-width: 72ch; font-size: 15px }
+    .chapter > h2 { font-size: 1.875rem; letter-spacing: -0.04em; margin: 0 0 10px }
+    .note { max-width: 72ch; font-size: 0.9375rem }
     .chapter > details, .example + .note { margin-top: 20px }
-    .chapter > details > summary { cursor: pointer; color: var(--muted); font-weight: 500; font-size: 15px }
+    .chapter > details > summary { cursor: pointer; color: var(--muted); font-weight: 500; font-size: 0.9375rem }
     .example {
       display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       border: 1px solid var(--line); border-radius: 14px; margin-top: 22px;
@@ -93,22 +105,22 @@
       position: relative; min-width: 0; padding: 26px; border-radius: 0 14px 14px 0;
       background: var(--wash); border-left: 1px solid var(--line);
     }
-    .source .kicker { margin-bottom: 15px; font: 600 11px/1.5 var(--alma-mono) }
-    .source pre { margin: 0; font-size: 13px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere }
+    .source .kicker { margin-bottom: 15px; font: 600 0.6875rem/1.5 var(--alma-mono) }
+    .source pre { margin: 0; font-size: 0.8125rem; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere }
     .tag { color: light-dark(#ac411d, #ffa484) }
     .value { color: light-dark(#245d63, #88d9d4) }
     .copy { position: absolute; right: 15px; top: 17px; border-radius: 6px }
     .copy:hover { background: var(--line) }
     .copy span {
-      position: absolute; right: 100%; font-size: 12px; color: var(--muted); white-space: nowrap;
+      position: absolute; right: 100%; font-size: 0.75rem; color: var(--muted); white-space: nowrap;
     }
     .wide { grid-template-columns: 1fr }
     /* The example inside is a page region and keeps its own distance from the edge. */
     .preview.flush { padding-inline: 0 }
     .wide .source { border: 0; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px }
-    .picker, .spacing { margin-top: 18px; gap: 12px; font-size: 14px }
+    .picker, .spacing { margin-top: 18px; gap: 12px; font-size: 0.875rem }
     .picker input { cursor: pointer; width: 42px; height: 32px; padding: 1px 3px; border: 1px solid var(--line); border-radius: 6px; background: var(--alma-page) }
-    .picker output, .spacing output { font: 13px var(--alma-mono); color: var(--muted) }
+    .picker output, .spacing output { font: 0.8125rem var(--alma-mono); color: var(--muted) }
     .spacing input { accent-color: var(--hot); cursor: pointer; margin: 0; width: min(14rem, 42%); min-width: 0 }
     .grid-controls { display: flex; flex-wrap: wrap; column-gap: 2rem }
     .grid-controls .spacing { flex: 1 1 19rem; min-width: 0 }
@@ -116,43 +128,46 @@
     .grid-controls output { min-width: 6ch }
     #grid .example { grid-template-columns: minmax(0, 1fr) }
     #grid .preview { justify-self: center; box-sizing: content-box; width: calc(100% - 2 * var(--gutter)) }
-    .tokens { display: grid; grid-template-columns: max-content 1fr; margin-top: 24px; font-size: 15px }
+    .tokens { display: grid; grid-template-columns: max-content 1fr; margin-top: 24px; font-size: 0.9375rem }
     .tokens > * { margin: 0; padding: 12px 12px 12px 0; border-top: 1px solid var(--line) }
-    .tokens dt { font: 14px/1.65 var(--alma-mono); color: var(--hot) }
+    .tokens dt { font: 0.875rem/1.65 var(--alma-mono); color: var(--hot) }
     .tokens dd { color: var(--muted) }
-    @media (max-width: 1030px) {
-    .chapter > details, .example + .note { margin-top: 20px }
-    .chapter > details > summary { cursor: pointer; color: var(--muted); font-weight: 500; font-size: 15px }
+    /* 1030, 800 and 540px at the default size. In em they follow the reader's font size as zoom does. */
+    @media (max-width: 64.375em) {
       .example { grid-template-columns: 1fr }
       .source { border: 0; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px }
       .art { width: 32% }
     }
-    @media (max-width: 800px) {
-      :root { --top: 62px; scroll-padding-top: 136px }
+    @media (max-width: 50em) {
+      :root { --top: 3.875rem; scroll-padding-top: 8.5rem }
       .shell { display: block }
       .nav {
-        display: flex; gap: 4px; background: var(--paper); z-index: 2; padding: 9px 0;
+        display: flex; gap: 4px; background: var(--paper); z-index: 2; padding-block: 9px;
         border-bottom: 1px solid var(--line); scrollbar-width: none;
+        /* Keep the rule between the page's edges. The strip is 6px wider at each end for the indicator. */
+        border-image: linear-gradient(90deg, #0000 6px, var(--line) 6px calc(100% - 6px), #0000 calc(100% - 6px)) 1;
       }
-      .nav a { flex: none; gap: 7px; padding: 7px 10px; font-size: 14px }
+      .nav a { flex: none; gap: 7px; padding: 7px 10px; font-size: 0.875rem }
       .nav b { display: none }
-      .brand { font-size: 26px; gap: 6px }
-      .brand svg { width: 32px }
+      /* The brand stops growing where the bar would run out of room. */
+      .brand { font-size: min(1.625rem, 8.5vw); gap: 6px }
+      .brand svg { width: calc(16em / 13); height: calc(20em / 13) }
       .intro { min-height: 0; padding-block: 36px }
-      .intro p { font-size: 15px }
+      .intro p { font-size: 0.9375rem }
       .actions { gap: 12px }
       .source-link { padding-left: 12px }
       .chapter, .chapter + .chapter { margin-top: 36px }
-      .chapter > h2 { font-size: 26px }
+      .chapter > h2 { font-size: 1.625rem }
       .source { padding: 20px }
       .copy { top: 12px }
       .tokens { grid-template-columns: 1fr }
       .tokens dd { border: none; padding-top: 0 }
     }
-    @media (max-width: 540px) {
+    @media (max-width: 33.75em) {
       .source-link span { display: none }
       .intro { display: block; position: relative }
-      .intro h1 { font-size: clamp(35px, 9.5vw, 48px) }
+      /* The last limit keeps enlarged text on one line and clear of the illustration beside it. */
+      .intro h1 { font-size: min(clamp(2.1875rem, 9.5vw, 3rem), 12vw) }
       .art { width: 34%; position: absolute; right: 0; top: 36px }
     }
   </style>
@@ -689,10 +704,17 @@
       showSource(gridPreview)
     }
 
+    // A link that takes focus while partly outside the navigation is brought into view, with room for its indicator.
+    document.querySelector('.nav').addEventListener('focusin', event => {
+      event.target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    })
+
     const links = [...document.querySelectorAll('.nav a')]
     function markSection() {
       const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2
-      const current = end ? links.at(-1) : links.filter(link => document.querySelector(link.hash).getBoundingClientRect().top <= 155).pop() || links[0]
+      // 155px at the default size, just past where a chapter stops when its link is followed.
+      const line = 9.6875 * parseFloat(getComputedStyle(document.documentElement).fontSize)
+      const current = end ? links.at(-1) : links.filter(link => document.querySelector(link.hash).getBoundingClientRect().top <= line).pop() || links[0]
       if (current.hasAttribute('aria-current')) return
       for (const link of links) link.removeAttribute('aria-current')
       current.setAttribute('aria-current', 'location')
