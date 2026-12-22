@@ -341,6 +341,11 @@ expectations:
       In a grid with several rows, items in the same column have the same left
       and right edges, even when their content differs in length. This is the
       grid's promise. A row of columns makes no such promise across its lines.
+      In an ordinary grid of linked cards of different heights, the next row
+      starts below the tallest card in the previous row. Reading across each
+      row from inline start follows the document in both text directions.
+      Tab visits the links in that order and Shift+Tab in reverse, including
+      when the grid becomes one column at 320px with doubled text.
 
   - id: columns-unsized-equal
     title: Unsized columns share their line equally
@@ -738,10 +743,11 @@ expectations:
     grounded_in: [specifications.md#interactions-without-javascript, implementations.md#interactions-without-javascript]
     status: provisional
     expectation: >-
-      Alma styles an accordion, a modal, a close button, a popover, a carousel
-      and a masonry layout. With scripting disabled, each example in the
-      styleguide opens, closes and moves focus as its native element does, by
-      pointer and by keyboard.
+      Alma styles an accordion, a modal, a close button, a popover and a
+      carousel. With scripting disabled, each example in the styleguide opens,
+      closes and moves focus as its native element does, by pointer and by
+      keyboard. The first release keeps collections in the auto-fitting grid
+      described by columns-aligned-rows. Masonry is deferred.
     threshold: >-
       One that can be made to work with Baseline widely available features is
       core and works with them. One that cannot is outside the core, works

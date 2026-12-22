@@ -23,6 +23,7 @@ Start with the [eight interactive layouts](layout/layout.html) and their [findin
 - **Spacing and inheritance.** [Independent spacing](layout/spacing.md) · [Local layout settings](layout/scope.md)
 - **Columns.** [Column semantics](layout/columns.md) · [Stacking](layout/stacking.md) · [Multiline rows](layout/multiline.md) · [Grid recipes](layout/grid-only.md)
 - **Track sizing.** [Minimum widths](layout/minimum.md) · [Responsive tracks](layout/responsive-tracks.md) · [Fractional rounding](layout/rounding.md)
+- [Masonry and reading order](layout/masonry.md) compares the grid, CSS columns and grid lanes for dated announcements and illustrated cards. It measures the order of the links and how far the page scrolls as focus moves.
 - **Sharing tracks.** [Subgrid](layout/subgrid.md) · [Spans](layout/spans.md) · [Filling unused space](layout/fill.md)
 
 ## Typography, colour and controls
