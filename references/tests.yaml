@@ -230,7 +230,8 @@ expectations:
     status: ready
     expectation: >-
       A stack places items vertically in document order. Stacks, clusters,
-      columns and grids default to --alma-space. Button groups default to 0.75rem.
+      columns and grids default to --alma-space. Button groups default to 0.75rem
+      and tag groups to 0.5rem.
       Setting --alma-gap on a layout changes the gap of that layout alone.
       The layouts inside it keep their own, and a value set on the root, a
       section or a wrapper reaches none of them. A style attribute or an
@@ -577,8 +578,8 @@ expectations:
     grounded_in: [specifications.md#what-alma-should-feel-like]
     status: ready
     expectation: >-
-      The first version's components use Bulma's class names button, input, card
-      and columns. The button colour modifiers are is-primary, is-info,
+      The first version's components use Bulma's class names button, input, card,
+      columns, tag and tags. The colour modifiers of buttons and tags are is-primary, is-info,
       is-success, is-warning and is-danger. The column sizes are is-half,
       is-one-third, is-two-thirds, is-one-quarter and is-three-quarters.
       Bulma's markup for a row works unchanged. Its column class is accepted
@@ -601,12 +602,23 @@ expectations:
       are outside the scope for now, except those that interactions-without-script
       brings in.
 
-  - id: tag-group
-    title: Static tags wrap in a compact group
-    grounded_in: [specifications.md#layout, implementations.md#element-coverage]
+  - id: tag-static
+    title: A tag is a static label that does not look pressable
+    grounded_in: [specifications.md#what-alma-should-feel-like, specifications.md#accessibility-and-appearance, implementations.md#tags]
     status: ready
     expectation: >-
-      A tags group wraps its static tag labels at their natural widths with a gap of 0.5rem. A group can set its own gap without taking a surrounding layout’s gap or passing its gap to another group. A label wider than the available line wraps inside its tag, including with doubled text and an unbroken word.
+      A tag has Bulma's proportions: 0.75rem text, a minimum block size of 2em and 0.75em from each side to its text, the border included. It takes the button's corner radius, the default colour, the five colour roles and a custom --alma-color through the same rules as a button, and a section's colour reaches every tag in it. A default tag mixes 10% of the text colour into the surface in OKLab and stands apart from the page in both schemes. A tag has no shadow, no pointer cursor, no hover or pressed change and no place in the keyboard order. Its text has at least 4.5:1 against its fill for every role and custom colour in the sample set, in both schemes and on every colour path. Forced colours draw its edge without changing its size. A tag inside a card keeps the colours it has on the page. Its label is ordinary inline text: words in and around an inline element such as strong keep the spaces of ordinary text on one line, and in a narrow space the label wraps between words. Only a word too wide for a line breaks inside the word. Standing alone beside text it shares the text's baseline, and it has no margins of its own.
+    threshold: >-
+      24px high in 12px text at a 16px root, within 0.1px, and 9px from each side to the text within 1px. The default fill at least 1.15:1 against the page. The sample set of contrast-custom. Each word space within 0.5px of the same words as plain text in the same font, and above 0.1em. A tag with emphasis in 5rem, at 16 and 32px roots. Baselines within 0.5px.
+
+  - id: tag-group
+    title: Static tags wrap in a compact group
+    grounded_in: [specifications.md#layout, implementations.md#tags]
+    status: ready
+    expectation: >-
+      A tag group wraps its static tag labels at their natural widths with a gap of 0.5rem. A group can set its own gap without taking a surrounding layout’s gap or passing its gap to another group. A label wider than the available line wraps inside its tag, including with doubled text and an unbroken word.
+    threshold: >-
+      Rows and items 8px apart within 1px at 1280, 390 and 320px, doubling with a 200% root. A 13rem group with Portuguese, German and Arabic labels, left to right and right to left, and with the reader's text spacing, has no text outside a tag and no tag outside the group.
 
   - id: button-state-line
     title: A short line marks a pressed button or a current link styled as a button

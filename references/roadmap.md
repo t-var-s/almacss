@@ -10,7 +10,7 @@ The [December CSS review](../research/review/css-review.md) is complete. The spe
 ## First release priorities
 
 1. Prepare [optional Allo delivery and the consumer skill](#release-preparation). Test a local copy in a separate project while publication and upgrade policy are open.
-2. Implement static tag labels and a tags group with a local gap of 0.5rem. Account for the remaining [elements](#element-coverage) using the [inventory](../research/review/element-inventory.md). Establish [pressed and current states](#native-interactions-and-states) with a real control. Start native interactions with the support already measured in the disclosure study.
+2. Account for the remaining [elements](#element-coverage) using the [inventory](../research/review/element-inventory.md). Establish [pressed and current states](#native-interactions-and-states) with a real control. Start native interactions with the support already measured in the disclosure study.
 3. Verify the proposed release contents, accessibility, browser floors, size and licences. Record remaining owner decisions before distribution.
 
 These are priorities for investigation and implementation. They do not commit every experiment or interaction to the first release.
@@ -20,9 +20,9 @@ These are priorities for investigation and implementation. They do not commit ev
 ### Element coverage
 
 - [ ] **Coverage close to Bulma's.** The [agreed scope](../research/review/css-review.md#scope-of-the-bulma-comparison) is Bulma's elements folder. The [notes](implementations.md#element-coverage) hold the mapping and [element-coverage](tests.yaml) the expectation. Each missing element needs a place in a step, or a recorded reason to leave it out.
-  - **Missing.** box, delete, icon, loader, notification, progress and tag. The specification already names tags under [layout](specifications.md#layout). It asks for close buttons under interactions too, so delete serves both scopes.
+  - **Missing.** box, delete, icon, loader, notification and progress. The specification asks for close buttons under interactions too, so delete serves both scopes.
   - **Partly covered.** image. The reset keeps an image inside its container. Bulma's fixed sizes and ratios have no equivalent.
-  - **To watch.** The [size budget](tests.yaml) is 50 KB minified. With tables, the core measured 10.9 KB before compression, keeping both licence notices. The specification leaves out Bulma's helper classes and asks Alma not to generate every combination of colour, spacing and breakpoint.
+  - **To watch.** The [size budget](tests.yaml) is 50 KB minified. With tags, the core measured 11.4 KB before compression, keeping both licence notices. The specification leaves out Bulma's helper classes and asks Alma not to generate every combination of colour, spacing and breakpoint.
 
 ### Native interactions and states
 

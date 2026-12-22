@@ -166,7 +166,8 @@
     /* Hidden from sight only. The label still names the listing. */
     .source-head:has([role=status]:not(:empty)) .kicker { opacity: 0 }
     .source pre { margin: 0; font-size: 0.8125rem; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere }
-    .tag { color: light-dark(#ac411d, #ffa484) }
+    /* Not tag, which is an Alma class. */
+    .markup { color: light-dark(#ac411d, #ffa484) }
     .value { color: light-dark(#245d63, #88d9d4) }
     .copy { grid-column: 2; border-radius: 6px }
     .copy:hover { background: var(--line) }
@@ -320,6 +321,7 @@
       <a href="#colours"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><circle cx="8" cy="15" r="6"/><circle cx="16" cy="15" r="6"/></svg>Colours</a>
       <b>Components</b>
       <a href="#buttons"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M9 12h6"/></svg>Buttons</a>
+      <a href="#tags"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="3"/><path d="M7 12h10"/></svg>Tags</a>
       <a href="#inputs"><svg class="icon" viewBox="0 0 24 24"><path d="M13 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9m6 0h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1M16 3v18m-2-18h4m-4 18h4M6 12h4"/></svg>Inputs</a>
       <a href="#cards"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 10h18M7 15h5"/></svg>Cards</a>
       <b>Layout</b>
@@ -529,6 +531,33 @@
             <div class="buttons" style="max-inline-size: 13rem">
               <button class="button is-primary">Save changes and continue</button>
               <a class="button" href="#buttons">Back to the previous page</a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="chapter" id="tags">
+        <h2>Tags</h2>
+        <p class="note prose">Use a <code>tag</code> for a short, static label. Choose words that make sense without colour. Add a colour modifier or set your own colour. A <code>tags</code> group wraps its labels 0.5rem apart.</p>
+        <div class="example">
+          <div class="preview">
+            <div class="tags">
+              <span class="tag">Ferry</span>
+              <span class="tag is-primary">Featured</span>
+              <span class="tag is-info">New timetable</span>
+              <span class="tag is-success">Seats available</span>
+              <span class="tag is-warning">Few seats left</span>
+              <span class="tag is-danger">Cancelled</span>
+              <span class="tag" style="--alma-color: #dad3ff">Riverside</span>
+            </div>
+          </div>
+        </div>
+        <p class="note prose">A tag can also stand on its own beside text, and its words can carry emphasis. In a narrow space a long label wraps inside its tag.</p>
+        <div class="example">
+          <div class="preview">
+            <p>The 18:40 ferry to Cacilhas <span class="tag is-warning">Only <strong>five</strong> seats left</span></p>
+            <div class="tags" style="max-inline-size: 13rem">
+              <span class="tag is-info">Step-free boarding at every pier and station</span>
+              <span class="tag">Bicycles</span>
             </div>
           </div>
         </div>
@@ -881,13 +910,13 @@
         <h2>CSS properties</h2>
         <p class="note prose">Set these on <code>:root</code> to customise your site. Set a component property closer to the element for a local change. The last two belong to one layout, so set them on that layout.</p>
         <dl class="tokens">
-          <dt>--alma-color</dt><dd class="prose">Local background for buttons, inputs and cards. Takes precedence over colour modifiers. Use an opaque colour. A section passes it to everything inside. A card keeps it to itself.</dd>
+          <dt>--alma-color</dt><dd class="prose">Local background for buttons, tags, inputs and cards. Takes precedence over colour modifiers. Use an opaque colour. A section passes it to everything inside. A card keeps it to itself.</dd>
           <dt>--alma-color-text</dt><dd class="prose">Optional text colour for all states. Check its contrast after overriding the automatic choice.</dd>
-          <dt>--alma-primary</dt><dd class="prose">Primary button, azure blue by default</dd>
-          <dt>--alma-info</dt><dd class="prose">Information button</dd>
-          <dt>--alma-success</dt><dd class="prose">Success button</dd>
-          <dt>--alma-warning</dt><dd class="prose">Warning button</dd>
-          <dt>--alma-danger</dt><dd class="prose">Danger button</dd>
+          <dt>--alma-primary</dt><dd class="prose">Primary buttons and tags, azure blue by default</dd>
+          <dt>--alma-info</dt><dd class="prose">Information buttons and tags</dd>
+          <dt>--alma-success</dt><dd class="prose">Success buttons and tags</dd>
+          <dt>--alma-warning</dt><dd class="prose">Warning buttons and tags</dd>
+          <dt>--alma-danger</dt><dd class="prose">Danger buttons and tags</dd>
           <dt>--alma-font</dt><dd class="prose">Body and control typeface</dd>
           <dt>--alma-mono</dt><dd class="prose">Code and preformatted text</dd>
           <dt>--alma-page</dt><dd class="prose">Page background</dd>
@@ -900,7 +929,7 @@
           <dt>--alma-page-limit</dt><dd class="prose">Widest the content of a page region may be. Defaults to 72rem. Use 100% for no limit.</dd>
           <dt>--alma-page-inset</dt><dd class="prose">Space a page region keeps at each edge. Defaults to the smaller of 4% and 1.5rem.</dd>
           <dt>--alma-measure</dt><dd class="prose">Longest line in a prose group. Defaults to 32em, about 66 characters.</dd>
-          <dt>--alma-gap</dt><dd class="prose">Space between the items of one stack, cluster, row of columns, grid or button group. Set it on that layout and use a nonnegative length. The layouts inside keep their own gap. Button groups default to 0.75rem.</dd>
+          <dt>--alma-gap</dt><dd class="prose">Space between the items of one stack, cluster, row of columns, grid, button group or tag group. Set it on that layout and use a nonnegative length. The layouts inside keep their own gap. Button groups default to 0.75rem and tag groups to 0.5rem.</dd>
           <dt>--alma-column-min</dt><dd class="prose">Preferred minimum column width in a grid or a row of columns. Set it on that grid or row and use a positive length. Defaults to 14rem in a grid and 12rem in a row, and never forces a column wider than its layout.</dd>
         </dl>
       </section>
@@ -929,7 +958,7 @@
       for (const part of html.split(/(<\/?[\w-]+|>|"[^"]*")/g)) {
         if (!/^[<>"]/.test(part)) { code.append(part); continue }
         const span = document.createElement('span')
-        span.className = part[0] === '"' ? 'value' : 'tag'
+        span.className = part[0] === '"' ? 'value' : 'markup'
         span.textContent = part
         code.append(span)
       }

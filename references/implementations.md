@@ -134,7 +134,7 @@ The [composition example](../styleguide.html#composition) combines three indepen
 - A stack uses one Grid track sized with minmax(0, 1fr). It places items in document order and keeps them at the start if extra height is available.
 - A cluster uses [wrapping Flexbox](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/flex-wrap) with centred cross-axis alignment. A direct input with the input class starts at 14rem and grows or shrinks to fit. A button uses its natural width. When the pair cannot fit together, the input fills its line and the action moves to the next. An action wider than that line wraps its label, as described under [controls](#controls).
 
-Set --alma-gap to a single nonnegative length on the layout it should space. Stacks, clusters, columns and grids fall back to --alma-space (1.5rem). Button groups retain their 0.75rem default. Only --alma-space controls card padding and ordinary block spacing.
+Set --alma-gap to a single nonnegative length on the layout it should space. Stacks, clusters, columns and grids fall back to --alma-space (1.5rem). Button groups retain their 0.75rem default and tag groups their 0.5rem. Only --alma-space controls card padding and ordinary block spacing.
 
 ### Local settings
 
@@ -146,7 +146,7 @@ A gap belongs to the layout that sets it, and a preferred minimum to the grid or
 - **What still travels.** Colour and typography. --alma-space, so a section that sets it to 2rem still gets 32px card padding and 32px default gaps. The private computed gap and minimum of a row, which its columns need.
 - **Columns.** A row reads --alma-column-min with its own default of 12rem, and resets it as the grid does. A minimum set on a row does not reach a row or a grid inside it.
 
-[Margins can add to a Grid or Flexbox gap](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/gap). Stacks, clusters, columns, grids and button groups clear block margins on their direct children. A heading inside a card keeps its usual margin unless that card is itself a layout. Author margins still win through the cascade. The [composition checks](../tests/composition.spec.cjs) measure visible edges, including zero gaps, rather than relying on computed gap alone.
+[Margins can add to a Grid or Flexbox gap](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/gap). Stacks, clusters, columns, grids, button groups and tag groups clear block margins on their direct children. A heading inside a card keeps its usual margin unless that card is itself a layout. Author margins still win through the cascade. The [composition checks](../tests/composition.spec.cjs) measure visible edges, including zero gaps, rather than relying on computed gap alone.
 
 ## Controls
 
@@ -165,6 +165,20 @@ A button and a single-line input take a minimum block size of 2.5em in place of 
 - **What it gives up.** Several buttons in a flex row that does not wrap overflow it, 347px in 260px for three, where without the declaration they wrapped at their words. A button group wraps, so use one.
 - **What it leaves open.** An automatic track in an author's grid can still squeeze a button, as a 220px table once did: there the same button took four lines at 54 to 64px wide. Inside a [table container](#tables) actions keep one line and the region scrolls further.
 - **Not adopted.** A minimum inline size of fit-content gave the same results in every case measured. Leaving out anywhere, so a button inherits the body's break-word, keeps whole words in the row and the table, and then an unbroken label outside a layout leaves its button: 257px of text in a 200px button.
+
+## Tags
+
+The owner chose, on 22 December 2026, a static label with class tag and a wrapping group with class tags, following the button group. The [element inventory](../research/review/element-inventory.md#start-with-static-tags) has the trial. The [guide's Tags chapter](../styleguide.html#tags) shows a group with the default tag, the five roles and a custom colour, a tag with emphasis beside text and a long label in 13rem.
+
+- **Ordinary text inside.** A tag is an inline block, so its label is laid out as ordinary inline text. An inline flex box, as in Bulma, makes each child element and each run of text a separate item and drops the spaces between them. In all three engines “Only **five** seats left” then painted as Onlyfiveseats left, and at 5rem it broke "Only" and "five" across lines. As an inline block each space measured the same as in plain text in the same font, 3.38px at 12px in Chromium and Firefox and 2 to 3.19px in WebKit, which measures plain text the same way. At 5rem the label breaks only between words, in a 42px tag. The text starts at the top of the box rather than in its middle. With the line height of 1.5 a single line fills the 2em exactly, so this shows only if an author lowers the line height.
+- **Bulma's proportions.** 0.75rem text with a line height of 1.5, a minimum block size of 2em and 0.75em from each side to the text, the 1px border included. That is 24px high and 9px at the sides at a 16px root, and 48px at a 200% root. A minimum in place of Bulma's fixed height and nowrap lets a long label wrap inside its tag and grow. In the guide's 13rem group the 44-character label takes two lines in a 42px tag, and three in 120px with a 200% root at 320px.
+- **Colours shared with the button.** A tag joins the rules that turn --alma-color, a role or the default into a fill and a label, including the tinted labels, plain contrast-color() and the fallback. The role modifiers set --_variant on a button or a tag, so a section's colour still wins and a card's direct children still reset it. Every role and every sample colour kept at least 4.5:1 in both schemes on all three paths, and the tags inside a coloured card matched the same tags on the page.
+- **A default fill of its own.** A tag on the surface colour would vanish on a white page, and a border would make it look like a field or a button. The default tag mixes 10% of --alma-text into --alma-surface in OKLab. That measured 1.25:1 against Alma’s page in the light scheme and 1.47:1 in the dark, against about 1.1:1 for Bulma's 96% grey, with 13.53:1 and 12.29:1 for its text. The owner chose 10% after comparing 5%, 10% and 15%. At 5% the light tag was close to Bulma’s grey. At 15% the dark tag stood out more strongly against the page, at 1.69:1.
+- **Not pressable.** A tag has no shadow, no pointer cursor and no hover or active state, keeps a normal font weight and takes no keyboard focus. It sets its own font like a button, so a tag in a heading keeps its size and weight.
+- **Forced colours.** A 1px transparent border reserves the edge. Forced colours paint it, so a tag keeps its shape and its size when its fill is removed. There a tag looks like an outlined control. Chromium and Firefox paint this under emulation. WebKit does not.
+- **Beside its neighbours.** A tag has no margins, and a tag group clears the block margins of its direct children like the other layouts. A tag keeps its width beside flexible neighbours, with flex-shrink set to 0 and a maximum inline size of 100%, as a button does. A tag beside text shares the text's baseline, measured to within 0.01px with a zero-size marker on each side. Its 24px box is taller than the text it sits beside, so the line grows from 24 to between 25.5 and 26px, and from 48 to 51px with a 200% root.
+- **The group's gap.** A tag group, class tags, is a wrapping flex row with centred items and a gap of var(--alma-gap, 0.5rem). It resets --alma-gap like the other [layouts](#local-settings), so a surrounding layout's gap does not reach it and its own does not reach a group inside it.
+- **The guide.** The guide's listings used a class named tag for highlighted markup, which would have taken Alma's styles and lent the guide's colour to the examples. It is now markup.
 
 ## Columns
 
@@ -257,7 +271,7 @@ The optional --alma-color-text takes precedence over automatic text selection. B
 
 ## Text colour on custom backgrounds
 
-The button palette covers Primary, Info, Success, Warning and Danger. Primary uses azure blue, oklch(68% 0.17 248), and renders as #259DFB with #011021 text at rest in sRGB. Info uses a lighter cyan. Ordinary hyperlinks use --alma-focus independently of the button palette.
+The button palette covers Primary, Info, Success, Warning and Danger. [Tags](#tags) take the same roles and the same label colours. Primary uses azure blue, oklch(68% 0.17 248), and renders as #259DFB with #011021 text at rest in sRGB. Info uses a lighter cyan. Ordinary hyperlinks use --alma-focus independently of the button palette.
 
 A button or input mixes its local colour with 6% black on hover and 12% while active in the light scheme. The dark scheme mixes toward white instead. The mix uses OKLab. This direction avoids making already dark surfaces disappear against a dark page. A global rule requiring every interaction to darken would reject the intended dark scheme.
 
@@ -370,12 +384,12 @@ A table takes the table class and sits in a table-container, a region that scrol
 
 The [specification](specifications.md#first-version) asks for element coverage close to Bulma's. For now that means [Bulma's elements](https://github.com/jgthms/bulma/tree/c5cd04baf0258cfcc77b4e8610488a0d439effa2/sass/elements) at the commit in the [upstream record](../UPSTREAMS.yaml). Its other form controls, components and layouts are outside this scope, except where the specification asks for them by another route, as it does for [interactions without JavaScript](#interactions-without-javascript). Close does not mean identical. An element counts as covered when Alma offers the same thing under Bulma's class name, or styles the plain HTML that the class exists to style in Bulma.
 
-- **Covered by a class.** button and table, with Bulma's table-container. The [table](#tables) leaves stripes and hover to authors.
+- **Covered by a class.** button, tag with its group under Bulma's tags class, and table with Bulma's table-container. The [table](#tables) leaves stripes and hover to authors. The [tag](#tags) is static and leaves out Bulma's light versions, sizes, is-rounded, is-delete and its link and button forms.
 - **Covered on plain HTML.** Bulma resets every element and restores typography through title, block and content. Alma styles headings, paragraph spacing, links and code without a class, so it needs none of the three. The text group, prose, sets a reading measure, brings paragraphs closer and gives lists, quotations and figures their rhythm and edges. It is the nearest thing to Bulma's content, without its centred figures or its list indent.
 - **Partly covered.** image. The reset keeps an image inside its container. Bulma's fixed sizes and ratios have no equivalent.
-- **Missing.** box, delete, icon, loader, notification, progress and tag.
+- **Missing.** box, delete, icon, loader, notification and progress.
 
-The [element inventory](../research/review/element-inventory.md) checks all 13 entries against the pinned source. The owner chose static tag labels and a wrapping tags group with a local gap of 0.5rem. That gap saved a row in 33 of 120 layouts. The remaining proposals in the inventory are open.
+The [element inventory](../research/review/element-inventory.md) checks all 13 entries against the pinned source. The owner chose static tag labels and a wrapping tag group with a local gap of 0.5rem, now implemented. That gap saved a row in 33 of 120 layouts. The remaining proposals in the inventory are open.
 
 Each missing element goes through the styleguide first, like any other change. Leaving one out is a decision to record here with its reason. The [roadmap](roadmap.md#open-decisions) lists the remaining decisions.
 

@@ -107,7 +107,7 @@
 }
 
 @layer alma.components {
-  :where(.button, .input, .card) {
+  :where(.button, .input, .card, .tag) {
     --_variant: var(--alma-surface);
     --_paint: var(--alma-color, var(--_variant));
 
@@ -117,7 +117,7 @@
     background-color: var(--_background);
     color: var(--alma-color-text, var(--_text));
   }
-  :where(.button) {
+  :where(.button, .tag) {
     --_text: color-mix(in oklab, var(--_background) 25%, black);
   }
   /* Links and focus indicators inside a card take the card's text colour. Without
@@ -126,7 +126,7 @@
   /* A card keeps its colour to itself. The controls inside return to their own. */
   :where(.card > *) { --alma-color: initial; --alma-color-text: initial }
   @supports (color: contrast-color(red)) {
-    :where(.button, .input, .card) {
+    :where(.button, .input, .card, .tag) {
       --_background: var(--_paint);
       --_text: contrast-color(var(--_paint));
     }
@@ -134,7 +134,7 @@
        declaration is invalid, --_accent stays unset and the page's link colour applies. */
     :where(.card) { --_accent: color-mix(in srgb, var(--alma-color-text, var(--_text)) 100%, var(--alma-color)) }
     @supports (color: color(from red srgb-linear round(up, r, 1) g b)) {
-      :where(.button) {
+      :where(.button, .tag) {
         /* Below the black/white contrast crossover, use white. Above it,
            ease in the tint only as the background gains contrast headroom.
            Mixing 25% of a colour into black in OKLab scales linear RGB by 0.25³. */
@@ -185,11 +185,27 @@
     text-decoration: none;
     box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
   }
-  :where(.button.is-primary) { --_variant: var(--alma-primary) }
-  :where(.button.is-info) { --_variant: var(--alma-info) }
-  :where(.button.is-success) { --_variant: var(--alma-success) }
-  :where(.button.is-warning) { --_variant: var(--alma-warning) }
-  :where(.button.is-danger) { --_variant: var(--alma-danger) }
+  /* A static label with the button's colours and corners. It has no shadow, pointer or states, so it does not look pressable.
+     Its 0.75rem text sits in a box at least 2em high, and a label too long for its line wraps inside. */
+  :where(.tag) {
+    --_variant: color-mix(in oklab, var(--alma-surface), var(--alma-text) 10%);
+    display: inline-block;
+    max-inline-size: 100%;
+    flex-shrink: 0;
+    font: 0.75rem/1.5 var(--alma-font);
+    min-block-size: 2em;
+    padding-block: calc(0.25em - 1px);
+    padding-inline: calc(0.75em - 1px);
+    /* Invisible here. Forced colours paint it, so the tag keeps its shape when they remove the fill. */
+    border: 1px solid transparent;
+    border-radius: var(--alma-radius);
+    overflow-wrap: anywhere;
+  }
+  :where(:is(.button, .tag).is-primary) { --_variant: var(--alma-primary) }
+  :where(:is(.button, .tag).is-info) { --_variant: var(--alma-info) }
+  :where(:is(.button, .tag).is-success) { --_variant: var(--alma-success) }
+  :where(:is(.button, .tag).is-warning) { --_variant: var(--alma-warning) }
+  :where(:is(.button, .tag).is-danger) { --_variant: var(--alma-danger) }
   :where(.button:is(.is-primary, .is-info, .is-success, .is-warning, .is-danger)) {
     border-color: transparent;
   }
@@ -249,11 +265,11 @@
 
   /* A gap or a minimum belongs to the layout that sets it. An inherited value is dropped here
      and each var() below falls back to that layout's own default. */
-  :where(.stack, .cluster, .columns, .grid, .buttons) { --alma-gap: initial }
+  :where(.stack, .cluster, .columns, .grid, .buttons, .tags) { --alma-gap: initial }
   :where(.columns, .grid) { --alma-column-min: initial }
 
   /* Only the layout's direct children give up their block margins. */
-  :where(:is(.stack, .cluster, .columns, .grid, .buttons) > *) {
+  :where(:is(.stack, .cluster, .columns, .grid, .buttons, .tags) > *) {
     margin-block: 0;
     overflow-wrap: anywhere;
   }
@@ -263,13 +279,14 @@
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
   }
-  :where(.cluster, .buttons) {
+  :where(.cluster, .buttons, .tags) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
   }
   :where(.cluster > .input) { flex: 1 1 14rem }
   :where(.buttons) { gap: var(--alma-gap, 0.75rem) }
+  :where(.tags) { gap: var(--alma-gap, 0.5rem) }
 
   :where(.grid) {
     display: grid;
