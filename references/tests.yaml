@@ -671,6 +671,25 @@ expectations:
     threshold: >-
       320px with 16 and 32px roots, Portuguese and German left to right and Arabic right to left, with no sideways scroll. The message's width within 0.5px of the dialog's content width.
 
+  - id: accordion
+    title: An accordion groups independent native disclosures
+    grounded_in: [specifications.md#interactions-without-javascript, implementations.md#interactions-without-javascript]
+    status: ready
+    expectation: >-
+      A group with the accordion class styles its direct details items and their
+      summaries. The marker stays native. Opening a question leaves other
+      questions open, including those in another copy. With no script, Enter,
+      Space, a click or a tap toggles the chosen item. Keyboard navigation reaches
+      links in open answers and skips links in closed ones. Focus is visible and
+      stays clear of neighbouring text. The guide and its copied example need no
+      shared name, script or animation. Unrelated and nested plain disclosures
+      keep their original styles. One author class can override the group’s rules.
+    threshold: >-
+      At a 16px root a single-line summary is 40px high, excluding separators.
+      Longer summaries wrap. Check focus at 10px, 16px and 32px roots and in
+      forced colours where supported. At a 320px window with doubled text,
+      translated and right-to-left items fit without sideways scrolling.
+
   - id: interactions-without-script
     title: Interactive elements work without JavaScript
     grounded_in: [specifications.md#interactions-without-javascript, implementations.md#interactions-without-javascript]
