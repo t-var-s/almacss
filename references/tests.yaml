@@ -634,6 +634,24 @@ expectations:
       at double size in 540 by 420, 540 by 430 and 320 by 520px windows keep
       the outer controls and their outlines in view.
 
+  - id: bulma-side-by-side-focus
+    title: Keyboard focus in the comparison frames clears the sticky names
+    grounded_in: [implementations.md#visual-comparison]
+    status: ready
+    expectation: >-
+      Tab and Shift+Tab through both frames show each stop and its focus ring,
+      outline or shadow, between the frame's sticky name and the bottom of the
+      window, in Fit and in the scaled 390 and 900px modes. A stop taller than
+      the room below a stuck name, such as a scrollable section in Firefox,
+      shows its start. Neither frame nor its box scrolls in either direction.
+      Focusing a control with a pointer leaves the page where it is. Following
+      the link to the colours right after it takes focus still lands at the
+      frames, and focus moved on after that stays in view.
+    threshold: >-
+      Windows of 1280 by 720px in Fit and 900px, 375 by 720px in Fit and
+      390px, and 320 by 520px in Fit with a 200% root. Within 0.5px. Each walk
+      reaches the email field, a textarea, a button and a link in both frames.
+
   - id: size-budget
     title: The framework stays small
     grounded_in: [specifications.md#using-and-customising-alma]

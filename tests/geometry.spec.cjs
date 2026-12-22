@@ -535,6 +535,144 @@ if (process.env.ALMA_COMPARE === '1') {
     }
   })
 
+  // Where the stop with keyboard focus inside a frame sits once scrolling settles: how much of it and its outline
+  // the frame's sticky name or the bottom of the window hide. A stop too tall for that room only needs its start.
+  function framedStop() {
+    return new Promise(resolve => {
+      let last, still = 0
+      const settle = () => {
+        if (scrollY === last && ++still >= 4) return resolve(measure())
+        if (scrollY !== last) still = 0
+        last = scrollY
+        requestAnimationFrame(settle)
+      }
+      requestAnimationFrame(settle)
+    })
+    function measure() {
+      const view = document.activeElement
+      // Past the last stop Firefox leaves the frame's body active while the window itself has lost focus.
+      const node = view?.localName === 'iframe' && document.hasFocus() && view.contentDocument.activeElement
+      if (!node || node === view.contentDocument.body) return { outside: true }
+      const index = [...document.querySelectorAll('iframe')].indexOf(view)
+      const style = view.contentWindow.getComputedStyle(node)
+      const reach = style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset))
+      // Outer shadows from the computed value, each a colour then x, y, blur and spread, such as Bulma's focus ring.
+      const shadows = style.boxShadow === 'none' ? [] : style.boxShadow.split(/,(?![^(]*\))/).filter(shadow => !/inset/.test(shadow))
+        .map(shadow => shadow.replace(/[a-z]+\([^)]*\)/, '').trim().split(/\s+/).map(parseFloat))
+      const above = Math.max(reach, ...shadows.map(([, y, blur = 0, spread = 0]) => blur + spread - y))
+      const below = Math.max(reach, ...shadows.map(([, y, blur = 0, spread = 0]) => blur + spread + y))
+      const frame = view.getBoundingClientRect()
+      const scale = frame.width / view.offsetWidth
+      const box = node.getBoundingClientRect()
+      const top = Math.max(frame.top, frame.top + (box.top - above) * scale)
+      const bottom = Math.min(frame.bottom, frame.top + (box.bottom + below) * scale)
+      const label = document.querySelectorAll('.label')[index].getBoundingClientRect()
+      const room = document.documentElement.clientHeight
+      // Only a stop taller than the room below a stuck name may show just its start.
+      const hidden = bottom - top > room - label.height ? Math.max(0, label.bottom - top, top - room + 1)
+        : Math.max(0, label.bottom - top) + Math.max(0, bottom - room)
+      const holder = view.parentElement, inner = view.contentWindow
+      return { frame: index, name: node.id || node.textContent.trim().slice(0, 16) || node.localName,
+        kind: node.localName, hidden: Math.round(hidden * 100) / 100,
+        shifted: holder.scrollTop || holder.scrollLeft || inner.scrollX || inner.scrollY }
+    }
+  }
+
+  test('keyboard focus in either frame clears the sticky names and the window’s bottom, in both directions', async ({ page, browserName }) => {
+    test.setTimeout(240_000)
+    const next = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
+    const { frames, width } = await open(page)
+    // Wide Fit, narrow Fit, both fixed widths scaled down, and doubled text in a short window.
+    const cases = [[1280, 720, '', '0'], [375, 720, '', '0'], [1280, 720, '', '900'], [375, 720, '', '390'], [320, 520, '200%', '0']]
+    for (const [host, height, root, mode] of cases) {
+      await page.setViewportSize({ width: host, height })
+      await page.evaluate(size => document.documentElement.style.fontSize = size, root)
+      for (const frame of frames) await frame.evaluate(size => document.documentElement.style.fontSize = size, root)
+      await page.locator('#width').selectOption(mode)
+      await page.evaluate(() => dispatchEvent(new Event('resize')))
+      await width()
+      for (const direction of ['', 'Shift+']) {
+        // Enter from the Width control, or leave from the last stop in Alma with the page at its end.
+        if (direction) {
+          await frames[1].locator('[tabindex="0"]').last().focus()
+          await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
+        } else {
+          await page.evaluate(() => scrollTo(0, 0))
+          await page.locator('#width').focus()
+        }
+        const where = `${host}×${height}, root ${root || '100%'}, width ${mode}, ${direction}${next}`
+        const stops = []
+        for (let i = 0; i < 200; i++) {
+          await page.keyboard.press(direction + next)
+          const stop = await page.evaluate(framedStop)
+          if (!('frame' in stop)) break
+          stops.push(stop)
+        }
+        // The walk visits real controls in both frames, including the email field and the textarea.
+        for (const frame of [0, 1]) for (const kind of ['input', 'textarea', 'button', 'a']) {
+          expect(stops.some(stop => stop.frame === frame && stop.kind === kind), `${where} reaches ${kind} in frame ${frame}`).toBe(true)
+        }
+        expect(stops.filter(stop => stop.name === 'email').length, where).toBe(2)
+        expect.soft(stops.filter(stop => stop.shifted).length, `${where} shifts a frame's examples`).toBe(0)
+        expect.soft(stops.filter(stop => !Number.isFinite(stop.hidden) || stop.hidden > 0.5).map(({ frame, name, hidden }) => `${['Bulma', 'Alma'][frame]} ${name} ${hidden}`), where).toEqual([])
+      }
+    }
+  })
+
+  test('a jump to the colours right after the keyboard reaches its link still lands at the frames', async ({ page }) => {
+    const { frames, width } = await open(page)
+    await page.setViewportSize({ width: 375, height: 720 })
+    await width()
+    const panes = () => page.evaluate(async () => {
+      for (let i = 0; i < 6; i++) await new Promise(requestAnimationFrame)
+      return Math.round(document.querySelector('#panes').getBoundingClientRect().top)
+    })
+    for (const frame of frames) for (const how of ['Enter', 'click', 'newer focus']) {
+      // Keyboard modality first, as after tabbing, then focus and follow the link at once.
+      await page.evaluate(() => scrollTo(0, 0))
+      await page.locator('#width').focus()
+      await page.keyboard.press('Escape')
+      await page.evaluate(async () => { for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame) })
+      const link = frame.locator('a[href="#colours"]')
+      if (how === 'Enter') {
+        await link.focus()
+        await page.keyboard.press('Enter')
+      } else await link.evaluate((node, newer) => {
+        node.focus()
+        node.click()
+        if (newer) parent.document.querySelector('header a').focus()
+      }, how === 'newer focus')
+      const where = `${how} in ${frames.indexOf(frame) ? 'Alma' : 'Bulma'}`
+      // Focus moved on after the jump stays in view.
+      const top = await panes()
+      if (how === 'newer focus') expect.soft(await page.evaluate(() => scrollY), where).toBe(0)
+      else expect.soft(Math.abs(top), where).toBeLessThanOrEqual(1)
+    }
+  })
+
+  test('a pointer that focuses a field partly under a name leaves the page where it is', async ({ page }) => {
+    const { frames, width } = await open(page)
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await width()
+    // Scroll until the name covers the top half of Bulma's email field, then click its lower part.
+    const { x, y } = await page.evaluate(() => {
+      const view = document.querySelector('iframe')
+      const frame = view.getBoundingClientRect()
+      const scale = frame.width / view.offsetWidth
+      const box = view.contentDocument.querySelector('#email').getBoundingClientRect()
+      const name = document.querySelector('.label').getBoundingClientRect().height
+      scrollTo(0, Math.round(scrollY + frame.top + (box.top + box.height / 2) * scale - name))
+      return { x: frame.left + (box.left + 20) * scale, y: name + box.height * scale / 4 }
+    })
+    const before = await page.evaluate(() => scrollY)
+    await page.mouse.click(x, y)
+    await expect(frames[0].locator('#email')).toBeFocused()
+    expect(await page.evaluate(async () => {
+      for (let i = 0; i < 6; i++) await new Promise(requestAnimationFrame)
+      return scrollY
+    })).toBe(before)
+  })
+
   test('each pressed button stays distinct in forced colours without moving its neighbours', async ({ page }) => {
     await open(page)
     await page.setViewportSize({ width: 375, height: 800 })

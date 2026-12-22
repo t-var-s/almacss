@@ -47,7 +47,6 @@ The [December CSS review](../research/review/css-review.md) is complete. These i
 - [ ] **Keyboard focus without scripting.** The [first link](../styleguide.html#page-first-link) clears the window, but native scrolling can still leave part of a field outside it. Check both Tab and Shift+Tab with doubled text on either side of the navigation change. Increasing the guide's bottom scroll padding to min(6em, 30vh) helped the forward walk but took the number of clipped stops in reverse from one to 18 in WebKit at 816 by 390px. See the [focus measurements](implementations.md#the-guides-own-chrome).
 - [ ] **The intro's title beside the chapter headings.** With a 200% root and the sidebar, at 817px, the title fits on one line beside the illustration at 45.6px, below the 60px chapter headings. Decide whether a narrow intro may move the illustration off the title's line to let it grow.
 - [ ] **A current chapter that survives forced colours.** The navigation's current link differs only by weight there. Decide with the pressed and current state above.
-- [ ] **Focus in the comparison frames.** Check reverse tabbing past the sticky labels. At 1280 by 720px they hid 37px of the email field in all three engines.
 - [ ] **The layout study.** Review the [layout study's](../research/layout/layout.html) toolbar and page at 820 and 480px.
 
 ## Open experiments

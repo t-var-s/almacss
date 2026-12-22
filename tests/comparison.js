@@ -40,6 +40,8 @@ async function start({ examples, font, bulma, alma }) {
     return { hex, luminance: 0.2126*r + 0.7152*g + 0.0722*b }
   }
 
+  // Counts keyboard reveals in the frames, so a later one or a jump to the colours can cancel a pending one.
+  let ticket = 0
   let scheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   let state = 'rest'
   async function frame(name, css) {
@@ -73,7 +75,15 @@ async function start({ examples, font, bulma, alma }) {
     for (const link of doc.querySelectorAll('a[href="#colours"]')) {
       link.onclick = event => {
         event.preventDefault()
+        // Cancels a pending reveal of the focused link. WebKit may still scroll to a link focused just before,
+        // a frame late, so the jump repeats once if that brought the still focused link back into the window.
+        ticket++
         byId('panes').scrollIntoView()
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          const frame = view.getBoundingClientRect()
+          const top = frame.top + link.getBoundingClientRect().top * frame.width / view.offsetWidth
+          if (document.activeElement === view && doc.activeElement === link && top >= 0 && top < innerHeight) byId('panes').scrollIntoView()
+        }))
       }
     }
     const faces = await doc.fonts.load('500 16px Allo')
@@ -191,6 +201,41 @@ async function start({ examples, font, bulma, alma }) {
   }
   for (const button of document.querySelectorAll('[data-state]')) {
     button.onclick = () => { state = button.dataset.state; paint() }
+  }
+  // A stop reached with the keyboard in a frame shows its whole focus ring between the frame's sticky name and the
+  // bottom of the window. The browser scrolls it into view first, a frame late in WebKit, unaware of the name.
+  // The page then moves by what is still hidden, at the frame's scale. A stop too tall for that room shows its
+  // start. The name's height stands for its stuck position, since it may still be moving. A pointer moves nothing,
+  // and a jump to the colours in the meantime cancels the move.
+  let pointer = false
+  for (const target of [document, ...frames.map(({ doc }) => doc)]) {
+    target.addEventListener('pointerdown', () => { pointer = true }, true)
+    target.addEventListener('keydown', () => { pointer = false }, true)
+  }
+  frames.forEach(({ doc, view }, index) => doc.addEventListener('focusin', ({ target }) => {
+    if (!pointer) reveal(doc, view, index, target)
+  }))
+  function reveal(doc, view, index, target) {
+    const mine = ++ticket
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (mine !== ticket || document.activeElement !== view || doc.activeElement !== target || !target.matches(':focus-visible')) return
+      const style = doc.defaultView.getComputedStyle(target)
+      // Bulma 1.0.4 rings a focused button or field with a shadow of --bulma-focus-shadow-size, 0 0 0 0.1875em.
+      const ring = target.matches('.button, .input, .textarea, .select select') &&
+        /^0 0 0 ([\d.]+)em$/.exec(style.getPropertyValue('--bulma-focus-shadow-size').trim())
+      const reach = Math.max(ring ? ring[1] * parseFloat(style.fontSize) : 0,
+        style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset)))
+      const frame = view.getBoundingClientRect()
+      const scale = frame.width / view.offsetWidth
+      const box = target.getBoundingClientRect()
+      // The frame clips any ring past its own edges.
+      const top = Math.max(frame.top, frame.top + (box.top - reach) * scale)
+      const bottom = Math.min(frame.bottom, frame.top + (box.bottom + reach) * scale)
+      const edge = document.querySelectorAll('#panes > .label')[index].getBoundingClientRect().height
+      const room = document.documentElement.clientHeight
+      if (top < edge || bottom - top > room - edge) scrollBy(0, Math.floor(top - edge))
+      else if (bottom > room) scrollBy(0, Math.ceil(bottom - room))
+    }))
   }
   ink.onchange = match.onchange = () => paint()
   width.onchange = align

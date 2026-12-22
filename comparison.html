@@ -54,7 +54,8 @@
     .label small { color: var(--muted); font-weight: 450; font-size: 0.875rem; letter-spacing: 0 }
     .label .flower { font-size: 0.82em }
     .diamond { width: 0.77em; height: 0.77em; flex: none; transform: rotate(45deg); background: #00cfae; margin: 0 4px }
-    .frame { background: var(--wash); overflow: hidden; border: 1px solid var(--line); border-radius: 14px }
+    /* Clip rather than hide, so focus scrolling in WebKit cannot scroll a scaled frame's box and shift its examples. */
+    .frame { background: var(--wash); overflow: clip; border: 1px solid var(--line); border-radius: 14px }
     iframe { display: block; border: 0; width: 100%; transform-origin: top left }
     footer { padding-block: 18px 48px; color: var(--muted); font-size: 0.875rem; max-width: 40em }
     #status { color: var(--accent); padding-bottom: 20px }
