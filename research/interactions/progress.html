@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Progress and loader study</title>
+  <!-- Opened directly, this page uses today's alma.css. progress.mjs replaces this link with alma.css from e1a5e0f, checked by digest. -->
+  <link rel="stylesheet" href="../../alma.css">
+  <!-- Fixture only. The spinner is not a candidate for Alma. It stands in for a separate loader. -->
+  <style>
+    .probe-spin { display: inline-block; inline-size: 1em; block-size: 1em; vertical-align: -0.125em; border: 2px solid currentColor; border-block-start-color: transparent; border-inline-end-color: transparent; border-radius: 50%; animation: probe-spin 0.6s linear infinite }
+    @keyframes probe-spin { to { rotate: 1turn } }
+    @media (prefers-reduced-motion: reduce) { .probe-spin { animation: none } }
+  </style>
+</head>
+<body class="page">
+  <main class="stack">
+    <h1>Progress</h1>
+
+    <div class="stack" id="case-det">
+      <label for="p30">Uploading backup</label>
+      <progress id="p30" max="100" value="30">30%</progress>
+      <p><button class="button" id="cancel">Cancel upload</button></p>
+    </div>
+
+    <div class="stack" id="case-zero">
+      <label for="p0">Waiting to start</label>
+      <progress id="p0" max="100" value="0">0%</progress>
+    </div>
+
+    <div class="stack" id="case-ind">
+      <label for="pind">Preparing export</label>
+      <progress id="pind" aria-describedby="pind-status"></progress>
+      <p id="pind-status" role="status">Preparing export. This can take a minute.</p>
+    </div>
+
+    <div class="stack" id="case-rtl" dir="rtl" lang="ar">
+      <label for="p70">جارٍ رفع ملف النسخة الاحتياطية الكاملة إلى الخادم البعيد</label>
+      <progress id="p70" max="100" value="70">70٪</progress>
+    </div>
+
+    <div class="grid" id="case-grid">
+      <div class="card card-content stack" lang="pt">
+        <label for="pgrid">Sincronizando as configurações de acessibilidade da conta</label>
+        <progress id="pgrid" max="100" value="45">45%</progress>
+      </div>
+      <div class="card card-content stack" style="--alma-color: var(--alma-warning)">
+        <label for="pwarn">Disk almost full</label>
+        <progress id="pwarn" max="100" value="90">90%</progress>
+      </div>
+    </div>
+
+    <div style="max-inline-size: 11rem" id="case-nested">
+      <div class="card card-content">
+        <div class="card card-content stack" lang="de">
+          <label for="pnest">Datensicherungsvorbereitungsschritt</label>
+          <progress id="pnest" max="100" value="50">50%</progress>
+        </div>
+      </div>
+    </div>
+
+    <p class="cluster" id="case-inline"><label for="pinline">Indexing</label> <progress id="pinline" max="4" value="1">1 of 4</progress></p>
+
+    <p id="case-spin"><span class="probe-spin" id="spin" aria-hidden="true"></span> Loading results</p>
+    <p><a href="#case-det" id="after">Back to the first bar</a></p>
+  </main>
+</body>
+</html>
