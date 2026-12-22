@@ -116,7 +116,12 @@ async function start({ examples, font, bulma, alma }) {
       view.style.transform = `scale(${scale})`
       view.style.marginLeft = Math.max(0, (available - target) / 2) + 'px'
       for (const sample of doc.body.children) sample.style.minHeight = ''
+      doc.documentElement.style.removeProperty('--button')
     }
+    // Give every palette button the room of the widest unwrapped one, in both frames.
+    const room = Math.max(...frames.flatMap(({ doc, rows }) => rows.map(({ firstElementChild: button }) =>
+      button.getBoundingClientRect().width + parseFloat(doc.defaultView.getComputedStyle(button).marginInlineEnd))))
+    for (const { doc } of frames) doc.documentElement.style.setProperty('--button', room + 'px')
     for (let i = 0; i < sections.length; i++) {
       const pair = frames.map(({ doc }) => doc.body.children[i])
       const height = Math.max(...pair.map(sample => sample.offsetHeight))

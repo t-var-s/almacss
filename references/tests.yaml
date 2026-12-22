@@ -588,6 +588,31 @@ expectations:
       text and background. Previewing a different Alma text or primary colour
       leaves Bulma unchanged. Tinted darks with the primary override off restores the source.
 
+  - id: bulma-side-by-side-reach
+    title: Every example and readout in the comparison frames can be reached
+    grounded_in: [specifications.md#styleguide, implementations.md#visual-comparison]
+    status: ready
+    expectation: >-
+      In both frames, every visible text fragment, readout and control lies
+      inside the frame or can be scrolled into view, at rest, hover and pressed,
+      in both schemes. Content wider than the frame scrolls within its own
+      section and keeps its framework's sizing, wrapping and classes. No section
+      scrolls without revealing text or a control. The palette shows all five
+      buttons and ratios with the headings and colour values its width allows.
+      Its labels stay on one line, its parts clear a focus ring, and each ratio
+      stays level with its counterpart in the other frame. At default text the
+      palette lines up with its headings and does not scroll. With enlarged
+      text it scrolls only for a row that cannot fit. In the two-column view
+      a ratio moves below its button before either is cut off, keeping both
+      headings visible and the two frames level. Arrow keys from a link
+      or button in a section bring its clipped content into view and back.
+      The 390 and 900px modes keep their exact viewport widths.
+    threshold: >-
+      Frame widths of 220, 221, 299, 300, 301, 356, 357, 520 and 521px,
+      windows of 320, 480, 540, 541, 860 and 861px, and 125% and 200% roots at
+      145, 221, 260, 357 and 394px frames. Ratios level within 1px, and 6px of
+      room for a focus ring.
+
   - id: size-budget
     title: The framework stays small
     grounded_in: [specifications.md#using-and-customising-alma]

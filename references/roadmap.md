@@ -47,7 +47,9 @@ The [December CSS review](../research/review/css-review.md) is complete. These i
 - [ ] **Keyboard focus without scripting.** The [first link](../styleguide.html#page-first-link) clears the window, but native scrolling can still leave part of a field outside it. Check both Tab and Shift+Tab with doubled text on either side of the navigation change. Increasing the guide's bottom scroll padding to min(6em, 30vh) helped the forward walk but took the number of clipped stops in reverse from one to 18 in WebKit at 816 by 390px. See the [focus measurements](implementations.md#the-guides-own-chrome).
 - [ ] **The intro's title beside the chapter headings.** With a 200% root and the sidebar, at 817px, the title fits on one line beside the illustration at 45.6px, below the 60px chapter headings. Decide whether a narrow intro may move the illustration off the title's line to let it grow.
 - [ ] **A current chapter that survives forced colours.** The navigation's current link differs only by weight there. Decide with the pressed and current state above.
-- [ ] **The comparison page and the layout study.** Review the [comparison page](../comparison.html) at 860 and 540px and its frame readouts at 520, 356 and 220px, keeping the exact 390 and 900px test viewports. Review the [layout study's](../research/layout/layout.html) toolbar and page at 820 and 480px.
+- [ ] **The comparison page around its frames.** Review the [comparison page's](../comparison.html) header, controls and labels at 860 and 540px, with the keyboard and with enlarged text, keeping the exact 390 and 900px test viewports. Widening the window from 540 to 541px shrinks the frames from 249 to 246px. They shrink again between 860 and 861px. The [frame contents](implementations.md#visual-comparison) already stay within reach.
+- [ ] **Focus in the comparison frames.** Check reverse tabbing past the sticky labels. At 1280 by 720px they hid 37px of the email field in all three engines.
+- [ ] **The layout study.** Review the [layout study's](../research/layout/layout.html) toolbar and page at 820 and 480px.
 
 ## Open experiments
 
