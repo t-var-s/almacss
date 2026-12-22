@@ -1,6 +1,6 @@
 # Lists, quotations and figures
 
-Study of the [stylesheet at fb39752](ordinary-base.css) before the decision on ordinary HTML.
+Study of the [stylesheet at fb39752](ordinary-base.css) before the decision on ordinary HTML. The guide trials open the complete guide at the same revision, read from git by [a shared helper](ordinary-guide.cjs) with that stylesheet in its link's place, so the HTML chapter's Editions example keeps its original inline scrolling region.
 
 **Decision, 22 December 2026.** The owner chose the Alma candidate's rhythm, edges and thin rule only inside a prose group, with inside markers and 1.25em for a nested list. This differs from the options recommended below, which applied the rhythm to plain HTML and kept outside markers with a bounded gutter. The [text group notes](../../references/implementations.md#text-group) describe what shipped. The measurements below are unchanged and still load the stylesheet at fb39752.
 
@@ -76,6 +76,6 @@ Rendered markers were compared as pixels with the browser's for type a from 3, t
 
 ## Reproduce
 
-Run npm run compare once, then npm run research -- ordinary.spec.cjs. The [checks](ordinary.spec.cjs) log one JSON line per observation. Set ALMA_ORDINARY_SHOTS to a directory outside the repository to save screenshots of the guide trial, and pass --output to keep Playwright's files there.
+Run npm run compare once, then npm run research -- ordinary.spec.cjs from a clone with full history, since the guide is read at fb39752 and checked against its blob. The [checks](ordinary.spec.cjs) log one JSON line per observation. Set ALMA_ORDINARY_SHOTS to a directory outside the repository to save screenshots of the guide trial, and pass --output to keep Playwright's files there.
 
 See [list-style-position](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/list-style-position), [::marker](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/::marker), [blockquote](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/blockquote) and its [attribution](https://html.spec.whatwg.org/multipage/grouping-content.html#the-blockquote-element), [figure](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/figure) and the [ch unit](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length#ch).

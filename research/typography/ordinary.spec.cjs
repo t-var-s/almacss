@@ -5,24 +5,13 @@
 const { test, expect } = require('../../tests/fixture.cjs')
 const { pathToFileURL } = require('node:url')
 const { join } = require('node:path')
-const { mkdirSync, readFileSync } = require('node:fs')
+const { mkdirSync } = require('node:fs')
+const { css: baseline, openGuide } = require('./ordinary-guide.cjs')
 
-// The baseline at fb39752, before lists, quotations and figures had Alma defaults.
-// File requests in Firefox bypass Playwright routing. Replace the link in its original position.
-const baseline = readFileSync(join(__dirname, 'ordinary-base.css'), 'utf8')
-// The pinned stylesheet has no table rules, so the guide's table example returns to its inline scrolling region and
-// the table examples that came with the class are removed, as the guide was when this study was pinned.
 const pin = page => page.locator('link[rel="stylesheet"][href$="alma.css"]').evaluate((link, css) => {
   const style = document.createElement('style')
   style.textContent = css
   link.replaceWith(style)
-  for (const later of document.querySelectorAll('.table-container:is([aria-label="Papers"], [aria-label="Reservations"])')) later.closest('.example')?.remove()
-  const region = document.querySelector('[aria-label="Editions"]')
-  if (region?.matches('.table-container')) {
-    region.removeAttribute('class')
-    region.setAttribute('style', 'overflow-x: auto')
-    region.querySelector('table').removeAttribute('class')
-  }
 }, baseline)
 
 const shots = process.env.ALMA_ORDINARY_SHOTS
@@ -273,11 +262,7 @@ test('the nested list in the guide’s first example, in memory', async ({ page,
   const rows = []
   for (const [width, root] of [[320, 32], [1280, 16]]) for (const [name, rule] of Object.entries(gutters)) {
     await page.setViewportSize({ width, height: 900 })
-    // Reloading at the previous list's scroll position lets the guide restore that reading position when
-    // the root size changes, before the first screenshot. Start each candidate at the top and let the resize observer finish.
-    await page.evaluate(() => { history.scrollRestoration = 'manual' })
-    await page.reload()
-    await pin(page)
+    await openGuide(page)
     await page.evaluate(root => document.documentElement.style.fontSize = root + 'px', root)
     await inject()
     await apply(page, rule)
@@ -492,8 +477,7 @@ test('what a candidate would move in the guide and the live studies', async ({ p
       top: Math.round(b.top - p.top), height: Math.round(p.height) }
   }))
   for (const root of [16, 32]) for (const [name, rule] of Object.entries({ alma, bulma })) {
-    await page.reload()
-    await pin(page)
+    await openGuide(page)
     await page.evaluate(root => document.documentElement.style.fontSize = root + 'px', root)
     const before = await figures()
     await apply(page, rule)

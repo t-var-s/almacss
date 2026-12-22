@@ -1,13 +1,7 @@
-// How a table looks: rules or a grid, compact cells, full width, caption and cell alignment, stripes and hover.
-// Exploratory checks for the owner's decision on Bulma's is-bordered, is-striped, is-narrow, is-hoverable and is-fullwidth.
-// The guide on disk and alma.css stay unchanged. As in the table study, the stylesheet before any table rule replaces the
-// guide's link in memory, and each candidate is added to Alma's component layer after it. Assertions hold what the report
-// relies on, including the known failures. Ratios are compared unrounded and rounded only in the log.
+// See appearance.md for the historical guide and candidates.
 const { test, expect } = require('../../tests/fixture.cjs')
-const { join } = require('node:path')
-const { readFileSync } = require('node:fs')
+const { css: before, openGuide } = require('../typography/ordinary-guide.cjs')
 
-const before = readFileSync(join(__dirname, '../typography/ordinary-base.css'), 'utf8')
 const log = (browserName, topic, row) => console.log(JSON.stringify({ browserName, topic, ...row }))
 const next = browserName => browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
 const back = browserName => 'Shift+' + next(browserName)
@@ -58,17 +52,12 @@ const striping = ([stripe, hover, both], over = ':hover') => `
 const appearance = ({ fill = fills['tint 2'], over, line = lines['25%'], extra = '' } = {}) =>
   base + rules(line) + modifiers(line) + (fill ? striping(fill, over) : '') + extra
 
-// Replace the guide's link, or reset the copy already in its place, and remove the rules a colour path lacks. Then add the
-// candidate to Alma's component layer and any unlayered author CSS after it.
+test.beforeEach(({ page }) => openGuide(page))
+
 async function prepare(page, { width = 1280, height = 900, root = 16, css = '', author = '', scheme = 'light', path = 'tinted' } = {}) {
   await page.setViewportSize({ width, height })
   return page.evaluate(([before, css, author, root, scheme, path]) => {
-    let style = document.querySelector('style[data-before]')
-    if (!style) {
-      style = Object.assign(document.createElement('style'), { textContent: before })
-      style.dataset.before = ''
-      document.querySelector('link[rel="stylesheet"][href$="alma.css"]').replaceWith(style)
-    }
+    const style = document.querySelector('style[data-historical]')
     style.textContent = before
     const layer = [...style.sheet.cssRules].find(r => r.name === 'alma.components')
     const support = [...layer.cssRules].find(r => r.conditionText?.includes('contrast-color'))

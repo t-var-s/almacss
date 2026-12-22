@@ -4,7 +4,7 @@
 
 The [roadmap](../../references/roadmap.md#element-coverage) leaves five Bulma table modifiers open. This trial uses the [scrolling region, cell padding and guarded button rule](table.md) as a starting point. The proposals here await the owner's decision.
 
-The [stylesheet before table styling](../typography/ordinary-base.css) replaces the guide's link in memory. It is identical to alma.css at e9d33dd. Each candidate is added to Alma's component layer after it. Zero-specificity selectors limit the cell rules to the table's own row groups. Measurements use the guide's fonts and the three pinned browser engines. The checks compare unrounded contrast ratios.
+The complete guide and the [stylesheet before table styling](../typography/ordinary-base.css) are loaded in memory, with the stylesheet in the link's place. Both are identical to styleguide.html and alma.css at e9d33dd, and the [shared helper](../typography/ordinary-guide.cjs) reads the guide from git. Each candidate is added to Alma's component layer after it. Zero-specificity selectors limit the cell rules to the table's own row groups. Measurements use the guide's fonts and the three pinned browser engines. The checks compare unrounded contrast ratios.
 
 ## Recommendation
 
@@ -227,6 +227,6 @@ Under emulation every surface became the system canvas.
 
 ## Reproduce
 
-Run npm run research -- appearance.spec.cjs. It needs no cached reference files. The [checks](appearance.spec.cjs) assert the differences above, including the known failures and counterexamples, and log the measurements as JSON lines. They write screenshots of the surfaces, the alignment variants and the focused rows to the test output folder.
+Run npm run research -- appearance.spec.cjs. It needs no cached reference files, but it needs the repository's history to read the guide. The [checks](appearance.spec.cjs) assert the differences above, including the known failures and counterexamples, and log the measurements as JSON lines. They write screenshots of the surfaces, the alignment variants and the focused rows to the test output folder.
 
 See Bulma's [table.scss](https://github.com/jgthms/bulma/blob/c5cd04baf0258cfcc77b4e8610488a0d439effa2/sass/elements/table.scss), [border-collapse](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/border-collapse), [vertical-align](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/vertical-align), [caption-side](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/caption-side), [color-mix()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/color-mix), [relative colours](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Colors/Using_relative_colors), [:focus-within](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:focus-within), [forced-colors](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/forced-colors), [contrast for text](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).

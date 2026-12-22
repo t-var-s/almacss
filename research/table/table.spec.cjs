@@ -1,13 +1,6 @@
-// A table's scrolling region, cell padding, keyboard focus and a button squeezed by a table cell or an automatic grid track.
-// Exploratory checks for the owner's decision on the roadmap's table item. The guide on disk and alma.css stay unchanged.
-// The stylesheet at 4e580b3 replaces the guide's link in memory, and each candidate is added to Alma's component layer
-// after it. Assertions hold what the report relies on, including the known failures. Each observation is one JSON line.
-const { test, expect, guide } = require('../../tests/fixture.cjs')
-const { join } = require('node:path')
-const { readFileSync } = require('node:fs')
-
-// Byte-identical to alma.css at 4e580b3, the state before any table rule.
-const before = readFileSync(join(__dirname, '../typography/ordinary-base.css'), 'utf8')
+// See table.md for the historical guide and candidates.
+const { test, expect } = require('../../tests/fixture.cjs')
+const { css: before, openGuide } = require('../typography/ordinary-guide.cjs')
 const log = (browserName, topic, row) => console.log(JSON.stringify({ browserName, topic, ...row }))
 const next = browserName => browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
 const back = browserName => 'Shift+' + next(browserName)
@@ -49,17 +42,11 @@ const squeeze = {
   button: container + ':where(.button) { overflow-wrap: break-word }',
 }
 
-// Replace the guide's link where it stands, then add the candidate to Alma's component layer after it. With
-// JavaScript disabled Firefox never settles a font promise for Playwright, so it is not asked. The guide loads no web font.
+test.beforeEach(({ page }) => openGuide(page))
+
 async function prepare(page, { width = 1280, height = 900, root = 16, css = '', fonts = true } = {}) {
   await page.setViewportSize({ width, height })
-  await page.evaluate(([before, css, root]) => {
-    const link = document.querySelector('link[rel="stylesheet"][href$="alma.css"]')
-    if (link) {
-      const style = document.createElement('style')
-      style.textContent = before
-      link.replaceWith(style)
-    }
+  await page.evaluate(([css, root]) => {
     let candidate = document.querySelector('style[data-candidate]')
     if (!candidate) {
       candidate = document.createElement('style')
@@ -68,7 +55,7 @@ async function prepare(page, { width = 1280, height = 900, root = 16, css = '', 
     }
     candidate.textContent = `@layer alma.components {${css}\n}`
     document.documentElement.style.fontSize = root + 'px'
-  }, [before, css, root])
+  }, [css, root])
   if (fonts) await page.evaluate(() => document.fonts.ready.then(() => {}))
 }
 
@@ -344,11 +331,7 @@ test('the arrow keys reveal a focused button that starts partly in view', async 
   }
 })
 
-// The guide's Editions example, with its inline style restored explicitly and with the candidate classes, so the
-// comparison survives the class landing in the guide. Both versions are checked to differ. The guide's later table
-// examples came with the class and have no inline style to restore, so they are removed as before the class landed.
 const editions = (page, { candidate, dir }) => page.evaluate(([candidate, dir]) => {
-  for (const later of document.querySelectorAll('.table-container:is([aria-label="Papers"], [aria-label="Reservations"])')) later.closest('.example')?.remove()
   const region = document.querySelector('[aria-label="Editions"]')
   const table = region.querySelector('table')
   if (candidate) { region.removeAttribute('style'); region.className = 'table-container'; table.className = 'table' }
@@ -372,7 +355,7 @@ for (const script of [true, false]) {
     if (!script) {
       context = await browser.newContext({ javaScriptEnabled: false })
       page = await context.newPage()
-      await page.goto(guide)
+      await openGuide(page)
       expect(await page.evaluate(() => document.querySelector('[data-with-script]').hidden)).toBe(true)
     }
     for (const [width, height, root] of [[320, 700, 16], [320, 700, 32], [1280, 900, 16], [1280, 900, 32]]) for (const dir of ['ltr', 'rtl']) {

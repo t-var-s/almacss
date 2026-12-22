@@ -4,7 +4,7 @@
 
 The [roadmap](../../references/roadmap.md#element-coverage) calls for a table and a scrolling region around it. This study uses [the stylesheet before table styling](../typography/ordinary-base.css), identical to alma.css at 4e580b3. It leaves borders, colour and other visual modifiers open.
 
-Every candidate is added in memory to Alma's component layer, after the pinned stylesheet, in the complete guide. The study's cases sit in an example of their own after the guide's Editions example, so the guide's frame and colours apply. Measurements are from Chromium, Firefox and WebKit at the versions pinned for npm test, with the guide's own fonts. Figures are given in that order where they differ.
+Every candidate is added in memory to Alma's component layer, after the pinned stylesheet, in the complete guide at 4e580b3. The [shared helper](../typography/ordinary-guide.cjs) reads that guide from git and puts the stylesheet in its link's place. The study's cases sit in an example of their own after the guide's Editions example, so the guide's frame and colours apply. Measurements are from Chromium, Firefox and WebKit at the versions pinned for npm test, with the guide's own fonts. Figures are given in that order where they differ.
 
 ## Settled and open
 
@@ -41,7 +41,7 @@ The study table has a link at the start of each row, a 64-character checksum and
 - Chromium can stop 1px short of a fractional range and return to +1 right to left.
 - WebKit sometimes rested up to 11px past an edge, so the checks accept passing an edge in the direction of travel.
 
-**The Editions example.** The checks restore the guide's original inline style in memory, then replace it with the candidate classes. They compare 320 and 1280px windows at both 16 and 32px, in both directions, with scripting on and off.
+**The Editions example.** The checks measure the guide's original inline style, then replace it in memory with the candidate classes. They compare 320 and 1280px windows at both 16 and 32px, in both directions, with scripting on and off.
 
 - The region was the only stop both ways. Its indicator cleared its ancestors and the sides of the window. The table stayed visible without scrolling the page sideways.
 - The candidate's padding widened the table by 58px at 16px and 130px at 32px.
@@ -177,6 +177,6 @@ Break-word on every button let Zwischenspeichern run 12.3px out of a 120px block
 
 ## Reproduce
 
-Run npm run research -- table.spec.cjs. It needs no cached reference files. The [checks](table.spec.cjs) assert the key differences, including known failures, and log the measurements as JSON lines.
+Run npm run research -- table.spec.cjs. It needs no cached reference files, but it needs the repository's history to read the guide at 4e580b3. The [checks](table.spec.cjs) assert the key differences, including known failures, and log the measurements as JSON lines.
 
 See [overflow](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow), [overflow-wrap](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow-wrap), [outline-offset](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/outline-offset), [:has()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:has), [table-layout](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/table-layout) and the [region role](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/region_role).
