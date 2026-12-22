@@ -9,7 +9,7 @@ The [December CSS review](../research/review/css-review.md) is complete. The spe
 
 ## First release priorities
 
-1. Prepare the [consumer skill](#release-preparation), including the optional [Allo package](implementations.md#allo-font-delivery). Test a local copy in a separate project while publication and upgrade policy are open.
+1. Verify [consumer skill discovery](#release-preparation) in a client. The [external trial](implementations.md#consumer-trial) covered the instructions, including optional Allo and manual upgrades.
 2. Account for the remaining [elements](#element-coverage) using the [inventory](../research/review/element-inventory.md). Start native interactions with the support already measured in the disclosure study.
 3. Verify the proposed release contents, accessibility, browser floors, size and licences. Record remaining owner decisions before distribution.
 
@@ -77,6 +77,6 @@ What the review's evidence does not cover. The [notes](implementations.md#access
 ## Release preparation
 
 - [ ] **Release links.** The [two ZIPs](implementations.md#release-files) can be [built and verified locally](development.md#preparing-release-candidates). Add the actual repository and asset links once available. Repeat the offline extraction check on the tagged candidate. Upgrades remain manual.
-- [ ] **Consumer skill.** [Exercise the handoff](../research/review/distribution.md) in separate projects. Verify discovery, the role check, protection of edited copies, optional fonts, token changes and the review step before a new modifier reaches a page.
+- [ ] **Consumer skill discovery.** Install the shipped skill in a separate project, start a fresh client there and verify that a matching request loads it without naming the file. The [consumer trial](implementations.md#consumer-trial) used an explicit read.
 - [ ] **Release checks.** Review the complete guide, compare against Bulma, recheck the [compatibility warnings](implementations.md#browser-support) against the release targets and measure the minified core against the provisional 50 KB budget before compression.
 - [ ] **Maintenance.** Revisit the [original maintenance goals](../research/review/exploration.md#maintenance-goals), including repository hosting, a second maintainer, private issue reporting and a provider for automated checks.
