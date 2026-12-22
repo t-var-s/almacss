@@ -20,7 +20,7 @@ These are priorities for investigation and implementation. They do not commit ev
 ### Element coverage
 
 - [ ] **Coverage close to Bulma's.** The [agreed scope](../research/review/css-review.md#scope-of-the-bulma-comparison) is Bulma's elements folder. The [notes](implementations.md#element-coverage) hold the mapping and [element-coverage](tests.yaml) the expectation. Each missing element needs a place in a step, or a recorded reason to leave it out.
-  - **Next.** Settle [progress and loading indicators](implementations.md#element-coverage). The [study](../research/interactions/progress.md) found that native progress needs a width limit and that a bar without a value moves even under reduced motion. Choose between status text alone for unknown durations and an optional bar that yields to the text under reduced motion.
+  - **Next.** Implement [native progress](implementations.md#element-coverage) with a 100% maximum inline size, a visible label and amount, and a separate status message for work of unknown duration. Check [native-progress](tests.yaml) and confirm all 13 inventory entries have an example or a recorded reason for omission.
   - **To watch.** The [size budget](tests.yaml) is 50 KB minified. With the close button, the core measured 12.7 KB before compression, keeping both licence notices. The specification leaves out Bulma's helper classes and asks Alma not to generate every combination of colour, spacing and breakpoint.
 
 ### Native interactions and states

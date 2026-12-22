@@ -589,7 +589,7 @@ expectations:
   - id: element-coverage
     title: Alma covers Bulma's elements
     grounded_in: [specifications.md#first-version, implementations.md#element-coverage]
-    status: provisional
+    status: ready
     expectation: >-
       For each of Bulma's elements, Alma offers an equivalent under Bulma's
       class name, styles the plain HTML that the class styles in Bulma, or the
@@ -600,11 +600,31 @@ expectations:
       panel and notice cases of box and notification. A notice conveys its meaning
       in words. It can take a local colour and its links retain visible focus.
       It promises no dismissal. Icon classes and fixed image sizes and ratios
-      are deferred. Plain images still fit their containers.
+      are deferred. Plain images still fit their containers. A native progress
+      element covers measurable work. Status text replaces a separate loader.
     threshold: >-
       Bulma's elements folder only. Its form controls, components and layouts
       are outside the scope for now, except those that interactions-without-script
       brings in.
+
+  - id: native-progress
+    title: A labelled progress bar fits its container and an unknown duration needs only words
+    grounded_in: [specifications.md#using-and-customising-alma, specifications.md#accessibility-and-appearance, implementations.md#element-coverage]
+    status: ready
+    expectation: >-
+      Without a class, a progress element keeps its native appearance, colour,
+      value, maximum and preferred width up to the space available. It gains
+      no keyboard stop. A single author class can override the width limit.
+      The guide and its copied HTML work without scripting. A visible label
+      names the bar and text outside it gives the amount completed. A separate
+      example for work of unknown duration uses only a visible status message,
+      with no spinner, moving bar or other animation.
+    threshold: >-
+      No horizontal overflow at 320px with doubled text, in a nested card
+      or in a wrapping cluster. Check a long label and right-to-left text.
+      Where space permits, compare against the same native element in the
+      same layout without the cap. Test light and dark schemes, reduced
+      motion and forced colours where supported.
 
   - id: tag-static
     title: A tag is a static label that does not look pressable
