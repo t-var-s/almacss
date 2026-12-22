@@ -1,11 +1,20 @@
 # Alma roadmap
 
-The [December CSS review](../research/review/css-review.md) is complete. These items are unscheduled. The specification owner decides their scope. When a change lands, record the decision in the [implementation notes](implementations.md), update the [expectations](tests.yaml) and remove the item here.
+The [December CSS review](../research/review/css-review.md) is complete. The specification owner decides the scope of the first release. When a change lands, record the decision in the [implementation notes](implementations.md), update the [expectations](tests.yaml) and remove the item here.
 
 - [Framework decisions](#open-decisions) cover elements, interactions and defaults.
-- [Styleguide work](#owed-to-the-guide) covers missing examples and the guide's layout.
+- [Guide follow-ups](#owed-to-the-guide) are for a separate thread.
 - [Optional experiments](#open-experiments) collect questions worth testing when a use case arises.
 - [Verification](#still-to-verify) and [release preparation](#release-preparation) cover the gaps between the prototype and a release.
+
+## First release priorities
+
+1. Finish the agreed prose and table behaviour. Keep the examples copyable and verify them on a page using only Alma.
+2. Prepare [optional Allo delivery and the consumer skill](#release-preparation). Test a local copy in a separate project while publication and upgrade policy are open.
+3. Account for the remaining [elements](#element-coverage), starting with tags. Establish [pressed and current states](#native-interactions-and-states) with a real control. Start native interactions with the support already measured in the disclosure study.
+4. Verify the proposed release contents, accessibility, browser floors, size and licences. Record remaining owner decisions before distribution.
+
+These are priorities for investigation and implementation. They do not commit every experiment or interaction to the first release.
 
 ## Open decisions
 
@@ -37,6 +46,8 @@ The [December CSS review](../research/review/css-review.md) is complete. These i
 
 ## Owed to the guide
 
+Resume this list in a separate guide thread. Start from the current main branch and read [the guide notes](implementations.md#the-guides-own-chrome) and [chrome checks](../tests/chrome.spec.cjs). Reproduce on the complete guide before changing it. Keep the existing checks for keyboard access, translated controls and reading position. Move an issue back into release work if it affects a copied example, blocks access to a feature or exposes a framework defect.
+
 ### Examples and documentation
 
 - [ ] **A mark for an element outside the core.** A way to say that an element needs a feature that is only newly available, and to name it. Nothing needs the mark today. Design it with the first element that does, and keep it out of the copied HTML.
@@ -44,8 +55,8 @@ The [December CSS review](../research/review/css-review.md) is complete. These i
 ### Guide layout and navigation
 
 - [ ] **Keyboard focus without scripting.** The [field checks](implementations.md#the-guides-own-chrome) cover empty fields and editing. Returning to a filled textarea can still clip the box around the visible caret. Check both directions around the navigation change. Firefox can leave buttons, the disclosure summary and the Editions region partly hidden even when they fit. In WebKit, Tab cut four buttons by up to 16px at 816 by 390px with doubled text. Increasing bottom scroll padding to min(6em, 30vh) took clipped stops in reverse from one to 18 there. A region taller than the available space needs its start in view.
-- [ ] **The intro's title beside the chapter headings.** With a 200% root and the sidebar, at 817px, the title fits on one line beside the illustration at 45.6px, below the 60px chapter headings. Decide whether a narrow intro may move the illustration off the title's line to let it grow.
-- [ ] **A current chapter that survives forced colours.** The navigation's current link differs only by weight there. Decide with the pressed and current state above.
+- [ ] **The intro's title beside the chapter headings.** With a 200% root and the sidebar, at 817px, the title fits on one line beside the illustration at 45.6px, below the 60px chapter headings. Also replace the intro heading with “Guia de estilos” or “Gestaltungsrichtlinien” at 320px and check the text against the illustration, even when the page itself does not overflow. Compare a separate row for the illustration with keeping the English title on one line.
+- [ ] **A current chapter that survives forced colours.** The navigation's current link differs only by weight there. After the framework state is settled, try it on the chapter links. Verify the current link remains distinct from keyboard focus in forced colours.
 
 ## Open experiments
 

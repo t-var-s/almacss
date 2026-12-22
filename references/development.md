@@ -2,6 +2,12 @@
 
 Start with [finishing a change](#finishing-a-change) for the workflow, [studies](#studies) to reproduce an experiment or [reviewing a design](#reviewing-a-design) to investigate a new question.
 
+## Choosing release work
+
+Follow the [first release priorities](roadmap.md#first-release-priorities). Keep the [styleguide-first workflow](#finishing-a-change) for every framework change. Check that the copied example works outside the guide. Fix regressions, framework accessibility problems and anything that prevents an author from reaching or using the example as part of the change.
+
+If an issue is confined to the guide's own presentation or controls and can wait, record it under [Owed to the guide](roadmap.md#owed-to-the-guide) for a separate thread. Include the steps to reproduce it, the affected browsers and settings, what should happen and any attempted fix that regressed another case. Continue the release work.
+
 ## Local testing and continuous integration
 
 Playwright Test runs the [browser suite](../tests) against the file on disk. The first run used Chromium 160.0.8195.19, Firefox 162.0 and WebKit 27.2 on macOS. The [lockfile](../package-lock.json) pins the Playwright build available with those browsers. Use the same version locally or through the managed CLI. The framework has no runtime dependency on the runner.
