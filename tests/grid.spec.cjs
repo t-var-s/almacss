@@ -81,6 +81,7 @@ test('the sliders leave the filtered results recipe and its listings unchanged',
   const recipe = page.locator('#grid > .example[data-recipe="results"]')
   const read = () => recipe.evaluate(example => {
     const grid = example.querySelector('.results')
+    grid.firstElementChild.scrollIntoView({ block: 'center', behavior: 'instant' })
     const frame = example.getBoundingClientRect()
     return { preview: example.querySelector('.preview').getAttribute('style'), grid: grid.getAttribute('style'),
       tracks: getComputedStyle(grid).gridTemplateColumns, sources: [...example.querySelectorAll('.source code')].map(code => code.textContent),
