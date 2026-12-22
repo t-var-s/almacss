@@ -712,6 +712,27 @@ expectations:
       forced colours where supported, keyboard scrolling, pointer, touch
       and a single local override.
 
+  - id: modal-recipe
+    title: A marked modal recipe keeps its trigger visible on return
+    grounded_in: [specifications.md#interactions-without-javascript, implementations.md#modal-recipe, implementations.md#browser-support]
+    status: ready
+    expectation: >-
+      The guide identifies invoker commands as a requirement outside core.
+      The example uses an existing card, a named dialog and separate HTML
+      and author CSS. It needs no script. A button opens the modal without
+      submitting a form. Focus starts on the named close button. The page
+      behind cannot be activated. Escape or the form close button dismisses
+      the dialog. Keyboard focus returns to a visible opener even after End
+      inside a tall dialog. Essential information remains available outside
+      the dialog where commands are missing. No popover imitates a modal.
+    threshold: >-
+      Check the guide and a copy at 320px with doubled text and at 1280px,
+      including an open dialog followed by another element. The close button
+      and focus indicator fit. Long content scrolls inside the dialog.
+      Verify forward and reverse keyboard navigation, pointer, emulated
+      touch, both schemes, forced colours where supported and translated
+      text. Closing restores page scrolling. Unrelated dialogs stay unchanged.
+
   - id: interactions-without-script
     title: Interactive elements work without JavaScript
     grounded_in: [specifications.md#interactions-without-javascript, implementations.md#interactions-without-javascript]

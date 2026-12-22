@@ -25,10 +25,10 @@ The [implementation notes](implementations.md#element-coverage) account for all 
 
 - [ ] **Interactions without JavaScript.** The [specification](specifications.md#interactions-without-javascript) names accordions, modals, close buttons, popovers, carousels and masonries and leaves the list open. The [notes](implementations.md#interactions-without-javascript) map each to its native element and sort it by the [support policy](implementations.md#browser-support). [interactions-without-script](tests.yaml) holds the expectation. The [close button](implementations.md#close-button) dismisses a dialog without script and the [accordion](../styleguide.html#accordion) groups independent disclosures.
   - **Popover.** Implement [popover cards](implementations.md#popover-cards) and verify keyboard focus, gutters, long content, control visibility and the inline fallback. Check announcements with a screen reader and outside taps on iOS.
-  - **Modal.** Repeat the [disclosure trial](../research/interactions/disclosure.md) in the guide with scripting disabled. Check focus, scrolling, touch and assistive technology.
+  - **Modal.** Implement the [marked recipe](implementations.md#modal-recipe) with invoker commands and check keyboard return after scrolling. Check screen reader announcements, classic scrollbars and mobile touch scrolling.
   - **Layout interactions.** The [support map](../research/interactions/native-coverage.md) rules out depending on generated scroll controls or grid lanes. Test scroll snap with ordinary links for the carousel. Verify reading order before proposing a masonry fallback.
   - **Focus after a dismissal.** A dialog shown by its open attribute has no earlier focus to return to. After the guide's dialog closed, focus settled on the body in all three engines, after about 20ms on the hidden button in WebKit, and the next Tab continued from the dialog's place. Check what a screen reader announces and verify focus return in the modal example.
-  - **To decide when scheduling.** Names for the carousel and the masonry layout, where Bulma has none, and whether to use Bulma’s modal name for a native dialog.
+  - **To decide when scheduling.** Names for the carousel and the masonry layout, where Bulma has none.
 
 ### Layout and colour defaults
 
