@@ -20,6 +20,37 @@ Continuous integration can run these same scripts when a provider is chosen.
 
 On 22 December 2026 the suite had 399 checks across the three engines. 392 passed and 7 were skipped. WebKit has no font size setting to drive and does not paint forced colours under emulation, and only Chromium can change the font preference of an open page. The Baseline check reported the three warnings described under [browser support](implementations.md#browser-support).
 
+## Preparing release candidates
+
+The [release tool](../tools/release.py) builds the two ZIPs for a versioned release from one commit, the core framework and the optional Allo package. It reads every file from git at that commit, so uncommitted edits and file timestamps never reach the archives. It uses only the Python 3 standard library, and nothing in an author's setup depends on it. It never tags, publishes or extracts anything.
+
+Pass a revision and a directory that does not exist yet. Build the candidate in a fresh temporary directory, then verify it against the same revision.
+
+```sh
+out="$(mktemp -d "${TMPDIR%/}/alma-release.XXXXXX")/candidate"
+python3 -B tools/release.py build HEAD "$out"
+python3 -B tools/release.py verify HEAD "$out"
+```
+
+A candidate from HEAD, a commit hash or an expression such as HEAD~1 or v1.0.0~1 is unversioned. Its files are named after the first 12 characters of the commit, for example alma-815d104b133d.zip and alma-allo-815d104b133d.zip, and VERSION reads version: none. Only an existing tag spelled exactly, such as v1.0.0 or refs/tags/v1.0.0, sets the version. The tag then names both files, for example alma-v1.0.0.zip, and VERSION records it. Here v1.0.0 stands for a tag that already exists. The tag may contain only letters, digits, dots, hyphens and underscores. When a branch shares the tag's short name, the tool stops and asks for the refs/tags spelling. It never creates a tag or a version.
+
+- The core ZIP holds an alma folder with alma.css, styleguide.html, LICENSE, skill/alma/SKILL.md, VERSION and SHA256SUMS.
+- The Allo ZIP holds an alma-allo folder with VERSION, SHA256SUMS and the allo folder, which contains allo.css, AlloVariableFriendly.woff2, Allo-Oblique.woff2, Allo-BoldOblique.woff2 and OFL.txt. The author copies that allo folder beside alma.css.
+- Each VERSION names the project, the package, the version or none, and the full commit. The Allo package also records Allo's release, commit, repository and licence from [UPSTREAMS.yaml](../UPSTREAMS.yaml).
+- Each SHA256SUMS lists every other file in its folder, VERSION included.
+
+The build stops without writing anything when the revision does not name a commit, the destination already exists, one of the nine source files is missing or not a regular file at that commit, or a font or OFL.txt differs from its size and hash in UPSTREAMS.yaml. The same revision gives byte-identical archives in any timezone with the same Python and zlib. verify rebuilds in memory and fails unless the directory holds exactly the two archives as regular files, not symbolic links, with the expected sizes and identical bytes.
+
+Before attaching the assets to a release, check the source and then the candidate.
+
+1. Confirm the tag names the reviewed commit, for example with git rev-parse refs/tags/v1.0.0^{commit}.
+2. Run the release checks above on that commit.
+3. Build with the same exact tag spelling into a new directory and run verify with that spelling. A second build from the same revision into another new directory prints the same checksums. A build from HEAD on the same commit is an unversioned candidate with different names and VERSION, so its checksums differ.
+4. Extract each archive into its own new, empty directory and run shasum -a 256 -c SHA256SUMS inside the alma and alma-allo folders.
+5. Record the archive checksums printed by the build with the release.
+
+Run the tool's checks with python3 -B -m unittest discover -s tools. They build from this checkout and from small temporary repositories, and cover committed bytes, metadata, tag spellings, reproducible output, refused inputs, existing destinations and verify refusing links and other non-files. They work in one marked agent-release-test directory under the system temporary folder and move it to the Trash afterwards on macOS.
+
 ## Finishing a change
 
 Keep the complete guide, implementation notes, expectations and checks in agreement. The owner maintains the [specification](specifications.md).

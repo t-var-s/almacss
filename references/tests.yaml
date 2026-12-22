@@ -1302,7 +1302,7 @@ expectations:
   - id: release-archives
     title: Both release archives identify the same committed source
     grounded_in: [specifications.md#what-alma-should-feel-like, implementations.md#release-files]
-    status: provisional
+    status: ready
     expectation: >-
       The core ZIP holds alma.css, styleguide.html, LICENSE and skill/alma/SKILL.md
       under alma. The optional ZIP holds the complete five-file allo folder under
@@ -1311,6 +1311,8 @@ expectations:
       Each manifest covers every file except itself. The guide opens offline and
       the optional folder works beside alma.css. Preparing a local candidate
       invents no version, publishes nothing and leaves existing files intact.
+      Only an exact tag sets a version. Verification rejects missing, additional,
+      linked or altered archives.
 
   # Agent skill
 
