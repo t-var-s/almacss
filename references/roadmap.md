@@ -10,7 +10,7 @@ The [December CSS review](../research/review/css-review.md) is complete. The spe
 ## First release priorities
 
 1. Verify [consumer skill discovery](#release-preparation) in a client. The [external trial](implementations.md#consumer-trial) covered the instructions, including optional Allo and manual upgrades.
-2. Check [popovers and modal dialogs](#native-interactions-and-states) in the guide and on their own before moving on to carousels and masonry.
+2. Check [popovers](#native-interactions-and-states) in the guide and on their own before moving on to carousels and masonry.
 3. Verify the proposed release contents, accessibility, browser floors, size and licences. Record remaining owner decisions before distribution.
 
 These are priorities for investigation and implementation. They do not commit every experiment or interaction to the first release.
@@ -25,9 +25,9 @@ The [implementation notes](implementations.md#element-coverage) account for all 
 
 - [ ] **Interactions without JavaScript.** The [specification](specifications.md#interactions-without-javascript) names accordions, modals, close buttons, popovers, carousels and masonries and leaves the list open. The [notes](implementations.md#interactions-without-javascript) map each to its native element and sort it by the [support policy](implementations.md#browser-support). [interactions-without-script](tests.yaml) holds the expectation. The [close button](implementations.md#close-button) dismisses a dialog without script and the [accordion](../styleguide.html#accordion) groups independent disclosures.
   - **Popover.** Implement [popover cards](implementations.md#popover-cards) and verify keyboard focus, gutters, long content, control visibility and the inline fallback. Check announcements with a screen reader and outside taps on iOS.
-  - **Modal.** Implement the [marked recipe](implementations.md#modal-recipe) with invoker commands and check keyboard return after scrolling. Check screen reader announcements, classic scrollbars and mobile touch scrolling.
+  - **Modal.** Check [the marked recipe](../styleguide.html#modal-command) with a screen reader, classic scrollbars and mobile touch scrolling.
   - **Layout interactions.** The [support map](../research/interactions/native-coverage.md) rules out depending on generated scroll controls or grid lanes. Test scroll snap with ordinary links for the carousel. Verify reading order before proposing a masonry fallback.
-  - **Focus after a dismissal.** A dialog shown by its open attribute has no earlier focus to return to. After the guide's dialog closed, focus settled on the body in all three engines, after about 20ms on the hidden button in WebKit, and the next Tab continued from the dialog's place. Check what a screen reader announces and verify focus return in the modal example.
+  - **Focus after a dismissal.** A dialog shown by its open attribute has no earlier focus to return to. After the guide's dialog closed, focus settled on the body in all three engines, after about 20ms on the hidden button in WebKit, and the next Tab continued from the dialog's place. The command dialog returns keyboard focus to its opener. Check what a screen reader announces in both cases.
   - **To decide when scheduling.** Names for the carousel and the masonry layout, where Bulma has none.
 
 ### Layout and colour defaults
@@ -40,10 +40,6 @@ The [implementation notes](implementations.md#element-coverage) account for all 
 ## Owed to the guide
 
 Resume this list in a separate guide thread. Start from the current main branch and read [the guide notes](implementations.md#the-guides-own-chrome) and [chrome checks](../tests/chrome.spec.cjs). Reproduce on the complete guide before changing it. Keep the existing checks for keyboard access, translated controls and reading position. Move an issue back into release work if it affects a copied example, blocks access to a feature or exposes a framework defect.
-
-### Examples and documentation
-
-- [ ] **A mark for an element outside the core.** A way to say that an element needs a feature that is only newly available, and to name it. Nothing needs the mark today. Design it with the first element that does, and keep it out of the copied HTML.
 
 ### Guide layout and navigation
 

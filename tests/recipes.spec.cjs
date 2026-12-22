@@ -1,4 +1,3 @@
-// Recipes in the Page, Columns and Grid chapters: author CSS that a composition copies along with its HTML.
 const { test, expect, guide } = require('./fixture.cjs')
 const { readFileSync } = require('node:fs')
 const { examples: comparisonExamples } = require('./comparison-setup.cjs')
@@ -6,9 +5,9 @@ const alma = readFileSync(require.resolve('../alma.css'), 'utf8')
 
 const next = browserName => browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
 // In document order, each with its chapter and the heading that introduces it.
-const recipes = ['dismiss', 'masthead', 'first-link', 'panorama', 'new-row', 'trip', 'results']
-const chapters = { dismiss: 'buttons', masthead: 'page', 'first-link': 'page', panorama: 'page', 'new-row': 'columns', trip: 'columns', results: 'grid' }
-const headings = { buttons: ['button-delete'], page: ['page-dark-band', 'page-first-link', 'page-panorama'], columns: ['columns-new-row', 'columns-shared-tracks'], grid: ['grid-filtered'] }
+const recipes = ['dismiss', 'modal', 'masthead', 'first-link', 'panorama', 'new-row', 'trip', 'results']
+const chapters = { dismiss: 'buttons', modal: 'modals', masthead: 'page', 'first-link': 'page', panorama: 'page', 'new-row': 'columns', trip: 'columns', results: 'grid' }
+const headings = { buttons: ['button-delete'], modals: ['modal-command'], page: ['page-dark-band', 'page-first-link', 'page-panorama'], columns: ['columns-new-row', 'columns-shared-tracks'], grid: ['grid-filtered'] }
 
 // Keep what each copy button writes instead of touching the system clipboard.
 const recordCopies = page => page.evaluate(() => {
@@ -18,14 +17,18 @@ const recordCopies = page => page.evaluate(() => {
 
 // Every element of a recipe, placed relative to the recipe's outer element, with the styles that show it.
 const shape = root => {
+  const closedDialog = root.matches('dialog:not([open])')
+  if (closedDialog) root.showModal()
   const frame = root.getBoundingClientRect()
-  return [root, ...root.querySelectorAll('*')].map(element => {
+  const found = [root, ...root.querySelectorAll('*')].map(element => {
     const box = element.getBoundingClientRect()
     const style = getComputedStyle(element)
     return { tag: element.tagName, x: box.left - frame.left, y: box.top - frame.top, w: box.width, h: box.height,
       paint: [style.color, style.backgroundColor, style.display, style.overflowWrap].join(' '),
       tracks: style.gridTemplateColumns.split(' ').map(parseFloat).filter(Number.isFinite) }
   })
+  if (closedDialog) root.close()
+  return found
 }
 
 // The visits of the trip and the departures of the new row, read in document order.
@@ -296,9 +299,31 @@ const readDismiss = root => {
 function expectDismiss(found, label) {
   expect(found, label).toEqual({ position: 'static', inside: true, overlap: false, end: true, full: true, below: true })
 }
-const expectRecipe = { dismiss: expectDismiss, masthead: expectMasthead, 'first-link': expectFirstLink, panorama: expectPanorama, 'new-row': expectNewRow, trip: expectTrip, results: expectResults }
-const readRecipe = { dismiss: readDismiss, masthead: readMasthead, 'first-link': readFirstLink, panorama: readPanorama, 'new-row': read, trip: read, results: readResults }
-const roots = { dismiss: 'dialog', masthead: '.page', 'first-link': '.page', panorama: '.page', 'new-row': '.grid', trip: '.trip', results: '.results' }
+// references/tests.yaml modal-recipe
+const readModal = root => {
+  const lock = () => getComputedStyle(document.documentElement).overflow
+  const closed = { display: getComputedStyle(root).display, lock: lock() }
+  root.showModal()
+  const box = element => element.getBoundingClientRect()
+  const [frame, heading, button, message] = [root, root.querySelector('h4'), root.querySelector('.delete'), root.querySelector('p')].map(box)
+  const [width, height, rem] = [document.documentElement.clientWidth, innerHeight, parseFloat(getComputedStyle(document.documentElement).fontSize)]
+  const style = getComputedStyle(root)
+  const meets = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+  const open = { modal: root.matches(':modal'), display: style.display, lock: lock(),
+    centred: Math.abs(frame.left - (width - frame.right)) <= 1 && Math.abs(frame.top - (height - frame.bottom)) <= 1,
+    inset: frame.left >= 0.04 * width - 1 && frame.top >= 0.04 * height - 1, limit: frame.width <= Math.min(40 * rem, 0.92 * width) + 0.5,
+    overlap: meets(heading, button) || meets(message, button), end: button.left >= heading.right - 0.5, below: message.top >= Math.max(heading.bottom, button.bottom) - 0.5,
+    overflow: root.scrollWidth > root.clientWidth }
+  root.close()
+  return { closed, open, after: lock() }
+}
+function expectModal(found, label) {
+  expect(found, label).toEqual({ closed: { display: 'none', lock: 'visible' },
+    open: { modal: true, display: 'grid', lock: 'hidden', centred: true, inset: true, limit: true, overlap: false, end: true, below: true, overflow: false }, after: 'visible' })
+}
+const expectRecipe = { dismiss: expectDismiss, modal: expectModal, masthead: expectMasthead, 'first-link': expectFirstLink, panorama: expectPanorama, 'new-row': expectNewRow, trip: expectTrip, results: expectResults }
+const readRecipe = { dismiss: readDismiss, modal: readModal, masthead: readMasthead, 'first-link': readFirstLink, panorama: readPanorama, 'new-row': read, trip: read, results: readResults }
+const roots = { dismiss: 'dialog', modal: 'dialog', masthead: '.page', 'first-link': '.page', panorama: '.page', 'new-row': '.grid', trip: '.trip', results: '.results' }
 // The gallery in Portuguese, with a link long enough to wrap at small widths.
 const gallery = { link: 'Saltar diretamente para o horário de abertura da galeria junto ao rio', heading: 'Galeria Ribeirinha, gravuras e fotografias do rio que trabalha' }
 // The original, mirrored, Portuguese and Arabic, each as language, direction and text.
@@ -382,15 +407,25 @@ test('recipe rules reach only their own example and work without the guide’s s
     const own = document.querySelector(`.example[data-recipe="${style.dataset.recipe}"] > .preview`)
     const rules = parent => [...parent.cssRules].flatMap(rule => rule.selectorText ? [rule] : rules(rule))
     return rules(style.sheet).map(rule => {
-      const matched = [...document.querySelectorAll(rule.selectorText)]
-      return { recipe: style.dataset.recipe, selector: rule.selectorText, count: matched.length, outside: matched.filter(element => !own.contains(element)).length }
+      const authored = document.querySelectorAll(rule.selectorText).length
+      const dialogs = [...own.querySelectorAll('dialog:not([open])')]
+      for (const dialog of dialogs) dialog.showModal()
+      const root = rule.selectorText.match(/^html:has\((.+)\)$/)?.[1]
+      const matched = [...document.querySelectorAll(root ?? rule.selectorText)]
+      const whole = [...document.querySelectorAll(rule.selectorText)]
+      for (const dialog of dialogs) dialog.close()
+      const found = { recipe: style.dataset.recipe, selector: rule.selectorText, count: matched.length, outside: matched.filter(element => !own.contains(element)).length }
+      if (root) found.root = { closed: authored, open: whole.length === 1 && whole[0] === document.documentElement, after: document.querySelectorAll(rule.selectorText).length }
+      return found
     })
   }))
   expect(reach.length).toBeGreaterThan(0)
   for (const rule of reach) {
     expect(rule.count, rule.recipe + ' ' + rule.selector).toBeGreaterThan(0)
     expect(rule.outside, rule.recipe + ' ' + rule.selector).toBe(0)
+    if (rule.root) expect(rule.root, rule.recipe + ' ' + rule.selector).toEqual({ closed: 0, open: true, after: 0 })
   }
+  expect(reach.filter(rule => rule.root).map(rule => rule.recipe)).toEqual(['modal'])
 
   // Without scripting there is no listing, and each recipe still lays out from its rules in the head.
   const bare = await browser.newPage({ javaScriptEnabled: false })

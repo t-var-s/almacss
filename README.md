@@ -41,6 +41,8 @@ For a pressed toggle button or a current link styled as a button, add an empty s
 
 To dismiss a dialog without a script, put a button with class="delete" and aria-label="Close" in a form with method="dialog" inside it, and keep the × in a span with aria-hidden="true". The class draws a ring in the text colour inside a target of at least 24px, and the form closes the dialog. An open dialog that is not modal sits over the page by default, so [the dismissal example](styleguide.html#button-delete) also lists author CSS that keeps it in place.
 
+The [modal recipe](styleguide.html#modal-command) sits outside the core because it needs invoker commands. A button with type="button", command="show-modal" and commandfor opens a dialog with class="card card-content", named by its heading, and the close button follows the heading. Copy its author CSS too. It centres and sizes the dialog and hides the page's overflow only while that dialog is modal, so keyboard focus returns to a button in view. A page with classic scrollbars may shift sideways meanwhile. Where commands are missing the button does nothing, so keep what readers must know outside the dialog.
+
 For a list of questions and answers, put native details elements directly inside a div with class="accordion". Each question opens on its own and keeps the browser's marker and keys, and links in an open answer join the keyboard order. See the [accordion example](styleguide.html#accordion).
 
 Inside a page, use a stack to space items vertically, a cluster to wrap a row of controls and a container to centre a narrower block. Try the [live gap control](styleguide.html#composition) to change the space between items while keeping card padding intact.

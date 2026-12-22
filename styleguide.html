@@ -245,7 +245,6 @@
       .source-link span { display: none }
     }
   </style>
-  <!-- Author CSS for the recipes in the Buttons, Page, Columns and Grid chapters. The guide lists each rule set beside its example's HTML. -->
   <style data-recipe="dismiss">
     /* An open dialog that is not modal sits over the page by default. This one takes its place in the flow. */
     .ferry-notice { position: static; margin: 0; padding: 0.5rem }
@@ -255,6 +254,14 @@
     .ferry-notice > h4 { margin: 0; font-size: 1.125rem }
     .ferry-notice > p { grid-column: 1 / -1 }
     .ferry-notice > form { grid-area: 1 / 2 }
+  </style>
+  <style data-recipe="modal">
+    .bike-rules { margin: auto; max-inline-size: min(40rem, 92%); max-block-size: 92%; padding: 1em; border: 1px solid currentColor }
+    .bike-rules[open] { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1em 0.5rem; align-items: start }
+    .bike-rules > h4 { margin: 0; font-size: 1.125rem }
+    .bike-rules > p { grid-column: 1 / -1; margin: 0 }
+    .bike-rules > form { grid-area: 1 / 2 }
+    html:has(dialog.bike-rules:modal) { overflow: hidden }
   </style>
   <style data-recipe="masthead">
     .masthead { padding-block: 1em }
@@ -331,6 +338,7 @@
       <a href="#colours"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><circle cx="8" cy="15" r="6"/><circle cx="16" cy="15" r="6"/></svg>Colours</a>
       <b>Components</b>
       <a href="#buttons"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M9 12h6"/></svg>Buttons</a>
+      <a href="#modals"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><rect x="6" y="7" width="12" height="10" rx="1.5"/><path d="M15 10l-2 2"/></svg>Modals</a>
       <a href="#tags"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="3"/><path d="M7 12h10"/></svg>Tags</a>
       <a href="#inputs"><svg class="icon" viewBox="0 0 24 24"><path d="M13 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9m6 0h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1M16 3v18m-2-18h4m-4 18h4M6 12h4"/></svg>Inputs</a>
       <a href="#accordion"><svg class="icon" viewBox="0 0 24 24"><path d="M3 4h18M3 12h18M3 20h18M7 7.5l2 2 2-2m-4 8 2 2 2-2"/></svg>Accordion</a>
@@ -593,6 +601,29 @@
             </div>
           </div>
         </div>
+      </section>
+      <section class="chapter" id="modals">
+        <h2>Modals</h2>
+        <p class="note prose">A modal dialog keeps the reader inside it until it closes. Alma has no modal class. Put <code>card card-content</code> on a native <code>dialog</code> and name it by its heading.</p>
+        <h3 id="modal-command">Open a dialog with a command</h3>
+        <div class="note prose">
+          <p><span class="tag is-warning">Outside the core</span> Needs <a href="https://developer.mozilla.org/en-US/docs/Web/API/Invoker_Commands_API">invoker commands</a>, newly available since December 2025. Without them the button does nothing, so keep what readers must know outside the dialog.</p>
+          <p>Give the button <code>type="button"</code>, <code>command="show-modal"</code> and <code>commandfor</code>. Keep the dialog outside any form and put the close button’s form straight after its heading. Escape or the close button closes the dialog. Keyboard focus then returns to the button. After a click or a tap, browsers differ.</p>
+        </div>
+        <div class="example wide" data-recipe="modal">
+          <div class="preview">
+            <p>Folding bicycles travel at any time. Other bicycles travel outside 7:00 to 9:30 and 17:00 to 19:30. <button class="button" type="button" command="show-modal" commandfor="bike-rules">Bicycle rules</button></p>
+            <dialog id="bike-rules" class="bike-rules card card-content" aria-labelledby="bike-rules-title">
+              <h4 id="bike-rules-title">Bicycles on board</h4>
+              <form method="dialog">
+                <button class="delete" aria-label="Close"><span aria-hidden="true">×</span></button>
+              </form>
+              <p>Folding bicycles travel at any time. Other bicycles travel outside 7:00 to 9:30 and 17:00 to 19:30.</p>
+              <p>So a bicycle that doesn’t fold can take the 9:40 ferry, but not the 8:20.</p>
+            </dialog>
+          </div>
+        </div>
+        <p class="note prose">The author CSS centres and sizes a card on a dialog and lays it out as a grid while open. Its last rule hides the page’s overflow only while this dialog is modal, so the page stays still and the button stays in view. With classic scrollbars the page may shift sideways meanwhile. Name your own dialog’s class in that rule.</p>
       </section>
       <section class="chapter" id="tags">
         <h2>Tags</h2>
@@ -1168,7 +1199,8 @@
     addEventListener('pointerdown', () => { pointer = true }, true)
     addEventListener('keydown', () => { pointer = false }, true)
     document.querySelector('main').addEventListener('focusin', ({ target }) => {
-      if (!pointer) requestAnimationFrame(() => requestAnimationFrame(() => {
+      const inOpenModal = !!target.closest(':modal')
+      if (!pointer && !inOpenModal) requestAnimationFrame(() => requestAnimationFrame(() => {
         if (document.activeElement === target && target.matches(':focus-visible')) clear(target)
       }))
     })
