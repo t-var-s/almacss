@@ -1297,7 +1297,31 @@ expectations:
       stylesheet, with no generator or build step, after being copied into another
       project.
 
+  # Release files
+
+  - id: release-archives
+    title: Both release archives identify the same committed source
+    grounded_in: [specifications.md#what-alma-should-feel-like, implementations.md#release-files]
+    status: provisional
+    expectation: >-
+      The core ZIP holds alma.css, styleguide.html, LICENSE and skill/alma/SKILL.md
+      under alma. The optional ZIP holds the complete five-file allo folder under
+      alma-allo. Each root also contains VERSION and SHA256SUMS. Both name the
+      same full source commit and preserve that commit's exact file contents.
+      Each manifest covers every file except itself. The guide opens offline and
+      the optional folder works beside alma.css. Preparing a local candidate
+      invents no version, publishes nothing and leaves existing files intact.
+
   # Agent skill
+
+  - id: skill-manual-upgrades
+    title: An upgrade request preserves the project's editable copy
+    grounded_in: [implementations.md#release-files, implementations.md#agent-skill]
+    status: ready
+    expectation: >-
+      Given a request to upgrade a customised copy, the skill explains that
+      upgrades are manual and preserves every existing file, including the
+      project's VERSION, guide, local changes and optional fonts.
 
   - id: skill-not-discovered
     title: Alma's developers never load the user skill

@@ -63,6 +63,12 @@ Give a table the table class and put it in a table-container with a label and ta
 </div>
 ```
 
+## Release files
+
+The first version is planned as two ZIPs on GitHub Releases. The core contains the editable stylesheet, guide, licence and agent skill. The second contains the optional [Allo package](allo). Extract them separately, verify each SHA256SUMS and check that both VERSION files name the same source commit. To opt in, copy the allo folder from alma-allo into alma and link it as shown above.
+
+Keep VERSION with your project’s copy. Upgrades are manual. Unpack a newer version separately and review what you want to carry over before changing your files.
+
 ## Working on Alma
 
 Start with the [roadmap](references/roadmap.md) for open work or the [development guide](references/development.md#finishing-a-change) to make a change. Edit the example in the styleguide first. The guide derives copyable HTML from the live examples.

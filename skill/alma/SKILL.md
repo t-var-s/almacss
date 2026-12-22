@@ -20,6 +20,8 @@ Your job is to keep the project's look in one coherent framework. Do not let it 
 
 ## Set up Alma in a project
 
+Alma plans separate core and optional Allo ZIPs on GitHub Releases. No release is published yet. When supplied with archives, extract each separately and check its SHA256SUMS before copying any files. For the optional package, match the source commit in its VERSION to the core and copy only the allo folder.
+
 Keep alma.css, styleguide.html, Alma's LICENSE and VERSION together. The MIT notice stays with the stylesheet. During setup, preserve the project's existing copies of these files and add only what is missing. Changes to the project's Alma come later, when the author asks, through the styleguide process.
 
 1. Look for an existing copy in the location the author specified, in an alma folder, at the root and wherever the site's pages link alma.css. Check for both alma.css and styleguide.html, even if only one remains. Count a licence or version file only if it belongs to Alma. Keep existing files byte for byte.
@@ -122,4 +124,4 @@ When you find existing page-level overrides of Alma in the project, suggest fold
 
 ## Updating Alma
 
-Alma has no releases yet, so updating a project's Alma is not supported. This includes replacing its allo folder with another Allo release. If the author asks, explain this and leave their copy unchanged.
+Upgrades are manual, including updates to the optional allo folder. If asked to upgrade, leave the project's copy and VERSION unchanged. Explain how the author can compare a fresh copy separately and decide which changes to carry over.

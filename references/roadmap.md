@@ -76,6 +76,7 @@ What the review's evidence does not cover. The [notes](implementations.md#access
 
 ## Release preparation
 
-- [ ] **Distribution and agent skill.** Decide where to publish versioned files and whether to support upgrades. The [consumer skill](../skill/alma/SKILL.md) keeps edited copies and adds Allo only on request. [Test the local handoff](../research/review/distribution.md) with and without Allo in a separate project, and name the download location in the skill once it is chosen.
+- [ ] **Release archives.** Prepare and verify the [two ZIPs](implementations.md#release-files) for versioned GitHub Releases. Check the source commit, both manifests and an offline project extracted from the candidate. Add the actual repository and asset links once available. Upgrades remain manual.
+- [ ] **Consumer skill.** [Exercise the handoff](../research/review/distribution.md) in separate projects. Verify discovery, the role check, protection of edited copies, optional fonts, token changes and the review step before a new modifier reaches a page.
 - [ ] **Release checks.** Review the complete guide, compare against Bulma, recheck the [compatibility warnings](implementations.md#browser-support) against the release targets and measure the minified core against the provisional 50 KB budget before compression.
 - [ ] **Maintenance.** Revisit the [original maintenance goals](../research/review/exploration.md#maintenance-goals), including repository hosting, a second maintainer, private issue reporting and a provider for automated checks.
