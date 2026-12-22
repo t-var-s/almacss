@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Popover study</title>
+  <link rel="stylesheet" href="../../alma.css">
+  <style data-author>
+    .pier-help > .delete { float: inline-end; margin-inline-start: 0.5rem }
+  </style>
+</head>
+<body class="page">
+  <main class="stack">
+    <h1>Popover</h1>
+    <p><a href="#after" id="before">Skip the examples</a></p>
+
+    <div id="case-en">
+      <button class="button" type="button" popovertarget="pier-en" popovertargetaction="show" id="open-en">Where is pier 2?</button>
+      <div class="card card-content pier-help" id="pier-en" popover>
+        <button class="delete" type="button" popovertarget="pier-en" popovertargetaction="hide" aria-label="Close" id="close-en"><span aria-hidden="true">×</span></button>
+        <p>Pier 2 is past the ticket hall, on the left. Step-free access is through gate B.</p>
+      </div>
+    </div>
+
+    <div id="case-de" lang="de">
+      <button class="button" type="button" popovertarget="pier-de" popovertargetaction="show" id="open-de">Wo ist Anleger 2?</button>
+      <div class="card card-content pier-help" id="pier-de" popover>
+        <button class="delete" type="button" popovertarget="pier-de" popovertargetaction="hide" aria-label="Schließen" id="close-de"><span aria-hidden="true">×</span></button>
+        <p>Anleger 2 liegt hinter der Fahrkartenhalle auf der linken Seite. Der barrierefreie Zugang führt durch Tor B und am Fahrgastinformationszentrum vorbei. Während der Instandhaltungsarbeiten am Uferpromenadenabschnitt benutzen Sie bitte den Ersatzweg entlang der Hafenmauer. Fahrräder und Kinderwagen werden zuerst an Bord gelassen. Die Abfahrtszeiten können sich bei Hochwasser oder starkem Wind kurzfristig ändern.</p>
+      </div>
+    </div>
+
+    <div id="case-ar" lang="ar" dir="rtl">
+      <button class="button" type="button" popovertarget="pier-ar" popovertargetaction="show" id="open-ar">أين الرصيف رقم ٢؟</button>
+      <div class="card card-content pier-help" id="pier-ar" popover>
+        <button class="delete" type="button" popovertarget="pier-ar" popovertargetaction="hide" aria-label="إغلاق" id="close-ar"><span aria-hidden="true">×</span></button>
+        <p>يقع الرصيف رقم ٢ بعد قاعة التذاكر على اليسار، ويمر المدخل الخالي من الدرجات عبر البوابة ب.</p>
+      </div>
+    </div>
+
+    <div id="case-dialog">
+      <button class="button" type="button" popovertarget="pier-dialog" popovertargetaction="show" id="open-dialog">Pier details</button>
+      <dialog class="card card-content pier-help" id="pier-dialog" popover aria-labelledby="pier-dialog-title">
+        <button class="delete" type="button" popovertarget="pier-dialog" popovertargetaction="hide" aria-label="Close" id="close-dialog"><span aria-hidden="true">×</span></button>
+        <p><strong id="pier-dialog-title">Pier 2</strong> is past the ticket hall, on the left.</p>
+      </dialog>
+    </div>
+
+    <p><label><input type="checkbox" id="remind"> Remind me before departure</label></p>
+    <p><a href="#before" id="after">Back to the start</a></p>
+    <div style="block-size: 150vh" aria-hidden="true"></div>
+  </main>
+</body>
+</html>
