@@ -162,8 +162,8 @@ const state = page => page.evaluate(() => {
 })
 
 // Arrow keys on the focused element until the region reaches the end or the start, or stops moving. Playwright sends
-// no key repeat. WebKit scrolls for as long as a key is down, so there the key is held. Chromium and Firefox scroll a
-// step per press, so they take bursts of five presses, as a repeating key would send them.
+// no key repeat. WebKit scrolls for as long as a key is down, so there the key is held in short presses. Chromium and
+// Firefox scroll a step per press, so they take bursts of five presses, as a repeating key would send them.
 async function arrow(page, browserName, key, towardsEnd) {
   const read = async () => Math.abs((await state(page)).left)
   const { range } = await state(page)
@@ -181,17 +181,19 @@ async function arrow(page, browserName, key, towardsEnd) {
   }
   let best = await read(), presses = 0
   if (browserName === 'webkit') {
-    await page.keyboard.down(key)
-    try {
-      for (let idle = 0, i = 0; !arrived(best) && idle < 8 && i < 400; i++) {
-        await page.waitForTimeout(50)
-        const now = await read()
-        const better = towardsEnd ? now > best + 0.5 : now < best - 0.5
-        idle = better ? 0 : idle + 1
-        if (better) best = now
-      }
-    } finally { await page.keyboard.up(key) }
-    presses = 1
+    // Holds released before the edge, each followed by a reading. A key held across a reading that a busy machine
+    // delayed left WebKit resting 28 to 34px past the end of its range, steady for four seconds. WebKit moves about a
+    // pixel per millisecond held, so a hold stops about 120px short, and near the edge each hold is one 40px step.
+    for (let idle = 0, i = 0; !arrived(best) && idle < 3 && i < 200; i++) {
+      await page.keyboard.down(key)
+      await page.waitForTimeout(Math.max(60, (towardsEnd ? range - best : best) - 120))
+      await page.keyboard.up(key)
+      const now = await steady()
+      const better = towardsEnd ? now > best + 0.5 : now < best - 0.5
+      idle = better ? 0 : idle + 1
+      if (better) best = now
+      presses++
+    }
   } else {
     for (let still = 0; !arrived(best) && still < 2 && presses < 400;) {
       for (let i = 0; i < 5; i++) await page.keyboard.press(key)
