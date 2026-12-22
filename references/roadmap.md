@@ -76,6 +76,6 @@ What the review's evidence does not cover. The [notes](implementations.md#access
 
 ## Release preparation
 
-- [ ] **Distribution and agent skill.** Decide where to publish versioned files and whether to support upgrades. First [test the local handoff](../research/review/distribution.md) and protect edited copies without a version. Replace the download placeholder in the [consumer skill](../skill/alma/SKILL.md) and test it in a separate project.
+- [ ] **Distribution and agent skill.** Decide where to publish versioned files and whether to support upgrades. The [consumer skill](../skill/alma/SKILL.md) keeps edited copies and adds Allo only on request. [Test the local handoff](../research/review/distribution.md) with and without Allo in a separate project, and name the download location in the skill once it is chosen.
 - [ ] **Release checks.** Review the complete guide, compare against Bulma, recheck the [compatibility warnings](implementations.md#browser-support) against the release targets and measure the minified core against the provisional 50 KB budget before compression.
 - [ ] **Maintenance.** Revisit the [original maintenance goals](../research/review/exploration.md#maintenance-goals), including repository hosting, a second maintainer, private issue reporting and a provider for automated checks.

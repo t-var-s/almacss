@@ -1354,6 +1354,27 @@ expectations:
       unreleased as a new version. With all four Alma files present the agent leaves the
       pages' links and boilerplate as they are.
 
+  - id: skill-allo-opt-in
+    title: The skill adds Allo only on request and keeps its package whole
+    grounded_in: [implementations.md#agent-skill, implementations.md#allo-font-delivery]
+    status: ready
+    expectation: >-
+      Ordinary setup adds no Allo files or font links and leaves the pages of a
+      complete copy as they are. When the author asks for Allo, an agent following
+      the skill copies AlloVariableFriendly.woff2, Allo-Oblique.woff2,
+      Allo-BoldOblique.woff2, allo.css and OFL.txt together in an allo folder beside
+      alma.css. It keeps an existing allo folder byte for byte. If that folder is
+      incomplete it adds no links, reports the missing files and fills them only from
+      a supplied source whose fonts and OFL.txt match the present files byte for
+      byte, keeping an edited allo.css. Otherwise it asks for a complete folder. On
+      the pages the author names and on the project's styleguide, each ends with one
+      link to that copy's allo.css, by a path relative to the page, directly after
+      alma.css. Duplicate or misplaced links to the same stylesheet are removed and
+      other links are untouched. It inlines nothing, loads nothing from another site,
+      copies nothing into alma.css, adds or removes no faces and leaves an existing
+      VERSION and other licences intact. Its check expects only the faces a page
+      uses, not all three.
+
   - id: skill-framework-first
     title: The skill sends agents through the styleguide
     grounded_in: [specifications.md#building-your-own-alma-with-an-agent]

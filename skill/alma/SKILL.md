@@ -1,6 +1,6 @@
 ---
 name: alma
-description: Customise and extend the Alma CSS framework inside a website project. Use when a project uses Alma, or the author wants to start one with it, and asks to change how pages look, add a component or variant, or set up Alma's styleguide. Not for developing Alma itself in its own repository.
+description: Customise and extend the Alma CSS framework inside a website project. Use when a project uses Alma, or the author wants to start one with it, and asks to change how pages look, add a component or variant, set up Alma's styleguide or add its optional Allo font. Not for developing Alma itself in its own repository.
 license: MIT
 metadata:
   alma-version: unreleased
@@ -10,7 +10,7 @@ metadata:
 
 ## Check your role first
 
-This skill is for projects that use Alma. If you are working in the Alma repository itself, stop following this skill and work from that repository's README.md instead. Look at the project root, the top of the repository or folder holding the project, even when you start in a subdirectory. It is the Alma repository when the root holds skill/alma/SKILL.md, the source of this skill, together with the development files references/specifications.md and references/development.md, which never ship. A project holding only the portable files, alma.css, styleguide.html, LICENSE and skill/alma/SKILL.md, uses Alma, so continue. If you are unsure, ask the author before changing anything.
+This skill is for projects that use Alma. If you are working in the Alma repository itself, stop following this skill and work from that repository's README.md instead. Look at the project root, the top of the repository or folder holding the project, even when you start in a subdirectory. It is the Alma repository when the root holds skill/alma/SKILL.md, the source of this skill, together with the development files references/specifications.md and references/development.md, which never ship. A project holding only the portable files, alma.css, styleguide.html, LICENSE and skill/alma/SKILL.md, with or without an allo folder, uses Alma, so continue. If you are unsure, ask the author before changing anything.
 
 ## What Alma is
 
@@ -32,6 +32,31 @@ Keep alma.css, styleguide.html, Alma's LICENSE and VERSION together. The MIT not
 5. Link alma.css from the site's pages only once the file is present. Leave pages that already link it as they are. Make each new page a standalone HTML document with a doctype, a language, UTF-8, a viewport meta element, a title and a relative link to alma.css. Without the doctype a browser falls back to quirks mode, and without the viewport line a phone lays the page out at desktop width. Check that styleguide.html renders.
 6. Give each new page a page region. Put class="page" on the body, or on the main element when the body holds something else, so the content stays off the edge of the window. Without it a page starts at the very edge and a focus indicator is cut there. If an existing page lacks a region, suggest adding one.
 
+## Add Allo only when asked
+
+Ordinary setup adds no font files or links. Alma names Allo first and falls back to the system font.
+
+1. Copy the supplied allo folder beside alma.css, or take it from the source recorded in VERSION. Keep allo.css, AlloVariableFriendly.woff2, Allo-Oblique.woff2, Allo-BoldOblique.woff2 and OFL.txt together. Ask for the package if neither source is available. Preserve existing licences and VERSION.
+2. Keep any existing allo files byte for byte, including local edits. Report missing files and leave pages alone until the package is complete. Fill gaps only if the fonts and OFL.txt already present match the supplied source byte for byte. If the origin is uncertain or the files disagree, ask for a matching package.
+3. On the requested pages and the project’s styleguide, link the local allo.css once, immediately after alma.css. Resolve URLs relative to each document. Move or deduplicate links to that same stylesheet as needed and leave other links alone. These examples assume an alma folder at the site root.
+
+   ```html
+   <!-- index.html -->
+   <link rel="stylesheet" href="alma/alma.css">
+   <link rel="stylesheet" href="alma/allo/allo.css">
+
+   <!-- alma/styleguide.html -->
+   <link rel="stylesheet" href="alma.css">
+   <link rel="stylesheet" href="allo/allo.css">
+
+   <!-- blog/2026/post.html -->
+   <link rel="stylesheet" href="../../alma/alma.css">
+   <link rel="stylesheet" href="../../alma/allo/allo.css">
+   ```
+
+4. Keep @font-face rules and fonts out of the core and the HTML. Use only the bundled faces. The browser uses the regular italic at 500 and the bold italic at 650.
+5. Report the source and include it if creating VERSION. Check that the page and guide load only the faces they use, locally. To exercise all three, try upright text, em and strong em together in a disposable page outside the project.
+
 ## Decide how to make a change
 
 Go down this list and stop at the first step that covers the request.
@@ -46,7 +71,7 @@ Go down this list and stop at the first step that covers the request.
 2. **Propose it first.** Before writing CSS, tell the author in a sentence or two what you will add or change, what it will be called and what else it may affect.
 3. **Write the HTML first.** Add or update the example in styleguide.html, covering its variants and states. Put the markup once inside .example > .preview. The guide displays the source automatically. A recipe that needs author CSS keeps it in a style element in the head with a data-recipe name that its example also carries, and the guide lists it below the HTML.
 4. **Start in one browser.** Open the complete styleguide through Playwright in whichever of Chromium, Firefox or WebKit you prefer. Inspect the example with the current stylesheet to establish a baseline.
-5. **Iterate in memory.** Read the project's alma.css as text. In the open page, replace its link in place with a style element containing the full stylesheet. Edit that source string and update the same element’s textContent for each trial, preserving Alma’s layers and rule order. Appending unlayered overrides would give the trial rules unintended priority. Check the result in both colour schemes, including affected states and neighbouring examples.
+5. **Iterate in memory.** Read the project's alma.css as text. In the open page, replace its link in place with a style element containing the full stylesheet. Preserve any existing link to allo/allo.css. Edit that source string and update the same element’s textContent for each trial, preserving Alma’s layers and rule order. Appending unlayered overrides would give the trial rules unintended priority. Check the result in both colour schemes, including affected states and neighbouring examples.
 6. **Verify the saved CSS.** Save the chosen source text to alma.css. Reload the guide without injection and confirm that the linked file reproduces the result. Check the saved guide in the other two engines. If a browser needs a fix, repeat the checks with the revised file.
 7. **Ask for a review of the whole styleguide.** Point out any effects on other components and any browser checks you could not run.
 8. **Only then apply it** to the page that prompted it.
@@ -97,4 +122,4 @@ When you find existing page-level overrides of Alma in the project, suggest fold
 
 ## Updating Alma
 
-Alma has no releases yet, so updating a project's Alma is not supported. If the author asks, explain this and leave their copy unchanged.
+Alma has no releases yet, so updating a project's Alma is not supported. This includes replacing its allo folder with another Allo release. If the author asks, explain this and leave their copy unchanged.
