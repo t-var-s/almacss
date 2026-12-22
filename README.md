@@ -37,6 +37,8 @@ Alma names the Allo typeface first and falls back to the system font, so a page 
 
 The folder holds Allo’s variable roman with regular and bold italics, 549 KB in all. A browser downloads only the faces a page uses, 385 KB for upright text and 461 KB with regular italics. Text shows in the fallback font until Allo arrives.
 
+For a pressed toggle button or a current link styled as a button, add an empty span with class="button-mark" and aria-hidden="true" as a direct child. Keep the span in both states. Your server or script sets aria-pressed on the button or aria-current on the link. See [pressed and current](styleguide.html#button-states).
+
 Inside a page, use a stack to space items vertically, a cluster to wrap a row of controls and a container to centre a narrower block. Try the [live gap control](styleguide.html#composition) to change the space between items while keeping card padding intact.
 
 For collections, put the items directly inside a div with class="grid". Try the [auto-fitting grid](styleguide.html#grid) to see how many columns fit at different widths. Set --alma-column-min on the grid to change the preferred minimum of 14rem. A lone card fills the row. When a search or filter should keep results the same width, copy the [filtered results recipe](styleguide.html#grid-filtered).

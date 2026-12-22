@@ -10,7 +10,7 @@ The [December CSS review](../research/review/css-review.md) is complete. The spe
 ## First release priorities
 
 1. Prepare the [consumer skill](#release-preparation), including the optional [Allo package](implementations.md#allo-font-delivery). Test a local copy in a separate project while publication and upgrade policy are open.
-2. Account for the remaining [elements](#element-coverage) using the [inventory](../research/review/element-inventory.md). Establish [pressed and current states](#native-interactions-and-states) with a real control. Start native interactions with the support already measured in the disclosure study.
+2. Account for the remaining [elements](#element-coverage) using the [inventory](../research/review/element-inventory.md). Start native interactions with the support already measured in the disclosure study.
 3. Verify the proposed release contents, accessibility, browser floors, size and licences. Record remaining owner decisions before distribution.
 
 These are priorities for investigation and implementation. They do not commit every experiment or interaction to the first release.
@@ -22,7 +22,7 @@ These are priorities for investigation and implementation. They do not commit ev
 - [ ] **Coverage close to Bulma's.** The [agreed scope](../research/review/css-review.md#scope-of-the-bulma-comparison) is Bulma's elements folder. The [notes](implementations.md#element-coverage) hold the mapping and [element-coverage](tests.yaml) the expectation. Each missing element needs a place in a step, or a recorded reason to leave it out.
   - **Missing.** box, delete, icon, loader, notification and progress. The specification asks for close buttons under interactions too, so delete serves both scopes.
   - **Partly covered.** image. The reset keeps an image inside its container. Bulma's fixed sizes and ratios have no equivalent.
-  - **To watch.** The [size budget](tests.yaml) is 50 KB minified. With tags, the core measured 11.4 KB before compression, keeping both licence notices. The specification leaves out Bulma's helper classes and asks Alma not to generate every combination of colour, spacing and breakpoint.
+  - **To watch.** The [size budget](tests.yaml) is 50 KB minified. With tags and the state line, the core measured 11.8 KB before compression, keeping both licence notices. The specification leaves out Bulma's helper classes and asks Alma not to generate every combination of colour, spacing and breakpoint.
 
 ### Native interactions and states
 
@@ -30,7 +30,6 @@ These are priorities for investigation and implementation. They do not commit ev
   - **Tested in isolation.** The [disclosure trial](../research/interactions/disclosure.md) covered a modal, popovers and an accordion without Alma. Repeat it in the styleguide with scripting disabled. Check focus, scrolling, touch and assistive technology.
   - **Layout interactions.** The [support map](../research/interactions/native-coverage.md) rules out depending on generated scroll controls or grid lanes. Test scroll snap with ordinary links for the carousel. Verify reading order before proposing a masonry fallback.
   - **To decide when scheduling.** Names where Bulma has none, for the accordion, the carousel and the masonry layout. Whether the modal and the popover take Bulma's modal and dropdown names when their markup and behaviour differ.
-- [ ] **A pressed and a current state.** The owner chose a [short line](../research/accessibility/state-line.md) inside a pressed button or a current link styled as a button. Preserve zero specificity and distinguish the line from focus in forced colours. Leave plain links, submit inputs, mixed states and static tags alone.
 
 ### Layout and colour defaults
 
@@ -51,7 +50,7 @@ Resume this list in a separate guide thread. Start from the current main branch 
 
 - [ ] **Keyboard focus without scripting.** The [field checks](implementations.md#the-guides-own-chrome) cover empty fields and editing. Returning to a filled textarea can still clip the box around the visible caret. Check both directions around the navigation change. Firefox can leave buttons, the disclosure summary and the Editions region partly hidden even when they fit. In WebKit, Tab cut four buttons by up to 16px at 816 by 390px with doubled text. Increasing bottom scroll padding to min(6em, 30vh) took clipped stops in reverse from one to 18 there. A region taller than the available space needs its start in view.
 - [ ] **The intro's title beside the chapter headings.** With a 200% root and the sidebar, at 817px, the title fits on one line beside the illustration at 45.6px, below the 60px chapter headings. Also replace the intro heading with “Guia de estilos” or “Gestaltungsrichtlinien” at 320px and check the text against the illustration, even when the page itself does not overflow. Compare a separate row for the illustration with keeping the English title on one line.
-- [ ] **A current chapter that survives forced colours.** The navigation's current link differs only by weight there. After the framework state is settled, try it on the chapter links. Verify the current link remains distinct from keyboard focus in forced colours.
+- [ ] **A current chapter that survives forced colours.** The navigation's current link differs only by weight there. Try a cue based on the [state line](implementations.md#pressed-and-current) without styling the chapter links as buttons. Verify the current link remains distinct from keyboard focus in forced colours.
 
 ## Open experiments
 

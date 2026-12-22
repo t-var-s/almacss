@@ -525,6 +525,25 @@
             </div>
           </div>
         </div>
+        <h3 id="button-states">Pressed and current</h3>
+        <p class="note prose">Add an empty <code>button-mark</code> span directly inside a toggle button or a link styled as a button. It draws a line when <code>aria-pressed="true"</code> or the link is current. Keep the mark and the label the same in every state. Use <code>aria-current="page"</code> for a page or <code>aria-current="location"</code> for a section. Your server or your own script sets the attribute, so these filters do not toggle here.</p>
+        <div class="example">
+          <div class="preview">
+            <div class="buttons" role="group" aria-label="Filters">
+              <button class="button" type="button" aria-pressed="true">Open<span class="button-mark" aria-hidden="true"></span></button>
+              <button class="button" type="button" aria-pressed="false">Assigned to me<span class="button-mark" aria-hidden="true"></span></button>
+            </div>
+          </div>
+        </div>
+        <div class="example">
+          <div class="preview">
+            <nav class="buttons" aria-label="Components">
+              <a class="button" href="#buttons" aria-current="location">Buttons<span class="button-mark" aria-hidden="true"></span></a>
+              <a class="button" href="#inputs">Inputs<span class="button-mark" aria-hidden="true"></span></a>
+              <a class="button" href="#cards">Cards<span class="button-mark" aria-hidden="true"></span></a>
+            </nav>
+          </div>
+        </div>
         <p class="note prose">A label stays on one line while it has room. In a narrow space it wraps and the button grows, so no word is cut off. A link wraps the same way.</p>
         <div class="example">
           <div class="preview">

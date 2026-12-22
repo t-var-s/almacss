@@ -622,10 +622,12 @@ expectations:
 
   - id: button-state-line
     title: A short line marks a pressed button or a current link styled as a button
-    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#controls]
-    status: provisional
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#pressed-and-current]
+    status: ready
     expectation: >-
-      A button with aria-pressed="true" and a current link styled as a button show a short line inside the control. The line is distinct from keyboard focus in both schemes and in forced colours. Changing the state leaves the control’s dimensions and surrounding layout unchanged. Plain links, submit inputs, static tags, mixed and false states and an empty current value show no line.
+      A button with aria-pressed="true" and a link styled as a button with a non-empty aria-current other than false each show a short line inside the control, near its block end, when they hold an empty button-mark as a direct child. Attribute values match in any case, and an unrecognised aria-current value counts as current. The line takes the label's colour at rest, on hover and while active, in both schemes and with custom colours, and it survives forced colours. It stays inside the border while the focus outline stays outside it, and a pointer on it still reaches the control. Changing the state leaves the control's dimensions, its accessible name and the place of an author's positioned child unchanged, including with the author's own padding. The line follows a wrapped label, an icon, right-to-left text and vertical writing. Plain links, submit inputs, static labels, mixed, false, empty and absent states, a mark that is not a direct child and controls without a mark show no line, and a control without a mark keeps its usual positioning. Every rule keeps zero specificity, so one author class can restyle the line.
+    threshold: >-
+      At least 3:1 between the line and the fill beside it. The line is 2px thick at the small and regular sizes and 3px at large.
 
   - id: interactions-without-script
     title: Interactive elements work without JavaScript

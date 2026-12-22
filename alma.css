@@ -229,6 +229,20 @@
     box-shadow: none;
   }
 
+  /* A pressed button or a current link styled as a button draws a short line inside when it holds the
+     empty mark. A marked control is the containing block in every state, so an author's positioned child
+     stays put when the state changes. Without :has() the mark stays hidden. */
+  :where(.button-mark) { display: none }
+  :where(:is(button, a).button:has(> .button-mark)) { position: relative }
+  :where(:is(button.button[aria-pressed="true" i], a.button[aria-current]:not([aria-current=""], [aria-current="false" i])):has(> .button-mark) > .button-mark) {
+    display: block;
+    position: absolute;
+    inset-inline: 0.75em;
+    inset-block-end: 0.1875em;
+    border-block-end: clamp(2px, 0.125em, 4px) solid currentColor;
+    pointer-events: none;
+  }
+
   :where(.card) {
     max-inline-size: 100%;
     border-radius: calc(2 * var(--alma-radius));
