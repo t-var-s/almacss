@@ -202,6 +202,28 @@ expectations:
       author or a reader sets with a plain rule replaces both distances.
     threshold: 1em between paragraphs, where ordinary blocks take 1.5rem.
 
+  - id: prose-lists-quotations-figures
+    title: Lists, quotations and figures in a prose group share its rhythm and its edge
+    grounded_in: [specifications.md#using-and-customising-alma, implementations.md#text-group]
+    status: ready
+    expectation: >-
+      Inside a group with the prose class, at any depth and inside a card, a
+      list, a quotation or a figure is one block's space from what follows it
+      and the last one has no margin after it. Paragraphs keep their own
+      spacing. A figure, its picture, its caption and a quotation start on the
+      text's edge, and a picture can take the text's width. A quotation is
+      marked by a thin rule in its text colour on its start edge, which stays
+      in forced colours. List markers sit inside the first line. Wrapped lines
+      start under the marker. Years and Roman numerals through XXXVIII fit
+      in a card on a 320px page with doubled text in either direction.
+      A list inside an item steps in from it. Type, start, reversed,
+      value and nested bullet styles stay the browser's. A layout inside the
+      group still owns its gap, and an author's plain rule or inline style
+      wins. Outside a group these elements keep the browser's spacing.
+    threshold: >-
+      --alma-space after each but the last, a 2px rule with 1em of padding,
+      no start padding on a top-level list and 1.25em for a nested one.
+
   - id: layout-gap
     title: Layout spacing is independent of card padding and ordinary block spacing
     grounded_in: [specifications.md#layout, implementations.md#spacing-and-composition, implementations.md#local-settings]

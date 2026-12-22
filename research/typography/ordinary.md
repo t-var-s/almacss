@@ -2,6 +2,8 @@
 
 Study of the [stylesheet at fb39752](ordinary-base.css) before the decision on ordinary HTML.
 
+**Decision, 22 December 2026.** The owner chose the Alma candidate's rhythm, edges and thin rule only inside a prose group, with inside markers and 1.25em for a nested list. This differs from the options recommended below, which applied the rhythm to plain HTML and kept outside markers with a bounded gutter. The [text group notes](../../references/implementations.md#text-group) describe what shipped. The measurements below are unchanged and still load the stylesheet at fb39752.
+
 The prototype left these elements to the browser. This study compares the browser's defaults, a treatment based on [Bulma's content rules](https://github.com/jgthms/bulma/blob/c5cd04baf0258cfcc77b4e8610488a0d439effa2/sass/elements/content.scss) and a candidate using Alma's paragraph spacing. A separate trial varies the list indent. Every candidate is added to Alma's base layer in memory. None requires a new class, custom property or script.
 
 ## Rhythm and edges

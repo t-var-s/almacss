@@ -64,7 +64,7 @@ What the region costs, and what an author does instead.
 - **A float on a direct child does nothing.** Inside a child it works as usual, so wrap floated or imported content in one element.
 - **A picture reaches both edges only up to its own width.** A 1600px image as a full child of a 3440px region is 1600px wide at the start edge. How far a picture stretches and how tall it may grow stay with the author. In the page study a figure at both edges was 225px tall at 1440px and 538px at 3440px. The [recipe below](#a-picture-with-a-height-limit) shows one way to fill the width and stop growing taller.
 - **No limit protects a single result.** A collection filtered down to one card still grows to its line: 1152 by 874px inside the 72rem limit at 1440px. Keeping a lone result small is the collection's choice, through a limit of its own or tracks that stay empty. The [Grid chapter's recipe](#filtered-results-that-keep-their-width) shows the second.
-- **A figure or a quotation on the content lines keeps the browser's margins,** and starts 40px in from the shared edge. This is the same gap in ordinary HTML that [element coverage](#element-coverage) records.
+- **A figure or a quotation on the content lines keeps the browser's margins,** and starts 40px in from the shared edge. Inside a [prose group](#text-group) it starts on the text's edge instead.
 - **The region has no block inset.** It keeps the inline edges clear. A link on the first line of a region at the very top of the window loses 3 to 5px of its 6px indicator there. For a page that starts with a link, [the recipe](#room-above-a-first-link) shows how to leave an em above it.
 - **One inset per region.** A full child adds none. A second page region inside a child adds its own.
 
@@ -115,7 +115,16 @@ A long word breaks through the [rule for all text](#long-words), so the group ne
 - **Anywhere in the group.** A paragraph inside a quotation or a card in the group follows the same rule.
 - **A layout's gap still wins.** The rule sits before the layout rules in the same layer. Direct children of a stack give up their block margins as before, in a stack inside the group and in a group that is also a stack.
 - **An override still works.** The selector has no specificity, so a plain rule on paragraphs from an author or a reader's stylesheet replaces it. With 2em after each paragraph the two measured 32px apart.
-- **Not covered.** A hidden paragraph still counts as the next one, so the paragraph before it takes 1em whatever follows. Lists, quotations and figures have no rhythm of their own yet.
+- **Not covered.** A hidden paragraph still counts as the next one, so the paragraph before it takes 1em whatever follows.
+
+**[Lists, quotations and figures](../styleguide.html#html-prose).** The [ordinary HTML study](../research/typography/ordinary.md) compared browser spacing, Bulma and Alma. The owner chose to apply the following rules only inside prose. Outside it the browser keeps its defaults.
+
+- **Spacing.** Each list, quotation and figure has --alma-space after it unless it comes last. A layout still controls its own gap. These rules have zero specificity and come before the layout rules.
+- **Edges.** Figures and quotations lose their inline margins. At 320px this gave a picture 80px more room. A quotation has a 2px rule in currentColor at its start and 1em between the rule and the text. A figure caption can credit the source outside the quotation.
+- **Lists.** Markers sit inside the first line. Wrapped lines start under the marker. A block as the first child puts the marker on a line of its own. Top-level lists have no start padding. A list directly inside an item steps in by 1.25em. The browser handles numbering, reversed lists and nested bullets.
+- **Long markers.** In a card on a 320px page with a 32px root, years and XXXVIII. fit, though the first word can move to the next line. An unusually long number can exceed the whole line. With type I and start 3888, Firefox and WebKit scrolled the page by 46px. Chromium wrapped the marker. Setting white-space to normal on ::marker let all three wrap it in this trial. The [compatibility check](development.md#checking-browser-support) flags that selector, so authors with long Roman numerals should check their narrowest layout.
+
+The [page checks](../tests/page.spec.cjs) cover English and Arabic, both writing directions, doubled text, nested lists, custom spacing, author overrides, cards and stacks, forced colours where emulated, and a comparison with plain HTML outside the group.
 
 ## Spacing and composition
 
@@ -341,7 +350,7 @@ The body sets overflow-wrap to break-word, which every element inherits. A word 
 The [specification](specifications.md#first-version) asks for element coverage close to Bulma's. For now that means [Bulma's elements](https://github.com/jgthms/bulma/tree/c5cd04baf0258cfcc77b4e8610488a0d439effa2/sass/elements) at the commit in the [upstream record](../UPSTREAMS.yaml). Its other form controls, components and layouts are outside this scope, except where the specification asks for them by another route, as it does for [interactions without JavaScript](#interactions-without-javascript). Close does not mean identical. An element counts as covered when Alma offers the same thing under Bulma's class name, or styles the plain HTML that the class exists to style in Bulma.
 
 - **Covered by a class.** button.
-- **Covered on plain HTML.** Bulma resets every element and restores typography through title, block and content. Alma styles headings, paragraph spacing, links and code without a class, so it needs none of the three. Lists, quotations and figures have no rule yet. The text group, prose, sets a reading measure and brings paragraphs closer. It is not Bulma's content.
+- **Covered on plain HTML.** Bulma resets every element and restores typography through title, block and content. Alma styles headings, paragraph spacing, links and code without a class, so it needs none of the three. The text group, prose, sets a reading measure, brings paragraphs closer and gives lists, quotations and figures their rhythm and edges. It is the nearest thing to Bulma's content, without its centred figures or its list indent.
 - **Partly covered.** image. The reset keeps an image inside its container. Bulma's fixed sizes and ratios have no equivalent.
 - **Missing.** box, delete, icon, loader, notification, progress, table and tag. A table brings Bulma's table-container with it, for the [scrolling region](#long-words) the guide writes by hand today.
 

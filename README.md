@@ -14,7 +14,7 @@ To use the prototype in a project, copy [alma.css](alma.css) and the styleguide 
 </body>
 ```
 
-The page class leaves space at both sides of the window and limits content to 72rem. If your page starts with a link, [leave 1em above it](styleguide.html#page-first-link) for the focus outline. The [page chapter](styleguide.html#page) shows how one part of a page can use more room or reach both edges, and how a prose group keeps text to a comfortable line.
+The page class leaves space at both sides of the window and limits content to 72rem. If your page starts with a link, [leave 1em above it](styleguide.html#page-first-link) for the focus outline. The [page chapter](styleguide.html#page) shows how one part of a page can use more room or reach both edges, and how a prose group keeps text to a comfortable line. In [a prose group](styleguide.html#html-prose), list markers sit inside the first line and figures and quotations align with the text.
 
 Set --alma-color on a component or section to change its colour. The [property reference](styleguide.html#properties) lists the available custom properties. The [draft specification](references/specifications.md) describes the longer-term goals.
 

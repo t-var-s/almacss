@@ -282,3 +282,167 @@ test('the guide’s page example shows the three widths and the measure', async 
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   }
 })
+
+// Lists, quotations and figures in a prose group, in English and Arabic.
+const passages = {
+  en: { step: 'Board the ferry at Cais do Sodré and keep your ticket until you leave the terminal at Cacilhas.', short: 'A single ticket covers one crossing.',
+    quote: 'From the upper deck you can see the first patch of light move along the river wall.', who: '— Ana Ferreira, ferry pilot', caption: 'Cacilhas to Lisbon, three studies in ochre and green.' },
+  ar: { step: 'اصعد إلى العبّارة في كايس دو سودري واحتفظ بتذكرتك حتى تغادر المحطة في كاسيلهاش.', short: 'امشِ إلى المرسم على طول جدار النهر.',
+    quote: 'من السطح العلوي ترى أول بقعة ضوء تتحرك على طول جدار النهر.', who: '— آنا فيريرا، قبطانة عبّارة', caption: 'من كاسيلهاش إلى لشبونة، ثلاث دراسات بالمغرة والأخضر.' },
+}
+const openIn = (page, lang, body, root = 16) => page.setContent(`<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" style="font-size: ${root}px">
+  <meta name="viewport" content="width=device-width"><link rel="stylesheet" href="alma.css">
+  <style>.steps { padding-inline-start: 3em; list-style-position: outside }</style>${body}`)
+// Distance of an element's start, or of its first line of text, from the start of the reference element, in either direction.
+const starts = (page, reference) => page.evaluate(reference => {
+  const rtl = getComputedStyle(document.documentElement).direction === 'rtl'
+  const line = document.getElementById(reference).getBoundingClientRect()
+  const from = box => +(rtl ? line.right - box.right : box.left - line.left).toFixed(1) || 0
+  const found = { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, content: line.width }
+  for (const el of document.querySelectorAll('[id]')) {
+    const range = document.createRange()
+    range.selectNodeContents(el.firstChild?.nodeType === 3 ? el.firstChild : el)
+    const lines = [...range.getClientRects()].filter(r => r.width)
+    const box = el.getBoundingClientRect(), style = getComputedStyle(el)
+    found[el.id] = { start: from(box), text: lines.length ? from(lines[0]) : null, second: lines.length > 1 ? from(lines.at(-1)) : null,
+      top: box.top, bottom: box.bottom, width: box.width, after: parseFloat(style.marginBlockEnd), position: style.listStylePosition,
+      rule: [style.borderInlineStartWidth, style.borderInlineStartStyle, style.borderInlineStartColor === style.color] }
+  }
+  return found
+}, reference)
+
+test('lists, quotations and figures in a prose group share its rhythm and start on its edge', async ({ page }) => {
+  const picture = '<img id="picture" alt="" width="1600" height="400" src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 8 2\'/%3E">'
+  for (const [width, root, lang] of [[1280, 16, 'en'], [1280, 16, 'ar'], [320, 32, 'en'], [320, 32, 'ar']]) {
+    const t = passages[lang]
+    await page.setViewportSize({ width, height: 800 })
+    await openIn(page, lang, `<body class="page">
+      <div class="prose" id="prose">
+        <p id="intro">${t.quote}</p>
+        <ol id="steps"><li id="step">${t.step}<ul><li id="sub-item">${t.short}</li></ul></li><li>${t.short}</li></ol>
+        <p id="p1">${t.quote}</p><p id="p2">${t.quote}</p>
+        <figure id="quote-figure"><blockquote id="quote"><p id="q1">${t.quote}</p><p id="q2">${t.quote}</p></blockquote><figcaption id="who">${t.who}</figcaption></figure>
+        <p id="after-quote">${t.quote}</p>
+        <figure id="figure">${picture}<figcaption id="caption">${t.caption}</figcaption></figure>
+        <p id="after-figure">${t.quote}</p>
+        <article class="card card-content" id="card"><blockquote id="card-quote"><p>${t.quote}</p></blockquote><ul id="card-list"><li id="card-item">${t.short}</li></ul></article>
+        <div class="stack" id="stack"><ul id="stack-list"><li>${t.short}</li></ul><figure id="stack-figure"><figcaption>${t.caption}</figcaption></figure></div>
+        <ol class="steps" id="override"><li id="override-item">${t.short}</li></ol>
+        <blockquote id="last" style="border-inline-start-width: 6px"><p>${t.quote}</p></blockquote>
+      </div>
+      <figure id="plain-figure"><blockquote id="plain-quote"><p>${t.quote}</p></blockquote></figure>
+      <ul id="plain-list"><li id="plain-item">${t.short}</li></ul>
+    </body>`, root)
+    const f = await starts(page, 'intro')
+    const label = JSON.stringify([width, root, lang]) + ' '
+    const space = 1.5 * root
+    const gap = (a, b) => f[b].top - f[a].bottom
+    expect(f.overflow, label).toBe(0)
+    // One block's space before and after each, and the paragraphs' own 1em between two paragraphs, here and in the quotation.
+    for (const [a, b] of [['intro', 'steps'], ['steps', 'p1'], ['p2', 'quote-figure'], ['quote', 'who'], ['quote-figure', 'after-quote'],
+      ['figure', 'after-figure'], ['card', 'stack'], ['stack-list', 'stack-figure']]) near(gap(a, b), space, label + a + ' to ' + b)
+    for (const [a, b] of [['p1', 'p2'], ['q1', 'q2']]) near(gap(a, b), root, label + a + ' to ' + b)
+    // The last one keeps no margin, and a stack's direct children take its gap alone.
+    expect(f.last.after, label).toBe(0)
+    near(f.prose.bottom, f.last.bottom, label + 'end of the group')
+    expect(f['stack-list'].after, label).toBe(0)
+    // Figures, quotations, captions and lists start on the text's edge, and a picture takes the text's width.
+    for (const id of ['quote-figure', 'quote', 'who', 'figure', 'caption', 'steps', 'step']) near(f[id].start, 0, label + id)
+    near(f.picture.width, f.content, label + 'picture')
+    // The quotation's text starts 1em and the rule in. The rule is 2px in the text's own colour.
+    near(f.q1.text, root + 2, label + 'quoted text')
+    expect(f.quote.rule, label).toEqual(['2px', 'solid', true])
+    // A marker inside the text: the first line starts after it and a wrapped line returns under it.
+    expect(f.step.position, label).toBe('inside')
+    expect(f.step.text, label).toBeGreaterThan(0.5 * root)
+    near(f.step.second, 0, label + 'wrapped line')
+    // A list inside an item starts 1.25em in from that item.
+    near(f['sub-item'].start - f.step.start, 1.25 * root, label + 'nested list')
+    // The same rules inside a card in the group.
+    const card = f['card-quote'].start
+    near(card - f.card.start, space, label + 'card')
+    near(f['card-item'].start, card, label + 'card list')
+    expect(f['card-quote'].rule, label).toEqual(['2px', 'solid', true])
+    // A plain rule and an inline style from the author still win.
+    expect(f['override-item'].position, label).toBe('outside')
+    near(f['override-item'].start, 3 * root, label + 'override')
+    expect(f.last.rule[0], label).toBe('6px')
+    await page.locator('#prose').evaluate(el => el.style.setProperty('--alma-space', '13px'))
+    const local = await starts(page, 'intro')
+    for (const id of ['steps', 'quote', 'figure']) near(local[id].after, 13, label + 'local spacing ' + id)
+    // Outside the group the browser's spacing stays.
+    near(f['plain-figure'].start, 40, label + 'plain figure')
+    near(f['plain-quote'].start, 80, label + 'plain quotation')
+    near(f['plain-item'].start, 40, label + 'plain list')
+    expect(f['plain-item'].position, label).toBe('outside')
+  }
+})
+
+test('markers in a prose group keep their numbering and stay inside a narrow card', async ({ page }) => {
+  const t = passages.en
+  const lists = p => `<ol type="I" start="38"><li id="${p}roman">${t.step}</li></ol>
+    <ol start="1998"><li id="${p}year">${t.step}</li><li>${t.short}</li></ol>
+    <ol reversed><li id="${p}r3">${t.short}</li><li>${t.short}</li><li>${t.short}</li></ol>
+    <ol start="98"><li id="${p}s98">${t.short}</li><li id="${p}v7" value="7">${t.short}</li><li>${t.short}</li></ol>
+    <ul><li id="${p}u1">${t.short}<ul><li id="${p}u2">${t.short}<ul><li id="${p}u3">TAGUS-EDITIONS-ARCHIVE-2026-WINTER-SERIES</li></ul></li></ul></li></ul>`
+  for (const lang of ['en', 'ar']) for (const [width, root] of [[320, 32], [1280, 16]]) {
+    await page.setViewportSize({ width, height: 800 })
+    await openIn(page, lang, `<body class="page">
+      <div class="prose"><article class="card card-content" id="card"><p id="edge">${t.short}</p>${lists('')}</article></div>
+      <article class="card card-content" id="reference">${lists('ref-')}</article></body>`, root)
+    const label = JSON.stringify([width, root, lang]) + ' '
+    const f = await starts(page, 'edge')
+    expect(f.overflow, label).toBe(0)
+    // The list and item boxes fit the card for these native marker styles.
+    const outside = await page.locator('#card').evaluate(card => {
+      const style = getComputedStyle(card), box = card.getBoundingClientRect()
+      const [start, end] = [box.left + parseFloat(style.paddingLeft), box.right - parseFloat(style.paddingRight)]
+      return [...card.querySelectorAll('*')].filter(el => { const b = el.getBoundingClientRect(); return b.left < start - 0.5 || b.right > end + 0.5 }).map(el => el.id || el.tagName)
+    })
+    expect(outside, label).toEqual([])
+    for (const id of ['roman', 'year', 'r3', 's98', 'u1']) { near(f[id].start, 0, label + id); expect(f[id].position, label + id).toBe('inside') }
+    for (const id of ['v7', 'u2', 'u3']) expect(f[id].position, label + id).toBe('inside')
+    near(f.u2.start - f.u1.start, 1.25 * root, label + 'level two')
+    near(f.u3.start - f.u2.start, 1.25 * root, label + 'level three')
+    // Type, start, reversed, value and the nested bullets are the browser's own: no generated markers or counters.
+    const numbering = await page.evaluate(() => [...document.querySelectorAll('#card :is(ol, ul, li)')].map((el, i) => {
+      const reference = document.querySelectorAll('#reference :is(ol, ul, li)')[i]
+      const read = el => { const s = getComputedStyle(el), m = getComputedStyle(el, '::marker')
+        return [el.tagName, s.display, s.listStyleType, s.counterReset, s.counterIncrement, s.counterSet, m.content, m.fontSize, m.color === s.color] }
+      return [read(el), read(reference)]
+    }))
+    for (const [inside, reference] of numbering) expect(inside, label).toEqual(reference)
+  }
+})
+
+test('a quotation in a prose group keeps its rule in forced colours', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'WebKit does not paint forced colours under emulation.')
+  await page.emulateMedia({ forcedColors: 'active' })
+  await openIn(page, 'en', `<body class="page"><div class="prose"><p id="edge">${passages.en.short}</p><blockquote id="quote"><p>${passages.en.quote}</p></blockquote></div></body>`)
+  const f = await starts(page, 'edge')
+  expect(f.quote.rule).toEqual(['2px', 'solid', true])
+})
+
+test('the guide’s prose example spaces its list and quotation and starts them on its edge', async ({ page }) => {
+  const example = page.locator('#html .example .prose')
+  await expect(example).toHaveCount(1)
+  for (const [width, root] of [[1280, 16], [320, 32]]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.evaluate(root => document.documentElement.style.fontSize = root + 'px', root)
+    const found = await example.evaluate(prose => {
+      const box = el => el.getBoundingClientRect()
+      const [p, ol, figure] = prose.children, quote = figure.querySelector('blockquote'), nested = ol.querySelector('ul > li')
+      return { list: box(ol).top - box(p).bottom, figure: box(figure).top - box(ol).bottom, starts: [ol, figure, quote].map(el => box(el).left - box(prose).left),
+        nested: box(nested).left - box(ol.firstElementChild).left, position: getComputedStyle(ol).listStylePosition, rule: getComputedStyle(quote).borderInlineStartWidth,
+        overflow: prose.closest('.preview').scrollWidth - prose.closest('.preview').clientWidth }
+    })
+    const label = JSON.stringify([width, root]) + ' '
+    near(found.list, 1.5 * root, label + 'list')
+    near(found.figure, 1.5 * root, label + 'figure')
+    for (const start of found.starts) near(start, 0, label + 'start')
+    near(found.nested, 1.25 * root, label + 'nested')
+    expect(found.position, label).toBe('inside')
+    expect(found.rule, label).toBe('2px')
+    expect(found.overflow, label).toBe(0)
+  }
+})

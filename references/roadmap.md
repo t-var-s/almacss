@@ -9,7 +9,7 @@ The [December CSS review](../research/review/css-review.md) is complete. The spe
 
 ## First release priorities
 
-1. Finish the agreed prose and table behaviour. Keep the examples copyable and verify them on a page using only Alma.
+1. Finish the agreed table behaviour. Keep the examples copyable and verify them on a page using only Alma.
 2. Prepare [optional Allo delivery and the consumer skill](#release-preparation). Test a local copy in a separate project while publication and upgrade policy are open.
 3. Account for the remaining [elements](#element-coverage), starting with tags. Establish [pressed and current states](#native-interactions-and-states) with a real control. Start native interactions with the support already measured in the disclosure study.
 4. Verify the proposed release contents, accessibility, browser floors, size and licences. Record remaining owner decisions before distribution.
@@ -23,11 +23,10 @@ These are priorities for investigation and implementation. They do not commit ev
 - [ ] **Coverage close to Bulma's.** The [agreed scope](../research/review/css-review.md#scope-of-the-bulma-comparison) is Bulma's elements folder. The [notes](implementations.md#element-coverage) hold the mapping and [element-coverage](tests.yaml) the expectation. Each missing element needs a place in a step, or a recorded reason to leave it out.
   - **Missing.** box, delete, icon, loader, notification, progress, table and tag. The specification already names tags under [layout](specifications.md#layout). It asks for close buttons under interactions too, so delete serves both scopes.
   - **Partly covered.** image. The reset keeps an image inside its container. Bulma's fixed sizes and ratios have no equivalent.
-  - **Lists, quotations and figures.** Alma styles headings, paragraph spacing, links and code on plain HTML and has no rule for these three. A figure or a quotation on a page's content lines keeps the browser's 40px inline margins and starts that far in from the shared edge. Neither has a rhythm of its own in a prose group. Decide the three together.
   - **To watch.** The [size budget](tests.yaml) is 50KB minified and the stylesheet is about 6KB today. The specification leaves out Bulma's helper classes and asks Alma not to generate every combination of colour, spacing and breakpoint.
-- [ ] **Table.** Add a table and a table-container. Decide [which of Bulma's modifiers to support](../research/table/appearance.md) (is-bordered, is-striped, is-narrow, is-hoverable and is-fullwidth). Test borders and stripes on the surfaces in the [accessibility study](../research/accessibility/access.md).
+- [ ] **Table.** Add table and table-container. The owner chose [horizontal rules, top-aligned cells and start-aligned captions and headings](../research/table/appearance.md), with is-bordered, is-narrow and is-fullwidth. Leave stripes and hover to authors.
   - Replace the inline overflow style in the [guide](../styleguide.html#html) with table-container and update the [notes](implementations.md#long-words). Keep the region's label and tabindex in the HTML.
-  - Decide how to handle a [button squeezed by a table cell or an automatic grid track](../research/table/table.md#squeezed-buttons). In a 220px table, [Save draft wrapped to four lines](implementations.md#controls) at 54 to 64px wide.
+  - Keep [table actions](../research/table/table.md#squeezed-buttons) on one line and allow more scrolling inside the region. Check long labels, keyboard access and focus in narrow cells. Keep ordinary button wrapping outside tables.
 
 ### Native interactions and states
 
