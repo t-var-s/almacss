@@ -98,8 +98,13 @@ function applyWidth() {
 
 let requested = width.valueAsNumber
 function sizeControls() {
-  const stage = studies[0].stage
-  size.max = width.max = Math.floor(stage.getBoundingClientRect().width - 2 * (1 + parseFloat(getComputedStyle(stage).paddingLeft)))
+  // Measure the room the stage really gives, which can differ from its serialised padding.
+  const { preview } = studies[0]
+  const limit = preview.style.width
+  preview.style.width = 'auto'
+  size.max = width.max = Math.floor(preview.getBoundingClientRect().width)
+  preview.style.width = limit
+  if (!preview.getAttribute('style')) preview.removeAttribute('style')
   size.min = width.min = Math.min(240, Number(width.max))
   width.value = Math.min(requested, Number(width.max))
   applyWidth()

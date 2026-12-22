@@ -424,6 +424,14 @@ Tinted darks displays Alma’s source colours. Black or white previews the forme
 - **The comparison controls.** Text sizes follow the root and the breakpoints follow the reader’s default. The header grows with its contents and controls wrap in document order. In forced colours a 2px border marks each pressed button without moving its neighbours. The link and controls have a block scroll margin of 1rem for keyboard focus in either direction. A margin of 3px cleared the outline in Chromium and WebKit, but Firefox still hid part of Rest at 540 by 430px with doubled text.
 - **Verification.** The [comparison checks](../tests/geometry.spec.cjs) cover both schemes and three button states around each change of layout, enlarged text at 125% and 200%, and scrolling to the end of the checksum and back. The two sets of ratios stay level within 1px. At default text the controls and readouts in the 390 and 900px modes stayed within 0.01px of their earlier positions. The script remeasures on a window resize or a change of width mode. A font preference changed in place without either event can leave the old measurements in use.
 
+## Study pages
+
+The [layout study](../research/layout/layout.html) loads the [prototype stylesheet](../research/review/prototype.css) at e91e726. The surrounding page can change while the eight examples, their sources and their geometry at a given width stay reproducible. The [development guide](development.md#studies) lists which studies use snapshots.
+
+- **Fit grows with the window.** Increasing the window from 480 to 481px used to shrink the preview from 415 to 408px. From 820 to 821px it fell from 720 to 701px and lost the third card. Inline padding of clamp(12px, 2%, 26px) on the stage keeps all three cards and preserves the 268px preview at 320px and 1226px at 1440px.
+- **Whole pixels.** Subtracting the reported padding from the stage width gave just under 709px at 805px where a full-width block measured exactly 709px. Rounding down lost a pixel at six widths in Chromium and nine in Firefox between 320 and 1536px. WebKit lost none. The script now measures the first preview with its width temporarily set to auto. The [study checks](../research/layout/layout.spec.cjs) compare both controls and all eight previews against an independent block. A narrower window limits a requested width until it fits again.
+- **Keyboard order.** On narrow screens CSS placed Gap before Width while Tab reached Width first. Moving Gap before Width in the markup keeps the controls in reading order and leaves the second row for the slider. On wide screens Gap sits beside the version switch. The checks tab through all six controls at default and doubled text sizes.
+
 ## Agent skill
 
 The [specification](specifications.md#building-your-own-alma-with-an-agent) calls for an agent skill in the open Agent Skills format. It lives at skill/alma/SKILL.md.

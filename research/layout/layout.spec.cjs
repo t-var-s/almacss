@@ -111,3 +111,85 @@ test('a bounded page aligns a spanning card, then stacks in source order', async
     })
   }
 })
+
+// The page around the examples. Its controls may change while the examples keep their geometry.
+test('Fit and both width controls use the available whole pixels and restore a requested width', async ({ page }) => {
+  // An empty block in the first stage measures the room independently of the page's script.
+  const state = () => page.evaluate(async () => {
+    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+    const probe = document.querySelector('.stage').appendChild(document.createElement('div'))
+    const room = probe.getBoundingClientRect().width
+    probe.remove()
+    const previews = [...document.querySelectorAll('.preview')].map(el => el.getBoundingClientRect().width)
+    const controls = [...document.querySelectorAll('#width, #size')]
+    return { room: Math.floor(room), previews, values: controls.map(el => el.valueAsNumber), maxima: controls.map(el => Number(el.max)) }
+  })
+  const expectWidth = async (label, requested = Infinity) => {
+    const { room, previews, values, maxima } = await state()
+    const expected = Math.min(requested, room)
+    expect(maxima, label).toEqual([room, room])
+    expect(values, label).toEqual([expected, expected])
+    expect(previews, label).toEqual(Array(8).fill(expected))
+    return room
+  }
+  await page.locator('#fit').click()
+  let previous = 0
+  for (const w of [320, 400, 479, 480, 481, 482, 600, 685, 762, 805, 819, 820, 821, 822, 882, 1000, 1280, 1390, 1440, 1600]) {
+    await page.setViewportSize({ width: w, height: 800 })
+    const fitted = await expectWidth('Fit at ' + w + 'px')
+    expect(fitted, 'Fit at ' + w + 'px').toBeGreaterThanOrEqual(previous)
+    if (w === 320) expect(fitted).toBe(268)
+    if (w === 1440) expect(fitted).toBe(1226)
+    previous = fitted
+  }
+  await page.setViewportSize({ width: 1440, height: 800 })
+  await resize(page, 600)
+  await page.setViewportSize({ width: 480, height: 800 })
+  await expectWidth('a requested 600px at 480px')
+  await page.setViewportSize({ width: 805, height: 800 })
+  const room = await expectWidth('restored at 805px', 600)
+  await page.locator('#size').fill(String(room))
+  await page.locator('#size').press('Enter')
+  await expectWidth('typed at 805px')
+  await resize(page, 600)
+  await page.locator('#width').press('End')
+  await expectWidth('range at 805px')
+  await expect(page.locator('.preview[style]')).toHaveCount(0)
+})
+
+test('the toolbar is reached by keyboard in visual order without overlap', async ({ page, browserName }) => {
+  const next = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
+  const controls = ['basic', 'custom', 'gap', 'width', 'size', 'fit']
+  for (const root of ['100%', '200%']) for (const w of [320, 480, 481, 805, 820, 821, 1440]) {
+    const label = root + ' root at ' + w + 'px'
+    await page.setViewportSize({ width: w, height: 800 })
+    await page.evaluate(size => {
+      document.documentElement.style.fontSize = size
+      document.querySelector('.jump a:last-child').focus()
+    }, root)
+    const boxes = []
+    for (const control of controls) {
+      await page.keyboard.press(next)
+      const stop = await page.evaluate(() => {
+        const el = document.activeElement
+        return { name: el.dataset.version || el.id, visible: el.checkVisibility(), ...el.getBoundingClientRect().toJSON() }
+      })
+      expect(stop.name, label).toBe(control)
+      boxes.push(stop)
+    }
+    let rows = 1
+    boxes.forEach((box, i) => {
+      expect(box.visible && box.width > 0 && box.height > 0 && box.left >= 0 && box.right <= w && box.top >= 0 && box.bottom <= 800, label + ' ' + controls[i]).toBe(true)
+      boxes.slice(0, i).forEach(other => expect(box.left >= other.right || box.right <= other.left ||
+        box.top >= other.bottom || box.bottom <= other.top, label + ' ' + controls[i]).toBe(true))
+      if (!i) return
+      const before = boxes[i - 1]
+      const sameRow = box.top < before.bottom && box.bottom > before.top
+      if (!sameRow) rows++
+      expect(sameRow ? box.left >= before.right : box.top >= before.bottom, label + ' ' + controls[i]).toBe(true)
+    })
+    // The default text keeps the toolbar compact. Larger text may need more rows.
+    if (root === '100%') expect(rows, label).toBeLessThanOrEqual(w >= 1440 ? 1 : 2)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), label).toBe(w)
+  }
+})

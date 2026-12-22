@@ -75,7 +75,7 @@ npm run research
 npm run research -- rows.spec.cjs
 ~~~
 
-On 21 December 2026 it had 261 checks, of which 254 passed and 7 were skipped where an engine could not establish the result. The two suites exercise different CSS. The established one protects the framework. The exploratory one compares isolated alternatives and deliberately reproduces failures.
+On 22 December 2026 it had 267 checks, of which 260 passed and 7 were skipped where an engine could not establish the result. The two suites exercise different CSS. The established one protects the framework. The exploratory one compares isolated alternatives and deliberately reproduces failures.
 
 - **A study is a record of its commit.** [prototype.css](../research/review/prototype.css) is the stylesheet at e91e726, before the review's first change. A study that measured something a later change removed loads that copy, so its findings stay reproducible. These do: the accessibility study and its side-by-side view, the control study, the card page of the scope study, and the layout, dashboard, Grid recipes, fractions, multiline, columns, subgrid, stacking and width pages.
 - **The other studies stay on the live stylesheet.** They carry the rules they compare or measure something no change has touched: the page study, the everyday rows and the spacing, spans, responsive tracks, rounding, minimum and fill studies. The handoff pages load the [candidate stylesheet](../research/review/handoff.css), which wrote every agreed decision under its proposed names before implementation.

@@ -652,6 +652,15 @@ expectations:
       390px, and 320 by 520px in Fit with a 200% root. Within 0.5px. Each walk
       reaches the email field, a textarea, a button and a link in both frames.
 
+  - id: layout-study-page
+    title: The layout study fits its previews to the stage and keeps the toolbar in keyboard order
+    grounded_in: [implementations.md#study-pages]
+    status: ready
+    expectation: >-
+      Fit sets both width controls and all eight previews to the available whole pixels inside the stage. Typing that maximum or moving the range to its end gives the same result. Fit never shrinks as the window widens. A requested width gives way to a narrower window and returns when the window grows back. Keyboard focus reaches the version switch, the gap, the width range, the number field and Fit in that order, and each is visible, overlaps no other control and follows the previous one on the same row or a later one. At the default text size the toolbar stays compact, on one row on a wide window and at most two on a narrow one. The page never scrolls sideways, and the examples keep their content, CSS and geometry at any given width.
+    threshold: >-
+      Room measured by an independent empty block in the stage, matched exactly after rounding down. Windows of 320, 400, 479 to 482, 600, 685, 762, 805, 819 to 822, 882, 1000, 1280, 1390, 1440 and 1600px, with 268px at 320px and 1226px at 1440px. A requested 600px returns after a 480px window. Keyboard walks at 320, 480, 481, 805, 820, 821 and 1440px with 100% and 200% roots, one row at 1440px and at most two elsewhere at 100%.
+
   - id: size-budget
     title: The framework stays small
     grounded_in: [specifications.md#using-and-customising-alma]
