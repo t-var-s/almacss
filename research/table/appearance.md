@@ -1,5 +1,7 @@
 # Table appearance
 
+**Owner decision, 22 December 2026.** Alma adopted horizontal rules, top-aligned cells and start-aligned captions and headings, with is-bordered, is-narrow and is-fullwidth. They use separate borders and the [final trial's](#a-heading-spanning-the-last-two-rows) separators at the start of the following row. Stripes and hover stay with authors. The [implementation notes](../../references/implementations.md#tables) describe what shipped. The report below is the study as measured, on its pinned stylesheet.
+
 The [roadmap](../../references/roadmap.md#element-coverage) leaves five Bulma table modifiers open. This trial uses the [scrolling region, cell padding and guarded button rule](table.md) as a starting point. The proposals here await the owner's decision.
 
 The [stylesheet before table styling](../typography/ordinary-base.css) replaces the guide's link in memory. It is identical to alma.css at e9d33dd. Each candidate is added to Alma's component layer after it. Zero-specificity selectors limit the cell rules to the table's own row groups. Measurements use the guide's fonts and the three pinned browser engines. The checks compare unrounded contrast ratios.

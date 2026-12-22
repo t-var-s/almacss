@@ -218,6 +218,17 @@ if (process.env.ALMA_COMPARE === '1') {
     tops[1].forEach((top, i) => expect(Math.abs(top - tops[0][i]), `ratio ${i + 1} ${where}`).toBeLessThanOrEqual(1))
   }
 
+  async function checkTablePairs(frames) {
+    const regions = await Promise.all(frames.map(frame => frame.evaluate(() =>
+      [...document.querySelectorAll('.table-container')].map(node => {
+        const { left, right, width } = node.getBoundingClientRect()
+        return { width, room: Math.min(left, innerWidth - right) }
+      }))))
+    expect(regions[0]).toHaveLength(3)
+    expect(regions[1].map(box => box.width)).toEqual(regions[0].map(box => box.width))
+    for (const box of regions.flat()) expect(box.room).toBeGreaterThanOrEqual(6)
+  }
+
   async function open(page) {
     await page.goto(new URL('comparison.html', guide).href)
     await expect(page.locator('#status')).toBeHidden()
@@ -243,6 +254,7 @@ if (process.env.ALMA_COMPARE === '1') {
   test('every text and control in both frames can be reached at narrow and wide widths', async ({ page }) => {
     const { frames, width, fit } = await open(page)
     async function check(scheme) {
+      await checkTablePairs(frames)
       for (const state of ['rest', 'hover', 'active']) {
         await page.locator('[data-state="' + state + '"]').click()
         for (const [i, frame] of frames.entries()) {
@@ -295,6 +307,7 @@ if (process.env.ALMA_COMPARE === '1') {
           await page.setViewportSize({ width: 320, height: 800 })
           expect(await width()).toBe(145)
         } else await fit(target)
+        await checkTablePairs(frames)
         for (const [i, frame] of frames.entries()) {
           const where = `${['Bulma', 'Alma'][i]} at ${target}px, ${root}`
           expect(await frame.evaluate(unreachable), where).toEqual({ lost: [], idle: [] })

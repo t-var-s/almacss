@@ -325,4 +325,37 @@
     grid-template-columns: subgrid;
     column-gap: 0;
   }
+
+  /* A table scrolls inside its own labelled region. Its words break only where they cannot fit alone,
+     even inside a card or a layout item that gives its content anywhere. */
+  :where(.table-container) { overflow-x: auto; overflow-wrap: break-word }
+  /* Separate borders with no spacing draw each translucent rule once in every engine. A rule starts the
+     row after it, so nothing ends a table and a heading spanning the last rows has no partial line below it. */
+  :where(.table) { border-collapse: separate; border-spacing: 0 }
+  /* Only the table's own cells. A plain table inside a cell keeps the browser's. The padding never drops
+     below the 6px a focus indicator needs at the region's edge, with a pixel more at the sides for
+     scroll positions rounded to whole pixels. */
+  :where(.table > :is(thead, tbody, tfoot) > tr > :is(td, th)) {
+    padding: max(6px, 0.5em) max(7px, 0.75em);
+    vertical-align: top;
+    border: 0 solid color-mix(in srgb, currentColor 25%, transparent);
+  }
+  :where(.table > :is(thead, tbody, tfoot) > tr + tr > *, .table > tbody + tbody > tr:first-child > *) { border-block-start-width: 1px }
+  :where(.table > :is(thead + tbody, tfoot) > tr:first-child > *) { border-block-start-width: 2px }
+  :where(.table > :is(thead, tbody, tfoot) > tr > th:not([align]), .table > caption) { text-align: start }
+  /* The table draws its bottom and start edges, and each cell its top and end. */
+  :where(.table.is-bordered) {
+    border-block-end: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+    border-inline-start: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  }
+  :where(.table.is-bordered > :is(thead, tbody, tfoot) > tr > :is(td, th)) {
+    border-block-start-width: 1px;
+    border-inline-end-width: 1px;
+  }
+  :where(.table.is-narrow > :is(thead, tbody, tfoot) > tr > :is(td, th)) { padding: max(6px, 0.25em) max(7px, 0.5em) }
+  :where(.table.is-fullwidth) { inline-size: 100% }
+  /* Actions in a scrolling table stay on one line, each with its whole label, and the region scrolls further.
+     These follow the button and the button group, whose wrapping they replace. */
+  :where(.table-container .button) { max-inline-size: none; white-space: nowrap }
+  :where(.table-container .buttons) { flex-wrap: nowrap }
 }

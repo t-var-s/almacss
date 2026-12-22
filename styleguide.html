@@ -381,17 +381,57 @@
             <img alt="A river at dawn" width="960" height="240" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 2'%3E%3Cpath fill='%23f6c696' d='M0 0h8v2H0z'/%3E%3Cpath fill='%233f7f86' d='M0 1.2q2-.5 4 0t4 0V2H0z'/%3E%3C/svg%3E">
           </div>
         </div>
-        <p class="note prose">A table cannot break a long word without splitting ordinary ones. Let it scroll inside a labelled region that the keyboard can reach.</p>
+        <h3 id="html-tables">Tables</h3>
+        <p class="note prose">The <code>table</code> class draws a rule between rows and aligns headings and captions with the start of the text. Put the table in a <code>table-container</code> so a long value scrolls with the table and ordinary words stay whole. Give the container a label and <code>tabindex="0"</code> so the keyboard can reach it and scroll it with the arrow keys.</p>
         <div class="example">
           <div class="preview">
-            <div role="region" aria-label="Editions" tabindex="0" style="overflow-x: auto">
-              <table>
+            <div class="table-container" role="region" aria-label="Editions" tabindex="0">
+              <table class="table">
                 <thead>
                   <tr><th scope="col">Edition</th><th scope="col">Paper</th><th scope="col">Checksum</th></tr>
                 </thead>
                 <tbody>
                   <tr><td>First light</td><td>Cotton</td><td>9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08</td></tr>
                   <tr><td>Blue hour</td><td>Cotton</td><td>60303ae22b998861bce3b28f33eec1be758a213c86c93c076dbe9f558c11c752</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <p class="note prose">Add <code>is-bordered</code> for a line around every cell, <code>is-narrow</code> for compact cells and <code>is-fullwidth</code> to fill the container.</p>
+        <div class="example">
+          <div class="preview">
+            <div class="table-container" role="region" aria-label="Papers" tabindex="0">
+              <table class="table is-bordered is-narrow is-fullwidth">
+                <caption>Papers in stock</caption>
+                <thead>
+                  <tr><th scope="col">Edition</th><th scope="col">Paper</th><th scope="col">Copies</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">First light</th><td>Cotton</td><td>12</td></tr>
+                </tbody>
+                <tbody>
+                  <tr><th scope="rowgroup" rowspan="2">Blue hour</th><td>Linen</td><td>4</td></tr>
+                  <tr><td>Silk</td><td>2</td></tr>
+                </tbody>
+                <tfoot>
+                  <tr><th scope="row">Total</th><td colspan="2">18 copies</td></tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+        <p class="note prose">Inside a <code>table-container</code>, button labels stay on one line and groups stay on one row. Use the arrow keys to reveal a partly hidden action while it has focus.</p>
+        <div class="example">
+          <div class="preview">
+            <div class="table-container" role="region" aria-label="Reservations" tabindex="0">
+              <table class="table">
+                <thead>
+                  <tr><th scope="col">Edition</th><th scope="col">Notes</th><th scope="col">Actions</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">First light</th><td>Printed on lightly textured cotton paper with a deckled edge.</td><td><button class="button" type="button">Reserve a copy</button></td></tr>
+                  <tr><th scope="row">Blue hour</th><td>Signed.</td><td><div class="buttons"><a class="button" href="#html-tables">Details</a><button class="button is-primary" type="button">Reserve a copy</button></div></td></tr>
                 </tbody>
               </table>
             </div>
@@ -1099,6 +1139,12 @@
       place.target = target
       // Keep a visible start or a nearby end at its distance from the line. Inside a longer block,
       // keep the same fraction above the line so the text can rewrap.
+      // A chapter heading that landed on the line keeps its subpixel distance as it is, so a fraction of its height
+      // cannot grow with the text.
+      if (target.matches('.chapter > h2') && Math.abs(box.top - line) <= 0.5) {
+        place.pixels = box.top - line
+        return
+      }
       if (box.top >= line) place.edge = 'top'
       else if (box.bottom - line < line - box.top) place.edge = 'bottom'
       if (place.edge) place.offset = (box[place.edge] - line) / rootSize
@@ -1114,7 +1160,8 @@
       if (location.hash !== place.hash) document.getElementById(location.hash.slice(1) || 'top')?.scrollIntoView()
       else if (place.target?.isConnected) {
         const box = place.target.getBoundingClientRect()
-        const position = place.edge ? box[place.edge] - place.offset * size : box.top + place.part * box.height
+        const position = place.pixels !== undefined ? box.top - place.pixels
+          : place.edge ? box[place.edge] - place.offset * size : box.top + place.part * box.height
         const by = Math.round(position - landing())
         if (by) scrollBy(0, by)
         if (place.target === document.activeElement) clear(place.target)

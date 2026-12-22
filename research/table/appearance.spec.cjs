@@ -692,6 +692,8 @@ test('hover follows the pointer, not the keyboard, and focus stays visible on pl
     // The painted indicator around the focused link, against the painted fill of its row in the gap beside it.
     const focus = async n => {
       const link = row(n).locator('th a')
+      // Firefox's screenshot of a page at a fractional scroll position shifts these samples by about a pixel.
+      await page.evaluate(() => scrollTo(scrollX, Math.round(scrollY)))
       const ring = await link.evaluate(a => { const r = a.getBoundingClientRect(), s = getComputedStyle(a)
         return { focused: a === document.activeElement, visible: a.matches(':focus-visible'), colour: window.__rgba(s.outlineColor), x: r.left, y: r.top + r.height / 2 } })
       const [paint, gap] = await pixels(page, { x: Math.floor(ring.x) - 10, y: Math.floor(ring.y) - 4, width: 12, height: 8 }, [[ring.x - 4.5, ring.y], [ring.x - 1.5, ring.y]])

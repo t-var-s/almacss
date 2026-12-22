@@ -27,7 +27,7 @@ Start with the [eight interactive layouts](layout/layout.html) and their [findin
 - [Contrast measurements](colour/contrast.md) cover custom colours, card contents and field borders.
 - [Control sizing](controls/controls.md) compares fixed heights, minimums and natural sizing.
 - [Tables](table/table.md) measures the scrolling region, cell padding, focus indicators at its edge and buttons squeezed by a cell or an automatic grid track.
-- [Table appearance](table/appearance.md) compares rules and a grid, compact and full-width tables, caption and cell alignment, and stripes and hover against text contrast on the page and coloured cards.
+- [Table appearance](table/appearance.md) compares rules and a grid, compact and full-width tables, caption and cell alignment, and stripes and hover against text contrast on the page and coloured cards. The [implementation notes](../references/implementations.md#tables) record what the owner adopted from both table studies.
 
 ## Accessibility, interactions and browser support
 

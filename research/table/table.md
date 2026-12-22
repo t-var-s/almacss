@@ -1,5 +1,7 @@
 # Tables: the scrolling region, cell padding, focus and squeezed buttons
 
+**Owner decision, 22 December 2026.** Alma adopted the region with the break-word reset, the max() cell padding with a 7px floor at the sides, and the compact padding as is-narrow. For squeezed buttons the owner chose actions on one line, with more scrolling inside the region, over the guarded rule this report recommends. The [implementation notes](../../references/implementations.md#tables) describe what shipped. The report below is the study as measured, on its pinned stylesheet.
+
 The [roadmap](../../references/roadmap.md#element-coverage) calls for a table and a scrolling region around it. This study uses [the stylesheet before table styling](../typography/ordinary-base.css), identical to alma.css at 4e580b3. It leaves borders, colour and other visual modifiers open.
 
 Every candidate is added in memory to Alma's component layer, after the pinned stylesheet, in the complete guide. The study's cases sit in an example of their own after the guide's Editions example, so the guide's frame and colours apply. Measurements are from Chromium, Firefox and WebKit at the versions pinned for npm test, with the guide's own fonts. Figures are given in that order where they differ.

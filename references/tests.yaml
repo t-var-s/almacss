@@ -266,6 +266,8 @@ expectations:
       a submit input with the button class wrap the same way, and every
       wrapped line is centred. Beside text in a flex row that does not wrap,
       a button keeps its natural width and one line while the text gives way.
+      Inside a table container a button label stays on one line, as
+      table-actions describes.
 
   - id: grid-fit
     title: A collection fits as many equal columns as its width allows
@@ -537,7 +539,36 @@ expectations:
       by itself. At a 320px viewport, with the root font at 100% and at 200%, an
       unbroken word in a paragraph stays inside its container and causes no
       sideways scrolling. Ordinary words are not split. A table can still be
-      wider than its container. It scrolls inside a region the author provides.
+      wider than its container. It scrolls inside a table container that the
+      author labels.
+
+  - id: table-region
+    title: A table scrolls inside its own region
+    grounded_in: [specifications.md#using-and-customising-alma, implementations.md#tables]
+    status: ready
+    expectation: >-
+      A table inside a table-container with a label and tabindex="0" scrolls sideways inside that region and never scrolls the page, at 320px and in a wide window, with the root font at 100% and at 200%, in both writing directions. The same holds inside a card, inside an item of a stack, a grid or a row of columns, and as a direct child of a cluster. Its ordinary words are not split. Tab reaches the region, and the arrow keys scroll it to both ends of its range. The table keeps its native semantics and its content decides its width.
+
+  - id: table-rules
+    title: A table draws one rule between rows and aligns to the start and top
+    grounded_in: [implementations.md#tables]
+    status: ready
+    expectation: >-
+      A table with the table class draws a 1px rule at the start of each row that follows another row or body, and 2px where a body follows the head and above the foot. It draws no line at its own ends, and none under a cell that spans the last rows. Every rule is 25% of the text colour on the page and on a coloured card in both schemes. Cells align to the top. Headings without an align attribute and the caption align to the start. is-bordered draws a line around every cell. Cells keep at least 6px of padding above and below and 7px at the sides, with standard and narrow cells and with small local text, and is-narrow cells are never wider than standard ones. is-fullwidth fills the region. A plain table inside a cell keeps the browser's cells.
+
+  - id: table-actions
+    title: Actions in a table stay on one line
+    grounded_in: [implementations.md#tables]
+    status: ready
+    expectation: >-
+      Inside a table container, a button, a link or a submit input with the button class keeps its label on one line, whether the label is translated, unbroken, in a span or beside an icon, and a button group stays on one row. No label leaves its button, no button leaves its cell and no two buttons overlap. The region scrolls further instead. Outside a table container a button still wraps its label, including in a plain table. Tab and Shift+Tab reach each action in order with a visible indicator. At the end of the region's range the last action shows the end of its indicator, and all of it when it fits, with normal and narrow cells. While an action keeps focus, the arrow keys bring it whole into view when its indicator fits in the region, and show each end in turn when it is wider than the region.
+
+  - id: table-overrides
+    title: One author class replaces each table declaration
+    grounded_in: [implementations.md#overriding, implementations.md#tables]
+    status: ready
+    expectation: >-
+      An unlayered author rule with one class replaces the region's overflow and wrapping, the table's border model and width, a cell's padding, borders and alignment, the caption's alignment, and the one-line rule on a button or a group in a table.
 
   # Proportions and size
 
@@ -619,7 +650,8 @@ expectations:
       inside the frame or can be scrolled into view, at rest, hover and pressed,
       in both schemes. Content wider than the frame scrolls within its own
       section and keeps its framework's sizing, wrapping and classes. No section
-      scrolls without revealing text or a control. The palette shows all five
+      scrolls without revealing text or a control. Paired table regions have
+      equal widths and leave at least 6px on both sides for focus. The palette shows all five
       buttons and ratios with the headings and colour values its width allows.
       Its labels stay on one line, its parts clear a focus ring, and each ratio
       stays level with its counterpart in the other frame. At default text the

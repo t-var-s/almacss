@@ -157,6 +157,9 @@
     .button { transition: none }
     /* Content too wide for the frame scrolls within its own section. */
     .sample { --block: 22px; --inline: clamp(14px, 4vw, 32px); overflow-x: auto; padding: var(--block) var(--inline) }
+    /* A table scrolls in its own region, so its words keep their framework's wrapping. A whole-pixel gutter keeps a
+       full-width table from scrolling by a fraction. */
+    .space:has(> .table-container) { overflow-wrap: normal; margin-inline: calc(round(down, var(--inline), 1px) - var(--inline)) }
     /* Room for Bulma's column margins, so a row of columns never scrolls for nothing. */
     .sample:has(.columns) { padding: max(var(--block), 0.75rem) max(var(--inline), 0.75rem) }
     .sample + .sample { border-top: 1px solid light-dark(#e7e7e1, #414147) }

@@ -10,10 +10,19 @@ const { mkdirSync, readFileSync } = require('node:fs')
 // The baseline at fb39752, before lists, quotations and figures had Alma defaults.
 // File requests in Firefox bypass Playwright routing. Replace the link in its original position.
 const baseline = readFileSync(join(__dirname, 'ordinary-base.css'), 'utf8')
+// The pinned stylesheet has no table rules, so the guide's table example returns to its inline scrolling region and
+// the table examples that came with the class are removed, as the guide was when this study was pinned.
 const pin = page => page.locator('link[rel="stylesheet"][href$="alma.css"]').evaluate((link, css) => {
   const style = document.createElement('style')
   style.textContent = css
   link.replaceWith(style)
+  for (const later of document.querySelectorAll('.table-container:is([aria-label="Papers"], [aria-label="Reservations"])')) later.closest('.example')?.remove()
+  const region = document.querySelector('[aria-label="Editions"]')
+  if (region?.matches('.table-container')) {
+    region.removeAttribute('class')
+    region.setAttribute('style', 'overflow-x: auto')
+    region.querySelector('table').removeAttribute('class')
+  }
 }, baseline)
 
 const shots = process.env.ALMA_ORDINARY_SHOTS

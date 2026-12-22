@@ -26,6 +26,14 @@ For a deliberate split, put the items inside a div with class="columns". They sh
 
 To [start a new row](styleguide.html#columns-new-row) or [align halves and quarters across groups](styleguide.html#columns-shared-tracks), copy the recipe’s HTML into your page and its author CSS into your stylesheet.
 
+Give a table the table class and put it in a table-container with a label and tabindex="0". It then scrolls sideways inside its own region, and the keyboard can reach it. Add is-bordered, is-narrow or is-fullwidth as needed. Actions in a table keep their labels on one line and the region scrolls further. The [tables example](styleguide.html#html-tables) has HTML to copy.
+
+```html
+<div class="table-container" role="region" aria-label="Editions" tabindex="0">
+  <table class="table">…</table>
+</div>
+```
+
 ## Working on Alma
 
 Start with the [roadmap](references/roadmap.md) for open work or the [development guide](references/development.md#finishing-a-change) to make a change. Edit the example in the styleguide first. The guide derives copyable HTML from the live examples.

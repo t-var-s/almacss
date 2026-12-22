@@ -9,10 +9,9 @@ The [December CSS review](../research/review/css-review.md) is complete. The spe
 
 ## First release priorities
 
-1. Finish the agreed table behaviour. Keep the examples copyable and verify them on a page using only Alma.
-2. Prepare [optional Allo delivery and the consumer skill](#release-preparation). Test a local copy in a separate project while publication and upgrade policy are open.
-3. Account for the remaining [elements](#element-coverage), starting with tags. Establish [pressed and current states](#native-interactions-and-states) with a real control. Start native interactions with the support already measured in the disclosure study.
-4. Verify the proposed release contents, accessibility, browser floors, size and licences. Record remaining owner decisions before distribution.
+1. Prepare [optional Allo delivery and the consumer skill](#release-preparation). Test a local copy in a separate project while publication and upgrade policy are open.
+2. Account for the remaining [elements](#element-coverage), starting with tags. Establish [pressed and current states](#native-interactions-and-states) with a real control. Start native interactions with the support already measured in the disclosure study.
+3. Verify the proposed release contents, accessibility, browser floors, size and licences. Record remaining owner decisions before distribution.
 
 These are priorities for investigation and implementation. They do not commit every experiment or interaction to the first release.
 
@@ -21,12 +20,9 @@ These are priorities for investigation and implementation. They do not commit ev
 ### Element coverage
 
 - [ ] **Coverage close to Bulma's.** The [agreed scope](../research/review/css-review.md#scope-of-the-bulma-comparison) is Bulma's elements folder. The [notes](implementations.md#element-coverage) hold the mapping and [element-coverage](tests.yaml) the expectation. Each missing element needs a place in a step, or a recorded reason to leave it out.
-  - **Missing.** box, delete, icon, loader, notification, progress, table and tag. The specification already names tags under [layout](specifications.md#layout). It asks for close buttons under interactions too, so delete serves both scopes.
+  - **Missing.** box, delete, icon, loader, notification, progress and tag. The specification already names tags under [layout](specifications.md#layout). It asks for close buttons under interactions too, so delete serves both scopes.
   - **Partly covered.** image. The reset keeps an image inside its container. Bulma's fixed sizes and ratios have no equivalent.
-  - **To watch.** The [size budget](tests.yaml) is 50KB minified and the stylesheet is about 6KB today. The specification leaves out Bulma's helper classes and asks Alma not to generate every combination of colour, spacing and breakpoint.
-- [ ] **Table.** Add table and table-container. The owner chose [horizontal rules, top-aligned cells and start-aligned captions and headings](../research/table/appearance.md), with is-bordered, is-narrow and is-fullwidth. Leave stripes and hover to authors.
-  - Replace the inline overflow style in the [guide](../styleguide.html#html) with table-container and update the [notes](implementations.md#long-words). Keep the region's label and tabindex in the HTML.
-  - Keep [table actions](../research/table/table.md#squeezed-buttons) on one line and allow more scrolling inside the region. Check long labels, keyboard access and focus in narrow cells. Keep ordinary button wrapping outside tables.
+  - **To watch.** The [size budget](tests.yaml) is 50 KB minified. With tables, the core measured 10.9 KB before compression, keeping both licence notices. The specification leaves out Bulma's helper classes and asks Alma not to generate every combination of colour, spacing and breakpoint.
 
 ### Native interactions and states
 

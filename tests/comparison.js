@@ -128,6 +128,7 @@ async function start({ examples, font, bulma, alma }) {
       for (const sample of doc.body.children) sample.style.minHeight = ''
       doc.documentElement.style.removeProperty('--button')
     }
+    fitTables()
     // Give every palette button the room of the widest unwrapped one, in both frames.
     const room = Math.max(...frames.flatMap(({ doc, rows }) => rows.map(({ firstElementChild: button }) =>
       button.getBoundingClientRect().width + parseFloat(doc.defaultView.getComputedStyle(button).marginInlineEnd))))
@@ -142,6 +143,23 @@ async function start({ examples, font, bulma, alma }) {
       view.style.height = height + 'px'
       holder.style.height = Math.ceil(height * scale) + 2 + 'px'
     }
+  }
+
+  // A table that overflows its region by little more than its cell padding scrolls for nothing. Each pair of table
+  // examples may borrow the same width of the section's gutter in both frames, keeping 6px either side for a focus
+  // ring, when that lets one of the tables fit.
+  function fitTables() {
+    const groups = frames.map(({ doc }) => [...doc.querySelectorAll('.space:has(> .table-container)')])
+    for (const host of groups.flat()) host.style.marginInline = ''
+    // Read every pair before writing any, so one layout serves them all.
+    const plans = groups[0].map((host, i) => {
+      const room = host.getBoundingClientRect().left - 6
+      const pair = groups.map(group => group[i])
+      const need = pair.map(box => Math.ceil((box.firstElementChild.scrollWidth - box.clientWidth) / 2))
+      return [pair, parseFloat(host.ownerDocument.defaultView.getComputedStyle(host).marginLeft), Math.max(0, ...need.filter(px => px <= room))]
+    })
+    // The borrowed width adds to the gutter's own whole-pixel margin.
+    for (const [pair, margin, extra] of plans) if (extra) for (const box of pair) box.style.marginInline = margin - extra + 'px'
   }
 
   function paint(hovered = -1, pressed = false) {

@@ -18,7 +18,7 @@ Playwright Test runs the [browser suite](../tests) against the file on disk. The
 
 Continuous integration can run these same scripts when a provider is chosen.
 
-On 22 December 2026 the suite had 294 checks across the three engines. 289 passed and 5 were skipped. WebKit has no font size setting to drive and does not paint forced colours under emulation, and only Chromium can change the font preference of an open page. The Baseline check reported the three warnings described under [browser support](implementations.md#browser-support).
+On 22 December 2026 the suite had 312 checks across the three engines. 307 passed and 5 were skipped. WebKit has no font size setting to drive and does not paint forced colours under emulation, and only Chromium can change the font preference of an open page. The Baseline check reported the three warnings described under [browser support](implementations.md#browser-support).
 
 ## Finishing a change
 
@@ -84,7 +84,7 @@ npm run research -- rows.spec.cjs
 On 22 December 2026 it had 366 checks, of which 358 passed and 8 were skipped where an engine could not establish the result. The two suites exercise different CSS. The established one protects the framework. The exploratory one compares isolated alternatives and deliberately reproduces failures.
 
 - **A study is a record of its commit.** [prototype.css](../research/review/prototype.css) is the stylesheet at e91e726, before the review's first change. A study that measured something a later change removed loads that copy, so its findings stay reproducible. These do: the accessibility study and its side-by-side view, the control study, the card page of the scope study, and the layout, dashboard, Grid recipes, fractions, multiline, columns, subgrid, stacking and width pages.
-- **The [ordinary HTML](../research/typography/ordinary.md), [table scrolling](../research/table/table.md) and [table appearance](../research/table/appearance.md) studies use [the stylesheet at fb39752](../research/typography/ordinary-base.css).** Each replaces the framework link in memory so the original defaults remain measurable. The scrolling study also restores the original inline scrolling example.
+- **The [ordinary HTML](../research/typography/ordinary.md), [table scrolling](../research/table/table.md) and [table appearance](../research/table/appearance.md) studies use [the stylesheet at fb39752](../research/typography/ordinary-base.css).** Each replaces the framework link in memory so the original defaults remain measurable. The scrolling and ordinary HTML studies restore the original inline scrolling example and omit the two tables added with the framework classes.
 - **The other studies stay on the live stylesheet.** They carry the rules they compare or measure something no change has touched: the page study, the everyday rows and the spacing, spans, responsive tracks, rounding, minimum and fill studies. The handoff pages load the [candidate stylesheet](../research/review/handoff.css), which wrote every agreed decision under its proposed names before implementation.
 - **Checks on the live guide follow the guide.** The accessibility checks that open the styleguide with a font preference assert what it does now.
 - **Pin a study when a change alters what it measured.** Use a copy of the stylesheet it measured and identify the revision at the top of its report. A check that only logs can pass while both sides of its comparison have quietly become the same, which is how the scope study was found.

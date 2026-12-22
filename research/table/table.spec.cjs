@@ -345,8 +345,10 @@ test('the arrow keys reveal a focused button that starts partly in view', async 
 })
 
 // The guide's Editions example, with its inline style restored explicitly and with the candidate classes, so the
-// comparison survives the class landing in the guide. Both versions are checked to differ.
+// comparison survives the class landing in the guide. Both versions are checked to differ. The guide's later table
+// examples came with the class and have no inline style to restore, so they are removed as before the class landed.
 const editions = (page, { candidate, dir }) => page.evaluate(([candidate, dir]) => {
+  for (const later of document.querySelectorAll('.table-container:is([aria-label="Papers"], [aria-label="Reservations"])')) later.closest('.example')?.remove()
   const region = document.querySelector('[aria-label="Editions"]')
   const table = region.querySelector('table')
   if (candidate) { region.removeAttribute('style'); region.className = 'table-container'; table.className = 'table' }
