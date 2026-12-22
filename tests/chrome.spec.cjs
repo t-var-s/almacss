@@ -1343,7 +1343,7 @@ const obscured = () => {
   const top = document.querySelector(sidebar ? '.bar' : '.nav').getBoundingClientRect().bottom
   const bottom = document.documentElement.clientHeight
   return { at, name: (el.getAttribute('aria-label') || el.id || el.textContent.trim().slice(0, 20) || el.tagName) + ' in #' + el.closest('.chapter')?.id,
-    fits: box.height + 2 * reach <= bottom - top, reach, above: top - (box.top - reach), below: box.bottom + reach - bottom }
+    field: el.matches('input, select, textarea'), fits: box.height + 2 * reach <= bottom - top, reach, above: top - (box.top - reach), below: box.bottom + reach - bottom }
 }
 
 // Tab through the guide from the bar to its last stop, then back again, measuring every stop in main.
@@ -1395,6 +1395,158 @@ test('every stop the keyboard reaches in either direction shows its whole indica
     expect.soft(unclear(walks.forward), label + ' forward').toEqual([])
     expect.soft(unclear(walks.reverse), label + ' reverse').toEqual([])
   }
+})
+
+// Without scripting there are no animation frames to wait for, and WebKit can scroll a moment after focus moves. Wait
+// until the page and the focused element have held still for three intervals of 20ms.
+async function still(page) {
+  let last, same = 0
+  for (let i = 0; i < 25 && same < 3; i++) {
+    await page.waitForTimeout(20)
+    const now = await page.evaluate(() => scrollY + ' ' + document.activeElement.scrollTop)
+    same = now === last ? same + 1 : 0
+    last = now
+  }
+  expect(same, 'native focus scrolling settled').toBe(3)
+}
+
+// Every field the reader can reach, as positions in the document, with or without a label.
+const fields = () => {
+  const all = [...document.querySelectorAll('*')]
+  return [...document.querySelectorAll('main :is(input, select, textarea):not(:disabled)')].filter(el => el.getClientRects().length).map(el => all.indexOf(el))
+}
+
+test('without scripting, Tab and Shift+Tab show each field and the button beside its name whole between the chrome and the window’s bottom', async ({ browser, browserName }) => {
+  test.setTimeout(300_000)
+  // Only the browser scrolls here. It reveals a text field's caret rather than its box. Each layout cut the textarea in at
+  // least one engine with the root's scroll padding alone, by up to 84px. At 1024 by 768px with doubled text, room that
+  // moved #name up left Firefox's Button partly hidden, and Firefox does not scroll to a control that mostly shows.
+  const bare = await browser.newPage({ javaScriptEnabled: false })
+  const light = { colorScheme: 'light', forcedColors: 'none' }
+  for (const [root, width, height, media] of [['200%', 816, 390, light], ['200%', 817, 390, light], ['200%', 320, 680, light],
+    ['', 1280, 950, light], ['200%', 1024, 768, light], ['125%', 375, 667, { colorScheme: 'dark', forcedColors: 'active' }]]) {
+    const label = (root || '100%') + ' ' + width + 'x' + height + ' ' + Object.values(media).join(' ')
+    await bare.setViewportSize({ width, height })
+    await bare.emulateMedia(media)
+    await bare.goto(guide)
+    await bare.evaluate(root => document.documentElement.style.fontSize = root, root)
+    await openAll(bare)
+    const reachable = await bare.evaluate(fields)
+    // From the last chapter link through main, then back to the navigation.
+    await bare.locator('.nav a').last().focus()
+    const walks = { forward: [], reverse: [] }
+    for (const [direction, key] of [['forward', next(browserName)], ['reverse', back(browserName)]]) {
+      for (let i = 0; i < 200; i++) {
+        await bare.keyboard.press(key)
+        await still(bare)
+        const stop = await bare.evaluate(obscured)
+        if (!stop.name) {
+          // Leaving the guide's last control, focus can rest outside main before Shift+Tab returns to it.
+          if (direction === 'forward' || walks.reverse.length) break
+          continue
+        }
+        walks[direction].push(stop)
+      }
+    }
+    for (const [direction, stops] of Object.entries(walks)) {
+      // Each field takes focus once in each direction, including those with no label of their own.
+      expect(stops.filter(stop => stop.field).map(stop => stop.at).sort((a, b) => a - b), label + ' ' + direction + ' fields').toEqual(reachable)
+      const checked = stops.filter(stop => stop.field || stop.name === 'Button in #html')
+      expect(checked.map(stop => stop.name), label + ' ' + direction).toEqual(expect.arrayContaining(['name in #html', 'Button in #html', 'message in #html', 'email in #inputs', 'Large in #inputs']))
+      expect.soft(unclear(checked), label + ' ' + direction).toEqual([])
+    }
+  }
+  await bare.close()
+})
+
+test('without scripting, typing in a field and returning to it keep the caret in view, and an empty or newly typed field shows whole', async ({ browser, browserName }) => {
+  test.setTimeout(300_000)
+  // Room for the lines below an empty textarea's caret once scrolled the field about 90px under the chrome as soon as the
+  // reader typed three lines. A filled field reveals its caret wherever it is, so on return the field may still be cut
+  // where the browser alone has always cut it, but the caret shows.
+  const bare = await browser.newPage({ javaScriptEnabled: false })
+  // The focused field and its indicator against the chrome and the window's bottom, and the caret's line in a textarea.
+  const field = async () => ({ ...await bare.evaluate(obscured), ...await bare.evaluate(() => {
+    const el = document.activeElement, style = getComputedStyle(el), box = el.getBoundingClientRect()
+    if (el.tagName !== 'TEXTAREA') return {}
+    const [nav, main] = [document.querySelector('.nav').getBoundingClientRect(), document.querySelector('main').getBoundingClientRect()]
+    const top = document.querySelector(nav.right <= main.left + 0.5 ? '.bar' : '.nav').getBoundingClientRect().bottom
+    const line = parseFloat(style.lineHeight), row = el.value.slice(0, el.selectionStart).split('\n').length - 1
+    const y = box.top + el.clientTop + parseFloat(style.paddingTop) + row * line - el.scrollTop
+    // The short lines never wrap. Check the line against the window, and the text within it against
+    // the field's own scrollport, which can clip some of the leading above or below the text.
+    const leading = (line - parseFloat(style.fontSize)) / 2
+    const start = box.top + el.clientTop
+    return { row, caret: { above: Math.max(top - y, start - y - leading),
+      below: Math.max(y + line - document.documentElement.clientHeight, y + line - leading - start - el.clientHeight) } }
+  }) })
+  const caretShows = (stop, label) => expect(stop.caret.above <= 0.5 && stop.caret.below <= 0.5, label + ' caret ' + JSON.stringify(stop)).toBe(true)
+  for (const [width, height, root] of [[320, 680, 200], [320, 390, 200], [817, 390, 200], [1280, 950, 100], [816, 390, 200], [390, 590, 125],
+    [1280, 390, 200], [390, 420, 200], [816, 440, 200], [817, 500, 200], [800, 390, 150], [320, 840, 200], [1024, 768, 200]]) {
+    const label = width + 'x' + height + ' ' + root + '%'
+    await bare.setViewportSize({ width, height })
+    await bare.goto(guide)
+    await bare.evaluate(root => document.documentElement.style.fontSize = root + '%', root)
+    const message = bare.locator('#message')
+    // An empty message, reached with Tab, then three lines typed into it.
+    await bare.locator('#city').focus()
+    await bare.keyboard.press(next(browserName))
+    await expect(message).toBeFocused()
+    await still(bare)
+    expect.soft(unclear([await field()]), label + ' empty').toEqual([])
+    await bare.keyboard.type('One\nTwo\nThree')
+    await still(bare)
+    const typed = await field()
+    expect.soft(unclear([typed]), label + ' typed').toEqual([])
+    caretShows(typed, label + ' typed')
+    // Away and back with Shift+Tab, then the caret at the first and last lines, then back with Tab.
+    await bare.keyboard.press(next(browserName))
+    await bare.keyboard.press(back(browserName))
+    await expect(message).toBeFocused()
+    await still(bare)
+    caretShows(await field(), label + ' back')
+    for (const [key, row] of [['ArrowUp', 0], ['ArrowDown', 2]]) {
+      for (let i = 0; i < 3; i++) await bare.keyboard.press(key)
+      await still(bare)
+      const stop = await field()
+      expect(stop.row, label + ' ' + key).toBe(row)
+      caretShows(stop, label + ' ' + key)
+    }
+    await bare.keyboard.press(back(browserName))
+    await bare.keyboard.press(next(browserName))
+    await expect(message).toBeFocused()
+    await still(bare)
+    caretShows(await field(), label + ' forward')
+    // WebKit can put the caret back at the start on Tab. Append in every engine so the last
+    // line requires scrolling inside the field.
+    await message.evaluate(el => el.setSelectionRange(el.value.length, el.value.length))
+    await bare.keyboard.type('\nFour\nFive\nSix')
+    await still(bare)
+    await expect(message).toHaveValue('One\nTwo\nThree\nFour\nFive\nSix')
+    const long = await field()
+    expect(long.row, label + ' last line').toBe(5)
+    expect(await message.evaluate(el => el.scrollTop), label + ' scrolled inside').toBeGreaterThan(0)
+    caretShows(long, label + ' long')
+    await bare.keyboard.press(next(browserName))
+    await bare.keyboard.press(back(browserName))
+    await expect(message).toBeFocused()
+    await still(bare)
+    caretShows(await field(), label + ' long back')
+    // A single-line field keeps its whole indicator while the reader types and after Shift+Tab returns to it.
+    const name = bare.locator('#name')
+    await bare.locator('#html a[href="#colours"]').focus()
+    await bare.keyboard.press(next(browserName))
+    await expect(name).toBeFocused()
+    await bare.keyboard.type('Ada Lovelace')
+    await still(bare)
+    expect.soft(unclear([await field()]), label + ' name typed').toEqual([])
+    await bare.keyboard.press(next(browserName))
+    await bare.keyboard.press(back(browserName))
+    await expect(name).toBeFocused()
+    await still(bare)
+    expect.soft(unclear([await field()]), label + ' name back').toEqual([])
+  }
+  await bare.close()
 })
 
 test('the page moves for the keyboard only by what is hidden, and never for a pointer, a scrolling region or the reader', async ({ page, browserName }) => {

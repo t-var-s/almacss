@@ -43,7 +43,7 @@ The [December CSS review](../research/review/css-review.md) is complete. These i
 
 ### Guide layout and navigation
 
-- [ ] **Keyboard focus without scripting.** The [first link](../styleguide.html#page-first-link) clears the window, but native scrolling can still leave part of a field outside it. Check both Tab and Shift+Tab with doubled text on either side of the navigation change. Increasing the guide's bottom scroll padding to min(6em, 30vh) helped the forward walk but took the number of clipped stops in reverse from one to 18 in WebKit at 816 by 390px. See the [focus measurements](implementations.md#the-guides-own-chrome).
+- [ ] **Keyboard focus without scripting.** The [field checks](implementations.md#the-guides-own-chrome) cover empty fields and editing. Returning to a filled textarea can still clip the box around the visible caret. Check both directions around the navigation change. Firefox can leave buttons, the disclosure summary and the Editions region partly hidden even when they fit. In WebKit, Tab cut four buttons by up to 16px at 816 by 390px with doubled text. Increasing bottom scroll padding to min(6em, 30vh) took clipped stops in reverse from one to 18 there. A region taller than the available space needs its start in view.
 - [ ] **The intro's title beside the chapter headings.** With a 200% root and the sidebar, at 817px, the title fits on one line beside the illustration at 45.6px, below the 60px chapter headings. Decide whether a narrow intro may move the illustration off the title's line to let it grow.
 - [ ] **A current chapter that survives forced colours.** The navigation's current link differs only by weight there. Decide with the pressed and current state above.
 

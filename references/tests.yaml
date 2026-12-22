@@ -1160,10 +1160,22 @@ expectations:
       pointer, typing, dragging a slider, scrolling the table's region with
       the arrow keys and scrolling the page while a control keeps focus move
       the page no more than the browser does on its own. Without scripting
-      the guide's root keeps one em of bottom scroll padding, so the
-      browser's own focus scrolling leaves room below a control. This is
-      checked on the first link recipe's path and does not promise every
-      stop without scripting.
+      the root normally reserves one em of bottom scroll padding, checked
+      on the first link recipe's path. With all disclosures open, Tab from
+      the last chapter link through main and Shift+Tab back reach every
+      visible enabled field once each way. Each field in its initial state
+      and the button beside #name show whole with their indicators. Check
+      816 and 817 by 390px and 320 by 680px at a 200% root, 1280 by 950px
+      at the default size, 1024 by 768px doubled and 375 by 667px at 125%
+      in dark forced colours where supported.
+      The textarea stays fully visible after typing three short lines,
+      as does #name after typing and returning with Shift+Tab. On returning
+      to a filled textarea, the field can be partly outside the window.
+      Its caret line stays clear of the chrome and the window's bottom,
+      and the text at the caret shows inside the field. Check both returns,
+      the first and last lines and a six-line message that scrolls inside
+      the field, in 13 layouts from 320 by 390px to 1280 by 950px at roots
+      of 100, 125, 150 and 200%.
 
   - id: styleguide-preview-room
     title: A wide preview holds Bulma's tightest rows

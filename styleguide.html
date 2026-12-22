@@ -26,6 +26,16 @@
          indicator above the window's bottom, which WebKit and Chromium otherwise reached with the control's own edge. */
       scroll-padding-bottom: 1em;
     }
+    /* Without the script, a text field that takes focus reveals its caret rather than its box. The room past the caret
+       holds the rest of the field and its indicator, up to 7px more than 1em below a large field in WebKit. The same room
+       above keeps a field where Firefox, which centres the field's box in that room, put it before. An empty textarea
+       shows from its first line: the root leaves just the bar and 16px above, for the field's own padding and indicator,
+       and room for the rest of its three lines below. Its top margin returns the difference to Firefox, which scrolls its
+       box. Once it holds text the caret can be on any line, and room for lines below it would scroll the field up under
+       the bar, so a filled textarea keeps the guide's usual room. */
+    :root:has(.switch[hidden]):has(main input:focus) { scroll-padding-block: calc(6.75em + 8px) calc(1em + 8px) }
+    :root:has(.switch[hidden]):has(main textarea:placeholder-shown:focus) { scroll-padding-block: calc(4.75em + 17px) calc(3.5em + 8px) }
+    :root:has(.switch[hidden]) main textarea:placeholder-shown { scroll-margin-top: calc(3.5em - 8px) }
     /* The body is an Alma page region. The bar reaches both edges, and its contents and the shell
        share the content lines. 4% of the window up to 83.5rem, which is 1336px at the default size. */
     body { background: var(--paper); color: var(--ink); --alma-page-inset: 4%; --alma-page-limit: 83.5rem }
@@ -204,6 +214,10 @@
     /* 816 and 540px at the default size. In em they follow the reader's font size as zoom does. */
     @media (max-width: 51em) {
       :root { --top: 3.875rem; scroll-padding-top: 8.5em }
+      /* The same 8px around a field's caret. Above an empty textarea, the strip's line and its 37px of padding, margins
+         and rule join the bar, its rule and the 16px. */
+      :root:has(.switch[hidden]):has(main input:focus) { scroll-padding-top: calc(8.5em + 8px) }
+      :root:has(.switch[hidden]):has(main textarea:placeholder-shown:focus) { scroll-padding-top: calc(5.1875em + 54px) }
       /* One column instead of display: block. WebKit returned a reader deep in the guide to the top when the shell changed display. */
       .shell { grid-template-columns: minmax(0, 1fr); gap: 0 }
       .nav {
