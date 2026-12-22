@@ -46,5 +46,5 @@ Start with the [eight interactive layouts](layout/layout.html) and their [findin
 - [Popovers with explicit controls](interactions/popover.md) compares centred and anchored panels, focus on opening and dismissal, and scrolling a long note. The [example](interactions/popover.html) uses the current stylesheet when opened directly. The study pins both the guide and stylesheet.
 - [Modal dialogs](interactions/modal.md) checks native commands, close controls, fallback semantics and whether focus returns to a visible trigger after scrolling.
 - [Native progress and loading indicators](interactions/progress.md) compares width, colour and motion in three engines. The [fixture](interactions/progress.html) shows the current framework, and the script uses the historical stylesheet.
-- [Release minimums](browser-support/release-floors.md) derives two sets of browser versions from the features used in the stylesheet and checks the scope of the compatibility warnings.
+- [Release minimums](browser-support/release-floors.md) checks the original stylesheet and compatibility warnings. The [release update](browser-support/release-floors-delta.md) adds the new controls, native HTML dependencies, author CSS and optional Allo.
 - [Browser support study](browser-support/baseline.md) tests newer CSS against the layouts that would use it.

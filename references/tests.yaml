@@ -522,6 +522,12 @@ expectations:
       that way is outside the core. It may need a newly available feature to
       work at all and has no fallback below that. The styleguide marks every
       element outside the core and names the feature it needs.
+    threshold: >-
+      For each release record the earliest versions for the core and for all
+      features, including the HTML and author CSS required by the examples.
+      Check explicit popover controls at the core minimum without relying on
+      outside taps. Check the command dialog at the minimum for all features.
+      Distinguish estimates from results on those browser versions.
 
   - id: normalisation-consistent
     title: Plain elements share the properties Alma normalises

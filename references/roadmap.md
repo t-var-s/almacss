@@ -67,7 +67,7 @@ What the review's evidence does not cover. The [notes](implementations.md#access
 - A screen reader, a Windows contrast theme, text-only zoom and Safari's text settings.
 - Print outside Chromium's PDF output, and page regions across sheet breaks. The [masthead recipe](implementations.md#a-band-with-its-own-scheme) was checked on one sheet in Chromium.
 - Content from a CMS on a page region's lines.
-- Recheck the [derived minimum versions](../research/browser-support/release-floors.md) against the release stylesheet. Verify the core and enhancements on their oldest supported browsers, including iOS Safari. The pinned engines alone cannot establish that support.
+- Verify the [estimated minimums](../research/browser-support/release-floors-delta.md) on the oldest browsers in each set, including iOS Safari. Check popover dismissal with explicit controls, command dialogs and both colour paths. Repeat the estimate if the candidate changes any dependencies.
 
 ## Release preparation
 
