@@ -18,7 +18,7 @@ The [December CSS review](../research/review/css-review.md) is complete. These i
   - **To watch.** The [size budget](tests.yaml) is 50KB minified and the stylesheet is about 6KB today. The specification leaves out Bulma's helper classes and asks Alma not to generate every combination of colour, spacing and breakpoint.
 - [ ] **Table.** Add a table and a table-container. Decide which of Bulma's modifiers to support (is-bordered, is-striped, is-narrow, is-hoverable and is-fullwidth). Test borders and stripes on the surfaces in the [accessibility study](../research/accessibility/access.md).
   - Replace the inline overflow style in the [guide](../styleguide.html#html) with table-container and update the [notes](implementations.md#long-words). Keep the region's label and tabindex in the HTML.
-  - Decide how to handle a button squeezed by a table cell or an automatic grid track. In a 220px table, [Save draft wrapped to four lines](implementations.md#controls) at 54 to 64px wide.
+  - Decide how to handle a [button squeezed by a table cell or an automatic grid track](../research/table/table.md#squeezed-buttons). In a 220px table, [Save draft wrapped to four lines](implementations.md#controls) at 54 to 64px wide.
 
 ### Native interactions and states
 

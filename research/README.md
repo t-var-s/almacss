@@ -26,6 +26,7 @@ Start with the [eight interactive layouts](layout/layout.html) and their [findin
 - [Lists, quotations and figures](typography/ordinary.md) compares the browser's defaults, Bulma's content rules and a minimal candidate, and measures how far list markers reach.
 - [Contrast measurements](colour/contrast.md) cover custom colours, card contents and field borders.
 - [Control sizing](controls/controls.md) compares fixed heights, minimums and natural sizing.
+- [Tables](table/table.md) measures the scrolling region, cell padding, focus indicators at its edge and buttons squeezed by a cell or an automatic grid track.
 
 ## Accessibility, interactions and browser support
 
