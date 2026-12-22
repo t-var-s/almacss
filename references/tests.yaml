@@ -716,7 +716,11 @@ expectations:
       inline, with neither dead controls nor a focus jump on page load.
       Plain cards and unrelated popovers keep their own styles.
     threshold: >-
-      Test with and without a following sibling. At 320px with doubled
+      Check the note with and without a following sibling, and as a direct
+      child of stack, page stack, cluster, columns, grid, buttons and tags.
+      Opposite gutters differ by at most 1px and each leaves at least 4% of
+      the viewport on its axis, allowing 0.5px for rounding. Other children
+      keep the layout's usual spacing. At 320px with doubled
       text, long translated content scrolls inside the panel, the close
       button starts in view with its whole indicator and the page has
       no horizontal overflow. Check right-to-left text, both schemes,
