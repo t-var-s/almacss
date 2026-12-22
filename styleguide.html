@@ -333,6 +333,7 @@
       <a href="#buttons"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M9 12h6"/></svg>Buttons</a>
       <a href="#tags"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="3"/><path d="M7 12h10"/></svg>Tags</a>
       <a href="#inputs"><svg class="icon" viewBox="0 0 24 24"><path d="M13 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9m6 0h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1M16 3v18m-2-18h4m-4 18h4M6 12h4"/></svg>Inputs</a>
+      <a href="#accordion"><svg class="icon" viewBox="0 0 24 24"><path d="M3 4h18M3 12h18M3 20h18M7 7.5l2 2 2-2m-4 8 2 2 2-2"/></svg>Accordion</a>
       <a href="#cards"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 10h18M7 15h5"/></svg>Cards</a>
       <b>Layout</b>
       <a href="#page"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h8M8 12h8M3 16h18"/></svg>Page</a>
@@ -646,6 +647,30 @@
             </form>
           </div>
         </div>
+      </section>
+      <section class="chapter" id="accordion">
+        <h2>Accordion</h2>
+        <p class="note prose">Put native <code>details</code> elements directly inside an <code>accordion</code> group. Each question opens and closes on its own with a click, a tap, Enter or Space, and the browser draws its marker. Links in an open answer join the keyboard order.</p>
+        <div class="example">
+          <div class="preview">
+            <div class="accordion">
+              <details>
+                <summary>Can I take my bicycle on the ferry?</summary>
+                <p>Yes, outside the morning and evening peaks. Wheel it on after foot passengers.</p>
+                <p>Read the other questions or go <a href="#top">back to the top</a>.</p>
+              </details>
+              <details>
+                <summary>Do I need to book a seat?</summary>
+                <p>No. Buy a ticket at the pier or tap a contactless card at the gate.</p>
+              </details>
+              <details>
+                <summary>Can I travel with my dog?</summary>
+                <p>Yes. Keep it on a lead and off the seats.</p>
+              </details>
+            </div>
+          </div>
+        </div>
+        <p class="note prose">Keep the group together as one item inside a <code>stack</code>. To allow only one open answer in supporting browsers, give the items a shared <code>name</code> unique to that group. Closing an earlier answer can move the new question out of view. Browsers that ignore <code>name</code> keep the items independent.</p>
       </section>
       <section class="chapter" id="cards">
         <h2>Cards</h2>

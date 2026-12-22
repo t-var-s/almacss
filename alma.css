@@ -87,7 +87,7 @@
   h4 { font-size: 1.5rem }
   h5 { font-size: 1.25rem }
   h6 { font-size: 1rem }
-  :where(:is(p, pre, .card, .columns):not(:last-child)) { margin-block-end: var(--alma-space) }
+  :where(:is(p, pre, .card, .columns, .accordion):not(:last-child)) { margin-block-end: var(--alma-space) }
   :where(:is(h1, h2, h3, h4, h5, h6):not(:last-child)) { margin-block-end: 0.5em }
   a {
     /* A coloured card supplies --_accent. Everywhere else it is unset. */
@@ -292,6 +292,13 @@
   @media print {
     :where(.card, .button, .input) { break-inside: avoid }
   }
+
+  /* See the accordion layout trial in references/implementations.md. */
+  :where(.accordion > details) { border-block-start: 1px solid var(--alma-border) }
+  :where(.accordion > details:last-of-type) { border-block-end: 1px solid var(--alma-border) }
+  :where(.accordion > details > summary) { padding-block: 0.5em; cursor: pointer }
+  :where(.accordion > details[open]) { padding-block-end: 1em }
+  :where(.accordion > details[open] > summary) { margin-block-end: max(0.5em, 6px) }
 
   :where(.container) {
     inline-size: 100%;

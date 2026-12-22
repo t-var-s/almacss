@@ -10,7 +10,7 @@ The [December CSS review](../research/review/css-review.md) is complete. The spe
 ## First release priorities
 
 1. Verify [consumer skill discovery](#release-preparation) in a client. The [external trial](implementations.md#consumer-trial) covered the instructions, including optional Allo and manual upgrades.
-2. Build the [accordion](#native-interactions-and-states) and check which other interactions work without script across the supported browsers.
+2. Check [popovers and modal dialogs](#native-interactions-and-states) in the guide and on their own before moving on to carousels and masonry.
 3. Verify the proposed release contents, accessibility, browser floors, size and licences. Record remaining owner decisions before distribution.
 
 These are priorities for investigation and implementation. They do not commit every experiment or interaction to the first release.
@@ -23,8 +23,7 @@ The [implementation notes](implementations.md#element-coverage) account for all 
 
 ### Native interactions and states
 
-- [ ] **Interactions without JavaScript.** The [specification](specifications.md#interactions-without-javascript) names accordions, modals, close buttons, popovers, carousels and masonries and leaves the list open. The [notes](implementations.md#interactions-without-javascript) map each to its native element and sort it by the [support policy](implementations.md#browser-support). [interactions-without-script](tests.yaml) holds the expectation. Only the [close button](implementations.md#close-button) is built, with a dialog in the guide that it dismisses without script.
-  - **Accordion.** Implement the [opt-in group](implementations.md#interactions-without-javascript) with the accordion class and independent items. Check small text, translated content, keyboard navigation and nested groups against the [study](../research/interactions/accordion.md).
+- [ ] **Interactions without JavaScript.** The [specification](specifications.md#interactions-without-javascript) names accordions, modals, close buttons, popovers, carousels and masonries and leaves the list open. The [notes](implementations.md#interactions-without-javascript) map each to its native element and sort it by the [support policy](implementations.md#browser-support). [interactions-without-script](tests.yaml) holds the expectation. The [close button](implementations.md#close-button) dismisses a dialog without script and the [accordion](../styleguide.html#accordion) groups independent disclosures.
   - **Popover.** Implement [popover cards](implementations.md#popover-cards) and verify keyboard focus, gutters, long content, control visibility and the inline fallback. Check announcements with a screen reader and outside taps on iOS.
   - **Modal.** Repeat the [disclosure trial](../research/interactions/disclosure.md) in the guide with scripting disabled. Check focus, scrolling, touch and assistive technology.
   - **Layout interactions.** The [support map](../research/interactions/native-coverage.md) rules out depending on generated scroll controls or grid lanes. Test scroll snap with ordinary links for the carousel. Verify reading order before proposing a masonry fallback.
@@ -79,5 +78,5 @@ What the review's evidence does not cover. The [notes](implementations.md#access
 
 - [ ] **Release links.** The [two ZIPs](implementations.md#release-files) can be [built and verified locally](development.md#preparing-release-candidates). Add the actual repository and asset links once available. Repeat the offline extraction check on the tagged candidate. Upgrades remain manual.
 - [ ] **Consumer skill discovery.** Install the shipped skill in a separate project, start a fresh client there and verify that a matching request loads it without naming the file. The [consumer trial](implementations.md#consumer-trial) used an explicit read.
-- [ ] **Release checks.** Review the complete guide, compare against Bulma, recheck the [compatibility warnings](implementations.md#browser-support) against the release targets and measure the minified core against the provisional 50 KB budget before compression. With native progress the compact stylesheet measured 12,683 bytes including both licence notices.
+- [ ] **Release checks.** Review the complete guide, compare against Bulma, recheck the [compatibility warnings](implementations.md#browser-support) against the release targets and measure the minified core against the provisional 50 KB budget before compression. With the accordion the compact stylesheet measured 13,069 bytes including both licence notices.
 - [ ] **Maintenance.** Revisit the [original maintenance goals](../research/review/exploration.md#maintenance-goals), including repository hosting, a second maintainer, private issue reporting and a provider for automated checks.

@@ -18,7 +18,7 @@ Playwright Test runs the [browser suite](../tests) against the file on disk. The
 
 Continuous integration can run these same scripts when a provider is chosen.
 
-On 22 December 2026 the suite had 453 checks across the three engines. 444 passed and 9 were skipped. WebKit has no font size setting to drive and does not paint forced colours under emulation, and only Chromium can change the font preference of an open page. The Baseline check reported the three warnings described under [browser support](implementations.md#browser-support).
+On 22 December 2026 the suite had 483 checks across the three engines. 474 passed and 9 were skipped. WebKit has no font size setting to drive and does not paint forced colours under emulation, and only Chromium can change the font preference of an open page. The Baseline check reported the three warnings described under [browser support](implementations.md#browser-support).
 
 ## Preparing release candidates
 
