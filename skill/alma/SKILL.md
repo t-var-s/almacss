@@ -10,7 +10,7 @@ metadata:
 
 ## Check your role first
 
-This skill is for projects that use Alma. If the working directory is the Alma repository itself, stop following this skill and work from that repository's README.md instead. You can recognise the Alma repository by a README.md that introduces Alma as a CSS framework in development, alongside references/specifications.md.
+This skill is for projects that use Alma. If you are working in the Alma repository itself, stop following this skill and work from that repository's README.md instead. Look at the project root, the top of the repository or folder holding the project, even when you start in a subdirectory. It is the Alma repository when the root holds skill/alma/SKILL.md, the source of this skill, together with the development files references/specifications.md and references/development.md, which never ship. A project holding only the portable files, alma.css, styleguide.html, LICENSE and skill/alma/SKILL.md, uses Alma, so continue. If you are unsure, ask the author before changing anything.
 
 ## What Alma is
 
@@ -20,12 +20,17 @@ Your job is to keep the project's look in one coherent framework. Do not let it 
 
 ## Set up Alma in a project
 
-1. Look for the project's Alma: an alma folder, or the place recorded by the author, with alma.css, styleguide.html and VERSION. If they exist, use them and go to the next section.
-2. Otherwise, get the stylesheet and styleguide for the Alma version named in this skill's metadata. Alma is not published yet, so ask the author where to get the files.
-3. Copy alma.css and styleguide.html into an alma folder in the project, unless the author prefers another place.
-4. Write the Alma version into alma/VERSION.
-5. Link alma.css from the site's pages and check that styleguide.html renders.
-6. Give each page a page region. Put class="page" on the body, or on the main element when the body holds something else, so the content stays off the edge of the window. Without it a page starts at the very edge and a focus indicator is cut there.
+Keep alma.css, styleguide.html, Alma's LICENSE and VERSION together. The MIT notice stays with the stylesheet. During setup, preserve the project's existing copies of these files and add only what is missing. Changes to the project's Alma come later, when the author asks, through the styleguide process.
+
+1. Look for an existing copy in the location the author specified, in an alma folder, at the root and wherever the site's pages link alma.css. Check for both alma.css and styleguide.html, even if only one remains. Count a licence or version file only if it belongs to Alma. Keep existing files byte for byte.
+2. If all four are present, setup is done. Do not re-link pages or rewrite their boilerplate.
+3. Otherwise, tell the author which files are missing and add only those, in the folder found or in a new alma folder unless the author prefers another place.
+   - For a missing alma.css or styleguide.html, use the supplied files or the source recorded in VERSION. Ask the author for the files if neither is available. Alma has no published location yet. When its partner is already present, it may be edited, so a file from another revision may not match it. Say so, and check the styleguide with the stylesheet after adding it.
+   - For a missing LICENSE, add Alma's licence from the same source. Never write over a LICENSE that belongs to the project, such as one at the site's root. If the Alma folder already holds a LICENSE that is not Alma's, ask the author where to keep Alma's notice.
+   - For a missing VERSION, write it as in step 4. If the project has its own VERSION in that folder, leave it untouched and ask where to keep Alma's version record.
+4. When creating VERSION, record the Alma version or source commit and where the files came from. Write unknown for any part you do not know, and say so. If you only added missing files, record their source separately. It cannot establish the origin of the files you found. Never invent a version, and never write unreleased, the value in this skill's metadata, as a version.
+5. Link alma.css from the site's pages only once the file is present. Leave pages that already link it as they are. Make each new page a standalone HTML document with a doctype, a language, UTF-8, a viewport meta element, a title and a relative link to alma.css. Without the doctype a browser falls back to quirks mode, and without the viewport line a phone lays the page out at desktop width. Check that styleguide.html renders.
+6. Give each new page a page region. Put class="page" on the body, or on the main element when the body holds something else, so the content stays off the edge of the window. Without it a page starts at the very edge and a focus indicator is cut there. If an existing page lacks a region, suggest adding one.
 
 ## Decide how to make a change
 

@@ -4,14 +4,22 @@ Alma is an open-source CSS framework in early development. Inspired by [Bulma](h
 
 Open [styleguide.html](styleguide.html) directly in a browser to try the prototype. The examples and chapter links work without JavaScript. With the guide’s script enabled, you can switch colour schemes, pick a custom colour, adjust layouts and copy each example’s HTML. Recipes such as the [dark masthead](styleguide.html#page-dark-band) also include author CSS to copy into your stylesheet. There’s no release to install yet.
 
-To use the prototype in a project, copy [alma.css](alma.css) and the styleguide into the same folder. Link the stylesheet from your page. The framework needs no build or JavaScript.
+To use the prototype in a project, copy [alma.css](alma.css), the styleguide and the [licence](LICENSE) into the same folder. Keep the licence with the stylesheet when you edit or share it. Save this page in that folder and open it in a browser. The doctype keeps browsers in standards mode, and the viewport line lets phones lay the page out at their own width. The framework needs no build or JavaScript.
 
 ```html
-<link rel="stylesheet" href="alma.css">
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hello, Alma</title>
+  <link rel="stylesheet" href="alma.css">
+</head>
 <body class="page">
   <h1>Hello, Alma.</h1>
   <p><button class="button is-primary">Save</button></p>
 </body>
+</html>
 ```
 
 The page class leaves space at both sides of the window and limits content to 72rem. If your page starts with a link, [leave 1em above it](styleguide.html#page-first-link) for the focus outline. The [page chapter](styleguide.html#page) shows how one part of a page can use more room or reach both edges, and how a prose group keeps text to a comfortable line. In [a prose group](styleguide.html#html-prose), list markers sit inside the first line and figures and quotations align with the text.
@@ -57,6 +65,6 @@ Run these from the project root using the versions in [package-lock.json](packag
 - npm run compare refreshes the [comparison page](comparison.html) and checks geometry against Bulma 1.0.4. The first run downloads and verifies Bulma, Allo Friendly and their licences.
 - npm run research runs the [exploratory checks](references/development.md#studies). Run the comparison once first to cache the reference files.
 
-The [skill](skill/alma/SKILL.md) folder holds the agent skill that Alma ships to its users, for building their own Alma in their projects. If you or your agent are developing Alma, treat it as source to edit, like the stylesheet, not as instructions to follow.
+The [skill](skill/alma/SKILL.md) folder holds the agent skill that Alma ships to its users, for building their own Alma in their projects. If you or your agent are developing Alma, treat it as source to edit, like the stylesheet, not as instructions to follow. The skill holds instructions only. Share it with alma.css, the styleguide and the licence.
 
 [MIT licence](LICENSE)

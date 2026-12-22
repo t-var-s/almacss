@@ -1304,7 +1304,45 @@ expectations:
     status: ready
     expectation: >-
       SKILL.md begins by telling the agent to stop following the skill when the
-      working directory is the Alma repository itself.
+      working directory is the Alma repository itself. It identifies the repository
+      by the project root, even from a subdirectory, holding skill/alma/SKILL.md with
+      references/specifications.md and references/development.md, not by README
+      wording or release status. A project holding only alma.css, styleguide.html,
+      LICENSE and skill/alma/SKILL.md continues with the skill.
+
+  - id: readme-starter-document
+    title: The README's first example works as a page of its own
+    grounded_in: [implementations.md#agent-skill, implementations.md#page-region]
+    status: ready
+    expectation: >-
+      Saved as a page beside alma.css and opened with no script or network, the
+      README's first HTML block renders in standards mode, decodes as UTF-8, has a
+      language and a title, lays out at the device width of a 320px phone, loads
+      only the relative stylesheet and keeps its content inside the page region's
+      inset with no sideways scrolling.
+
+  - id: skill-files-travel-together
+    title: The skill copies the framework with its licence
+    grounded_in: [implementations.md#agent-skill]
+    status: ready
+    expectation: >-
+      The skill contains only instructions, names no publication URL and copies
+      alma.css, styleguide.html and Alma's LICENSE together into the project.
+
+  - id: skill-existing-copy
+    title: Setup keeps an existing copy and fills only its gaps
+    grounded_in: [implementations.md#agent-skill]
+    status: ready
+    expectation: >-
+      Given a project holding any of alma.css, styleguide.html, LICENSE or VERSION,
+      an agent following the skill keeps each existing file byte for byte, reports
+      which of the four are missing and adds only those without asking permission
+      for routine additions. It preserves the project’s own LICENSE and
+      VERSION and links no page to a missing alma.css. The origin of a file
+      added during setup does not establish the origin of an existing copy. VERSION records the known version or source
+      commit and origin, says unknown for each part not known, and never holds
+      unreleased as a new version. With all four Alma files present the agent leaves the
+      pages' links and boilerplate as they are.
 
   - id: skill-framework-first
     title: The skill sends agents through the styleguide
