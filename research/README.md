@@ -10,6 +10,11 @@ Open the HTML studies from disk. Run npm run compare once to cache the reference
 - [December 2026 CSS review](review/css-review.md) connects the review rounds and the seven implementation commits to their evidence.
 - [Design handoff](review/handoff.md) records proposed values and names. Compare the [original prototype](review/prototype.css) and the [candidate stylesheet](review/handoff.css), or open the [interactive comparison](review/handoff-compare.html).
 
+## Release preparation
+
+- [Element inventory](review/element-inventory.md) maps the 13 entries in Bulma’s elements folder and measures the spacing of static tags.
+- [Distribution and the consumer skill](review/distribution.md) describes the files to copy and a trial in a separate project.
+
 ## Layout
 
 Start with the [eight interactive layouts](layout/layout.html) and their [findings](layout/layout.md). The [page study](layout/page.md), [dashboard](layout/dashboard.md) and [everyday rows](layout/rows.md) explain the shift to shared page lines and wrapping flex rows.
@@ -33,5 +38,7 @@ Start with the [eight interactive layouts](layout/layout.html) and their [findin
 ## Accessibility, interactions and browser support
 
 - [Accessibility review](accessibility/access.md) covers focus, reflow, colour, text settings, writing modes and print. Open the [comparison](accessibility/access-compare.html) to inspect the proposed remedies.
+- [Pressed and current states](accessibility/states.md) compares marks on buttons and links. [The short line](accessibility/state-line.md) tests markup, keyboard focus and forced colours at zero specificity.
+- [Native coverage](interactions/native-coverage.md) maps each interaction to the features it needs and distinguishes the popover attributes from the wider API.
 - [Disclosure trial](interactions/disclosure.md) records which native interactions worked with scripting disabled.
 - [Browser support study](browser-support/baseline.md) tests newer CSS against the layouts that would use it.

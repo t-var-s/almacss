@@ -601,6 +601,20 @@ expectations:
       are outside the scope for now, except those that interactions-without-script
       brings in.
 
+  - id: tag-group
+    title: Static tags wrap in a compact group
+    grounded_in: [specifications.md#layout, implementations.md#element-coverage]
+    status: ready
+    expectation: >-
+      A tags group wraps its static tag labels at their natural widths with a gap of 0.5rem. A group can set its own gap without taking a surrounding layout’s gap or passing its gap to another group. A label wider than the available line wraps inside its tag, including with doubled text and an unbroken word.
+
+  - id: button-state-line
+    title: A short line marks a pressed button or a current link styled as a button
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#controls]
+    status: provisional
+    expectation: >-
+      A button with aria-pressed="true" and a current link styled as a button show a short line inside the control. The line is distinct from keyboard focus in both schemes and in forced colours. Changing the state leaves the control’s dimensions and surrounding layout unchanged. Plain links, submit inputs, static tags, mixed and false states and an empty current value show no line.
+
   - id: interactions-without-script
     title: Interactive elements work without JavaScript
     grounded_in: [specifications.md#interactions-without-javascript, implementations.md#interactions-without-javascript]
@@ -753,13 +767,20 @@ expectations:
       no @font-face rules. A page that links only the core stylesheet requests no
       font files.
 
+  - id: font-package
+    title: The optional font stylesheet and its files work together offline
+    grounded_in: [specifications.md#what-alma-should-feel-like, implementations.md#allo-font-delivery]
+    status: ready
+    expectation: >-
+      The optional stylesheet loads the unmodified Friendly variable roman and the regular and bold obliques by relative URL. The three files match the pinned Allo release and travel with its copyright notices and SIL Open Font License. No external service is needed. A page using only upright text requests only the roman.
+
   - id: font-optional-italic
     title: Italic text uses Allo's drawn obliques
     grounded_in: [implementations.md#allo-font-delivery]
     status: ready
     expectation: >-
       With the optional font stylesheet linked, em and i elements render with Allo's
-      drawn oblique faces and the browser applies no synthesised slant.
+      drawn oblique faces and the browser applies no synthesised slant. Weights 400 and 500 use the regular oblique, and 650, 700 and 900 use the bold oblique.
 
   - id: font-readable-while-loading
     title: Text stays readable while Allo loads

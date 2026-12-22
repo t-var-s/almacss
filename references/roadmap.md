@@ -10,7 +10,7 @@ The [December CSS review](../research/review/css-review.md) is complete. The spe
 ## First release priorities
 
 1. Prepare [optional Allo delivery and the consumer skill](#release-preparation). Test a local copy in a separate project while publication and upgrade policy are open.
-2. Account for the remaining [elements](#element-coverage), starting with tags. Establish [pressed and current states](#native-interactions-and-states) with a real control. Start native interactions with the support already measured in the disclosure study.
+2. Implement static tag labels and a tags group with a local gap of 0.5rem. Account for the remaining [elements](#element-coverage) using the [inventory](../research/review/element-inventory.md). Establish [pressed and current states](#native-interactions-and-states) with a real control. Start native interactions with the support already measured in the disclosure study.
 3. Verify the proposed release contents, accessibility, browser floors, size and licences. Record remaining owner decisions before distribution.
 
 These are priorities for investigation and implementation. They do not commit every experiment or interaction to the first release.
@@ -28,9 +28,9 @@ These are priorities for investigation and implementation. They do not commit ev
 
 - [ ] **Interactions without JavaScript.** The [specification](specifications.md#interactions-without-javascript) names accordions, modals, close buttons, popovers, carousels and masonries and leaves the list open. The [notes](implementations.md#interactions-without-javascript) map each to its native element and sort it by the [support policy](implementations.md#browser-support). [interactions-without-script](tests.yaml) holds the expectation. Nothing is built.
   - **Tested in isolation.** The [disclosure trial](../research/interactions/disclosure.md) covered a modal, popovers and an accordion without Alma. Repeat it in the styleguide with scripting disabled. Check focus, scrolling, touch and assistive technology.
-  - **Not tried.** A carousel and a masonry layout. For each, find what all three engines support before choosing a mechanism.
+  - **Layout interactions.** The [support map](../research/interactions/native-coverage.md) rules out depending on generated scroll controls or grid lanes. Test scroll snap with ordinary links for the carousel. Verify reading order before proposing a masonry fallback.
   - **To decide when scheduling.** Names where Bulma has none, for the accordion, the carousel and the masonry layout. Whether the modal and the popover take Bulma's modal and dropdown names when their markup and behaviour differ.
-- [ ] **A pressed and a current state.** Alma has no vocabulary for either. The accessibility review asked for one before the first component that needs it. An outline or a border survives forced colours and a shadow does not. The guide's scheme control now takes a border there, and its navigation still marks the current chapter by weight alone.
+- [ ] **A pressed and a current state.** The owner chose a [short line](../research/accessibility/state-line.md) inside a pressed button or a current link styled as a button. Preserve zero specificity and distinguish the line from focus in forced colours. Leave plain links, submit inputs, mixed states and static tags alone.
 
 ### Layout and colour defaults
 
@@ -77,7 +77,7 @@ What the review's evidence does not cover. The [notes](implementations.md#access
 
 ## Release preparation
 
-- [ ] **Optional Allo package.** Choose the build, measure the font downloads separately, include the licence and test drawn italics, loading and fallback behaviour. The [font delivery notes](implementations.md#allo-font-delivery) describe the choices.
-- [ ] **Distribution and agent skill.** Decide where to publish versioned files and whether to support upgrades. Replace the download placeholder in the [consumer skill](../skill/alma/SKILL.md) and test it in a separate project.
+- [ ] **Optional Allo package.** Ship Friendly with regular and bold obliques, the licence and a separate stylesheet. Test the actual files for drawn italics, loading and fallback behaviour. The [font delivery notes](implementations.md#allo-font-delivery) describe the choices.
+- [ ] **Distribution and agent skill.** Decide where to publish versioned files and whether to support upgrades. First [test the local handoff](../research/review/distribution.md) and protect edited copies without a version. Replace the download placeholder in the [consumer skill](../skill/alma/SKILL.md) and test it in a separate project.
 - [ ] **Release checks.** Review the complete guide, compare against Bulma, recheck the [compatibility warnings](implementations.md#browser-support) against the release targets and measure the minified core against the provisional 50 KB budget before compression.
 - [ ] **Maintenance.** Revisit the [original maintenance goals](../research/review/exploration.md#maintenance-goals), including repository hosting, a second maintainer, private issue reporting and a provider for automated checks.
