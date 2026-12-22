@@ -633,6 +633,24 @@ expectations:
     threshold: >-
       At least 3:1 between the line and the fill beside it. The line is 2px thick at the small and regular sizes and 3px at large.
 
+  - id: close-button
+    title: A named close button keeps a square target around a ring in the text colour
+    grounded_in: [specifications.md#interactions-without-javascript, specifications.md#accessibility-and-appearance, implementations.md#close-button]
+    status: ready
+    expectation: >-
+      A native button with the delete class, an aria-label and a × in a span with aria-hidden="true" takes its accessible name from the label alone. It draws a circular ring in the text colour around the ×, centred in a transparent square target that grows with the root and never falls below 24px. A pointer reaches the button at all four corners of the target. The glyph and the ring take the surrounding text colour, including an author's own, on the page, in default and coloured cards and in a dialog, in both schemes, at rest, on hover and while pressed. In forced colours the rendered ring keeps its top, bottom and both sides in the system's colours, at the default and a doubled root in both schemes, and keyboard focus keeps its own indicator on the button. Keyboard focus shows Alma's whole indicator. Hover and pressing by a real pointer each apply and change the fill inside the ring. A disabled close button looks unavailable, keeps its ring, is skipped by Tab and does nothing when pressed. Space on a focused close button does not scroll the page. Every rule keeps zero specificity, so one author class can restyle it. Its rules select only the class and its span, with no generated content and no vendor selector, and a plain button, an open dialog, its form and an open disclosure compute the same with and without them.
+    threshold: >-
+      A 24px target and a 20px ring at a 16px root, 1.5rem and 1.25rem at a 32px root and 24px with a 10px root, within 0.05px. The ring centred within 0.5px. At least 3:1 for the glyph against what lies behind it and for the ring against both sides, in every sample of the checks, including cards on #747474 to #777777, two crossover colours and every role while pressed, and 2px or more of solid focus outline that no ancestor clips.
+
+  - id: close-button-dialog
+    title: The styleguide dismisses a dialog with a close button and no script
+    grounded_in: [specifications.md#interactions-without-javascript, specifications.md#styleguide, implementations.md#close-button]
+    status: ready
+    expectation: >-
+      The Buttons chapter shows a labelled dialog that is open and not modal, inside its preview, with a close button in a form with method="dialog". Its note says how to dismiss it and that a reload shows it again. With scripting disabled, Enter, Space, a click and a tap each close the dialog without changing the address or either scroll position, and what follows moves up by the dialog's height. Focus then settles on the body, and the next Tab reaches the first control after the example. With the guide's script the listing keeps the dialog's open markup after it closes. The example's HTML and its listed author CSS, copied to a page that links only Alma, keep the dialog in the flow, lay it out as in the guide and close it the same way. A translated, enlarged or right-to-left heading never runs under the button, which stays at the inline end. At 320px with a doubled root the message takes the dialog's whole line below the heading and the button, clear of both, and no word breaks inside itself.
+    threshold: >-
+      320px with 16 and 32px roots, Portuguese and German left to right and Arabic right to left, with no sideways scroll. The message's width within 0.5px of the dialog's content width.
+
   - id: interactions-without-script
     title: Interactive elements work without JavaScript
     grounded_in: [specifications.md#interactions-without-javascript, implementations.md#interactions-without-javascript]

@@ -245,7 +245,17 @@
       .source-link span { display: none }
     }
   </style>
-  <!-- Author CSS for the recipes in the Page, Columns and Grid chapters. The guide lists each rule set beside its example's HTML. -->
+  <!-- Author CSS for the recipes in the Buttons, Page, Columns and Grid chapters. The guide lists each rule set beside its example's HTML. -->
+  <style data-recipe="dismiss">
+    /* An open dialog that is not modal sits over the page by default. This one takes its place in the flow. */
+    .ferry-notice { position: static; margin: 0; padding: 0.5rem }
+    /* Only while open, so closing still hides it. The heading shares the first row with the close button
+       at the inline end, and the message takes the whole line below them. */
+    .ferry-notice[open] { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: start }
+    .ferry-notice > h4 { margin: 0; font-size: 1.125rem }
+    .ferry-notice > p { grid-column: 1 / -1 }
+    .ferry-notice > form { grid-area: 1 / 2 }
+  </style>
   <style data-recipe="masthead">
     .masthead { padding-block: 1em }
     @media screen {
@@ -523,6 +533,19 @@
               <button class="button is-large">Large</button>
               <button class="button" disabled>Disabled</button>
             </div>
+          </div>
+        </div>
+        <h3 id="button-delete">Dismiss a dialog with a close button</h3>
+        <p class="note prose">A <code>delete</code> button inside a form with <code>method="dialog"</code> closes the dialog around it, with no script. Name the button with <code>aria-label</code> and keep the × in a span with <code>aria-hidden="true"</code>. The class only draws the button, so the form supplies the action. Press the button once to dismiss this example, then reload the page to see it again. An open dialog that is not modal sits over the page by default, so the author CSS keeps it in place.</p>
+        <div class="example wide" data-recipe="dismiss">
+          <div class="preview">
+            <dialog class="ferry-notice" open aria-labelledby="ferry-notice-title">
+              <h4 id="ferry-notice-title">Pier change</h4>
+              <p>This week the 18:40 ferry to Cacilhas leaves from pier 2.</p>
+              <form method="dialog">
+                <button class="delete" aria-label="Close"><span aria-hidden="true">×</span></button>
+              </form>
+            </dialog>
           </div>
         </div>
         <h3 id="button-states">Pressed and current</h3>

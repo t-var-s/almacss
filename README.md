@@ -39,6 +39,8 @@ The folder holds Allo’s variable roman with regular and bold italics, 549 KB i
 
 For a pressed toggle button or a current link styled as a button, add an empty span with class="button-mark" and aria-hidden="true" as a direct child. Keep the span in both states. Your server or script sets aria-pressed on the button or aria-current on the link. See [pressed and current](styleguide.html#button-states).
 
+To dismiss a dialog without a script, put a button with class="delete" and aria-label="Close" in a form with method="dialog" inside it, and keep the × in a span with aria-hidden="true". The class draws a ring in the text colour inside a target of at least 24px, and the form closes the dialog. An open dialog that is not modal sits over the page by default, so [the dismissal example](styleguide.html#button-delete) also lists author CSS that keeps it in place.
+
 Inside a page, use a stack to space items vertically, a cluster to wrap a row of controls and a container to centre a narrower block. Try the [live gap control](styleguide.html#composition) to change the space between items while keeping card padding intact.
 
 For a simple panel like Bulma’s box, put class="card card-content" on one element. Use the same [card](styleguide.html#cards) for a static notice in place of notification. Give the message in words and add a local colour if useful.

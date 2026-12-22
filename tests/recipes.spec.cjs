@@ -6,9 +6,9 @@ const alma = readFileSync(require.resolve('../alma.css'), 'utf8')
 
 const next = browserName => browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
 // In document order, each with its chapter and the heading that introduces it.
-const recipes = ['masthead', 'first-link', 'panorama', 'new-row', 'trip', 'results']
-const chapters = { masthead: 'page', 'first-link': 'page', panorama: 'page', 'new-row': 'columns', trip: 'columns', results: 'grid' }
-const headings = { page: ['page-dark-band', 'page-first-link', 'page-panorama'], columns: ['columns-new-row', 'columns-shared-tracks'], grid: ['grid-filtered'] }
+const recipes = ['dismiss', 'masthead', 'first-link', 'panorama', 'new-row', 'trip', 'results']
+const chapters = { dismiss: 'buttons', masthead: 'page', 'first-link': 'page', panorama: 'page', 'new-row': 'columns', trip: 'columns', results: 'grid' }
+const headings = { buttons: ['button-delete'], page: ['page-dark-band', 'page-first-link', 'page-panorama'], columns: ['columns-new-row', 'columns-shared-tracks'], grid: ['grid-filtered'] }
 
 // Keep what each copy button writes instead of touching the system clipboard.
 const recordCopies = page => page.evaluate(() => {
@@ -281,9 +281,24 @@ function expectPanorama(found, label) {
   expect(near(caption.h, found.natural) && near(caption.top, img.bottom) && near(figure.bottom, caption.bottom), label + ' caption ' + caption.h + ' ' + found.natural).toBe(true)
 }
 
-const expectRecipe = { masthead: expectMasthead, 'first-link': expectFirstLink, panorama: expectPanorama, 'new-row': expectNewRow, trip: expectTrip, results: expectResults }
-const readRecipe = { masthead: readMasthead, 'first-link': readFirstLink, panorama: readPanorama, 'new-row': read, trip: read, results: readResults }
-const roots = { masthead: '.page', 'first-link': '.page', panorama: '.page', 'new-row': '.grid', trip: '.trip', results: '.results' }
+// The dismissal: an open dialog in the flow of its preview or the author's frame. The close button shares the heading's row at its inline end,
+// clear of the heading, and the message takes the whole line below them.
+const readDismiss = root => {
+  const box = element => element.getBoundingClientRect()
+  const [frame, preview, heading, message, button] = [root, root.parentElement, root.querySelector('h4'), root.querySelector('p'), root.querySelector('.delete')].map(box)
+  const style = getComputedStyle(root)
+  const inner = root.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+  const meets = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+  return { position: style.position, inside: frame.top >= preview.top - 0.5 && frame.bottom <= preview.bottom + 0.5,
+    overlap: meets(heading, button) || meets(message, button), end: button.left >= heading.right - 0.5,
+    full: Math.abs(message.width - inner) <= 0.5, below: message.top >= Math.max(heading.bottom, button.bottom) - 0.5 }
+}
+function expectDismiss(found, label) {
+  expect(found, label).toEqual({ position: 'static', inside: true, overlap: false, end: true, full: true, below: true })
+}
+const expectRecipe = { dismiss: expectDismiss, masthead: expectMasthead, 'first-link': expectFirstLink, panorama: expectPanorama, 'new-row': expectNewRow, trip: expectTrip, results: expectResults }
+const readRecipe = { dismiss: readDismiss, masthead: readMasthead, 'first-link': readFirstLink, panorama: readPanorama, 'new-row': read, trip: read, results: readResults }
+const roots = { dismiss: 'dialog', masthead: '.page', 'first-link': '.page', panorama: '.page', 'new-row': '.grid', trip: '.trip', results: '.results' }
 // The gallery in Portuguese, with a link long enough to wrap at small widths.
 const gallery = { link: 'Saltar diretamente para o horário de abertura da galeria junto ao rio', heading: 'Galeria Ribeirinha, gravuras e fotografias do rio que trabalha' }
 // The original, mirrored, Portuguese and Arabic, each as language, direction and text.

@@ -229,6 +229,41 @@
     box-shadow: none;
   }
 
+  /* A close button draws a ring in the text colour around its hidden ×, inside a square target of at least 24px
+     that grows with the root. The square keeps all four corners pressable. A dialog's form or the author's own
+     script supplies the action. */
+  :where(.delete) {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    min-inline-size: max(24px, 1.5rem);
+    min-block-size: max(24px, 1.5rem);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  :where(.delete > span) {
+    display: grid;
+    place-content: center;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font: 600 1.125rem/1 var(--alma-font);
+  }
+  /* A tint of the text colour inside the ring, deeper while pressed. The glyph keeps 3:1 over it. */
+  :where(.delete:hover:not(:disabled) > span) { background: color-mix(in srgb, currentColor 10%, transparent) }
+  :where(.delete:active:not(:disabled) > span) { background: color-mix(in srgb, currentColor 18%, transparent) }
+  :where(.delete:disabled) { cursor: not-allowed }
+  :where(.delete:disabled > span) { border-style: dashed }
+  /* In forced colours the text can obscure the top and bottom of the ring. Redraw it over the border. Keyboard focus keeps its own outline on the button. */
+  @media (forced-colors: active) {
+    :where(.delete > span) { outline: 1px solid currentColor; outline-offset: -1px }
+    :where(.delete:disabled > span) { outline-style: dashed }
+  }
+
   /* A pressed button or a current link styled as a button draws a short line inside when it holds the
      empty mark. A marked control is the containing block in every state, so an author's positioned child
      stays put when the state changes. Without :has() the mark stays hidden. */

@@ -20,14 +20,15 @@ These are priorities for investigation and implementation. They do not commit ev
 ### Element coverage
 
 - [ ] **Coverage close to Bulma's.** The [agreed scope](../research/review/css-review.md#scope-of-the-bulma-comparison) is Bulma's elements folder. The [notes](implementations.md#element-coverage) hold the mapping and [element-coverage](tests.yaml) the expectation. Each missing element needs a place in a step, or a recorded reason to leave it out.
-  - **Next.** The owner chose a delete button with a ring and ×. Check it with a native dialog. Then evaluate a labelled progress element in both determinate and indeterminate states before deciding whether a separate loader serves a need.
-  - **To watch.** The [size budget](tests.yaml) is 50 KB minified. With tags and the state line, the core measured 11.8 KB before compression, keeping both licence notices. The specification leaves out Bulma's helper classes and asks Alma not to generate every combination of colour, spacing and breakpoint.
+  - **Next.** Evaluate a labelled progress element in both determinate and indeterminate states before deciding whether a separate loader serves a need.
+  - **To watch.** The [size budget](tests.yaml) is 50 KB minified. With the close button, the core measured 12.7 KB before compression, keeping both licence notices. The specification leaves out Bulma's helper classes and asks Alma not to generate every combination of colour, spacing and breakpoint.
 
 ### Native interactions and states
 
-- [ ] **Interactions without JavaScript.** The [specification](specifications.md#interactions-without-javascript) names accordions, modals, close buttons, popovers, carousels and masonries and leaves the list open. The [notes](implementations.md#interactions-without-javascript) map each to its native element and sort it by the [support policy](implementations.md#browser-support). [interactions-without-script](tests.yaml) holds the expectation. Nothing is built.
+- [ ] **Interactions without JavaScript.** The [specification](specifications.md#interactions-without-javascript) names accordions, modals, close buttons, popovers, carousels and masonries and leaves the list open. The [notes](implementations.md#interactions-without-javascript) map each to its native element and sort it by the [support policy](implementations.md#browser-support). [interactions-without-script](tests.yaml) holds the expectation. Only the [close button](implementations.md#close-button) is built, with a dialog in the guide that it dismisses without script.
   - **Tested in isolation.** The [disclosure trial](../research/interactions/disclosure.md) covered a modal, popovers and an accordion without Alma. Repeat it in the styleguide with scripting disabled. Check focus, scrolling, touch and assistive technology.
   - **Layout interactions.** The [support map](../research/interactions/native-coverage.md) rules out depending on generated scroll controls or grid lanes. Test scroll snap with ordinary links for the carousel. Verify reading order before proposing a masonry fallback.
+  - **Focus after a dismissal.** A dialog shown by its open attribute has no earlier focus to return to. After the guide's dialog closed, focus settled on the body in all three engines, after about 20ms on the hidden button in WebKit, and the next Tab continued from the dialog's place. Check what a screen reader announces, and whether the modal and the popover examples should return focus to the control that opened them.
   - **To decide when scheduling.** Names where Bulma has none, for the accordion, the carousel and the masonry layout. Whether the modal and the popover take Bulma's modal and dropdown names when their markup and behaviour differ.
 
 ### Layout and colour defaults
