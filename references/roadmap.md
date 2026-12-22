@@ -10,8 +10,7 @@ The [December CSS review](../research/review/css-review.md) is complete. The spe
 ## First release priorities
 
 1. Verify [consumer skill discovery](#release-preparation) in a client. The [external trial](implementations.md#consumer-trial) covered the instructions, including optional Allo and manual upgrades.
-2. Check [carousel navigation](#native-interactions-and-states) for keyboard access, visible focus and discoverability.
-3. Verify the proposed release contents, accessibility, browser floors, size and licences. Record remaining owner decisions before distribution.
+2. Verify the proposed release contents, accessibility, browser floors, size and licences. Record remaining owner decisions before distribution.
 
 These are priorities for investigation and implementation. They do not commit every experiment or interaction to the first release.
 
@@ -23,10 +22,9 @@ The [implementation notes](implementations.md#element-coverage) account for all 
 
 ### Native interactions and states
 
-- [ ] **Interactions without JavaScript.** The [specification](specifications.md#interactions-without-javascript) names accordions, modals, close buttons, popovers, carousels and masonries and leaves the list open. The [notes](implementations.md#interactions-without-javascript) map each to its native element and sort it by the [support policy](implementations.md#browser-support). [interactions-without-script](tests.yaml) holds the expectation. The [close button](implementations.md#close-button) dismisses a dialog without script and the [accordion](../styleguide.html#accordion) groups independent disclosures.
+- [ ] **Verify native interactions.** Check [the first release’s interactions](implementations.md#interactions-without-javascript) against [interactions-without-script](tests.yaml) with scripting disabled.
   - **Popover.** Check [the popover card](../styleguide.html#popover-card) with a screen reader and try outside taps on iOS.
   - **Modal.** Check [the marked recipe](../styleguide.html#modal-command) with a screen reader, classic scrollbars and mobile touch scrolling.
-  - **Carousel.** The [support map](../research/interactions/native-coverage.md) rules out depending on generated scroll controls. Test scroll snap with ordinary links and compare it with the grid.
   - **Focus after a dismissal.** A dialog shown by its open attribute has no earlier focus to return to. After the guide's dialog closed, focus settled on the body in all three engines, after about 20ms on the hidden button in WebKit, and the next Tab continued from the dialog's place. The command dialog returns keyboard focus to its opener. Check what a screen reader announces in both cases.
 
 ### Layout and colour defaults

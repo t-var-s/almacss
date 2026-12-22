@@ -749,11 +749,12 @@ expectations:
     grounded_in: [specifications.md#interactions-without-javascript, implementations.md#interactions-without-javascript]
     status: provisional
     expectation: >-
-      Alma styles an accordion, a modal, a close button, a popover and a
-      carousel. With scripting disabled, each example in the styleguide opens,
-      closes and moves focus as its native element does, by pointer and by
-      keyboard. The first release keeps collections in the auto-fitting grid
-      described by columns-aligned-rows. Masonry is deferred.
+      The first release includes an accordion, a close button, a popover
+      and a marked modal recipe. With scripting disabled, each example in
+      the styleguide opens, closes and moves focus as its native element
+      does, by pointer and by keyboard. Collections use the auto-fitting
+      grid described by columns-aligned-rows. Carousels and masonry are
+      deferred beyond the first release.
     threshold: >-
       One that can be made to work with Baseline widely available features is
       core and works with them. One that cannot is outside the core, works
