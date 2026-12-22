@@ -20,14 +20,19 @@ Your job is to keep the project's look in one coherent framework. Do not let it 
 
 ## Set up Alma in a project
 
-Alma plans separate core and optional Allo ZIPs on GitHub Releases. No release is published yet. When supplied with archives, extract each separately and check its SHA256SUMS before copying any files. For the optional package, match the source commit in its VERSION to the core and copy only the allo folder.
+Alma plans separate core and optional Allo ZIPs on GitHub Releases. No release is published yet.
+
+- For a published release, compare each downloaded ZIP with the SHA-256 listed on that version's release page before extracting it. If a hash differs, stop and tell the author.
+- For a local candidate supplied by the author without a release page, say that there was no published hash to compare against. Continue with the checks below.
+- Extract each supplied ZIP into a separate empty folder. Check the files against the list inside each archive before copying anything. Run shasum -a 256 -c SHA256SUMS or its equivalent in alma and, if supplied, in alma-allo. If a check fails, stop and tell the author.
+- For the optional package, confirm that its VERSION names the same source commit as the core's, then copy only the allo folder. Keep the extracted folders unchanged as the originals.
 
 Keep alma.css, styleguide.html, Alma's LICENSE and VERSION together. The MIT notice stays with the stylesheet. During setup, preserve the project's existing copies of these files and add only what is missing. Changes to the project's Alma come later, when the author asks, through the styleguide process.
 
 1. Look for an existing copy in the location the author specified, in an alma folder, at the root and wherever the site's pages link alma.css. Check for both alma.css and styleguide.html, even if only one remains. Count a licence or version file only if it belongs to Alma. Keep existing files byte for byte.
 2. If all four are present, setup is done. Do not re-link pages or rewrite their boilerplate.
 3. Otherwise, tell the author which files are missing and add only those, in the folder found or in a new alma folder unless the author prefers another place.
-   - For a missing alma.css or styleguide.html, use the supplied files or the source recorded in VERSION. Ask the author for the files if neither is available. Alma has no published location yet. When its partner is already present, it may be edited, so a file from another revision may not match it. Say so, and check the styleguide with the stylesheet after adding it.
+   - For a missing alma.css or styleguide.html, use the supplied files, or the source recorded in VERSION if it gives a location you can reach. A VERSION from Alma's archives names a commit but no location. Ask the author for the files if neither is available. Alma has no published location yet, so never guess a repository or URL. When its partner is already present, it may be edited, so a file from another revision may not match it. Say so, and check the styleguide with the stylesheet after adding it.
    - For a missing LICENSE, add Alma's licence from the same source. Never write over a LICENSE that belongs to the project, such as one at the site's root. If the Alma folder already holds a LICENSE that is not Alma's, ask the author where to keep Alma's notice.
    - For a missing VERSION, write it as in step 4. If the project has its own VERSION in that folder, leave it untouched and ask where to keep Alma's version record.
 4. When creating VERSION, record the Alma version or source commit and where the files came from. Write unknown for any part you do not know, and say so. If you only added missing files, record their source separately. It cannot establish the origin of the files you found. Never invent a version, and never write unreleased, the value in this skill's metadata, as a version.
@@ -38,7 +43,7 @@ Keep alma.css, styleguide.html, Alma's LICENSE and VERSION together. The MIT not
 
 Ordinary setup adds no font files or links. Alma names Allo first and falls back to the system font.
 
-1. Copy the supplied allo folder beside alma.css, or take it from the source recorded in VERSION. Keep allo.css, AlloVariableFriendly.woff2, Allo-Oblique.woff2, Allo-BoldOblique.woff2 and OFL.txt together. Ask for the package if neither source is available. Preserve existing licences and VERSION.
+1. Copy the supplied allo folder beside alma.css, or take it from the source recorded in VERSION if it gives a location you can reach. Keep allo.css, AlloVariableFriendly.woff2, Allo-Oblique.woff2, Allo-BoldOblique.woff2 and OFL.txt together. Ask for the package if neither source is available. Preserve existing licences and VERSION.
 2. Keep any existing allo files byte for byte, including local edits. Report missing files and leave pages alone until the package is complete. Fill gaps only if the fonts and OFL.txt already present match the supplied source byte for byte. If the origin is uncertain or the files disagree, ask for a matching package.
 3. On the requested pages and the project’s styleguide, link the local allo.css once, immediately after alma.css. Resolve URLs relative to each document. Move or deduplicate links to that same stylesheet as needed and leave other links alone. These examples assume an alma folder at the site root.
 

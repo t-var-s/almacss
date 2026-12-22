@@ -41,13 +41,15 @@ A candidate from HEAD, a commit hash or an expression such as HEAD~1 or v1.0.0~1
 
 The build stops without writing anything when the revision does not name a commit, the destination already exists, one of the nine source files is missing or not a regular file at that commit, or a font or OFL.txt differs from its size and hash in UPSTREAMS.yaml. The same revision gives byte-identical archives in any timezone with the same Python and zlib. verify rebuilds in memory and fails unless the directory holds exactly the two archives as regular files, not symbolic links, with the expected sizes and identical bytes.
 
-Before attaching the assets to a release, check the source and then the candidate.
+Before attaching the assets to a release, check the source and then the candidate. After attaching them, check what was published.
 
-1. Confirm the tag names the reviewed commit, for example with git rev-parse refs/tags/v1.0.0^{commit}.
-2. Run the release checks above on that commit.
-3. Build with the same exact tag spelling into a new directory and run verify with that spelling. A second build from the same revision into another new directory prints the same checksums. A build from HEAD on the same commit is an unversioned candidate with different names and VERSION, so its checksums differ.
-4. Extract each archive into its own new, empty directory and run shasum -a 256 -c SHA256SUMS inside the alma and alma-allo folders.
-5. Record the archive checksums printed by the build with the release.
+1. Replace the prerelease wording in the commit you will tag, since the archives take every file from it. In the README this means the planned release and the line saying there is no release to install. In the skill it means the alma-version metadata, the statement that no release is published and the note that Alma has no published location. Once the repository URL is known, add it to both and include it in the source records for the two archives. Update the expectations for the skill and the archive checks at the same time.
+2. Confirm the tag names the reviewed commit, for example with git rev-parse refs/tags/v1.0.0^{commit}.
+3. Run the release checks above on that commit.
+4. Build with the same exact tag spelling into a new directory and run verify with that spelling. A second build from the same revision into another new directory prints the same checksums. A build from HEAD on the same commit is an unversioned candidate with different names and VERSION, so its checksums differ.
+5. Extract each archive into its own new, empty directory and run shasum -a 256 -c SHA256SUMS inside the alma and alma-allo folders.
+6. List each ZIP's SHA-256, as printed by the build, on the release page beside the assets.
+7. Download both assets from the release page into a new, empty directory. Compare each with its listed SHA-256, then run verify on that directory using the same tag spelling and the same Python and zlib builds.
 
 Run the tool's checks with python3 -B -m unittest discover -s tools. They build from this checkout and from small temporary repositories, and cover committed bytes, metadata, tag spellings, reproducible output, refused inputs, existing destinations and verify refusing links and other non-files. They work in one marked agent-release-test directory under the system temporary folder and move it to the Trash afterwards on macOS.
 

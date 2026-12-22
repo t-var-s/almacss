@@ -65,7 +65,13 @@ Give a table the table class and put it in a table-container with a label and ta
 
 ## Release files
 
-The first version is planned as two ZIPs on GitHub Releases. The core contains the editable stylesheet, guide, licence and agent skill. The second contains the optional [Allo package](allo). Extract them separately, verify each SHA256SUMS and check that both VERSION files name the same source commit. To opt in, copy the allo folder from alma-allo into alma and link it as shown above.
+The first version is planned as two ZIPs on GitHub Releases. The core contains the editable stylesheet, guide, licence and agent skill. The second contains the optional [Allo package](allo).
+
+For a published version, compare each ZIP’s SHA-256 with the value on that version’s release page before extracting it. For example, run shasum -a 256 alma-v1.0.0.zip with your download’s filename. Stop if the values differ. Use unpublished candidates only from a source you trust.
+
+Extract each ZIP into a separate empty folder. Run shasum -a 256 -c SHA256SUMS in alma and, if you downloaded the fonts, in alma-allo. This checks the extracted files against the list inside each ZIP. Stop if any file fails. For a new installation, keep the originals and copy the alma folder into your project.
+
+For Allo, check that both VERSION files name the same source commit before combining them. Copy the allo folder from alma-allo beside your project’s alma.css and link it as shown above.
 
 Keep VERSION with your project’s copy. Upgrades are manual. Unpack a newer version separately and review what you want to carry over before changing your files.
 
