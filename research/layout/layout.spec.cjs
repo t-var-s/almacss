@@ -1,5 +1,7 @@
 // The layout study as it stood at e91e726. Its page loads prototype.css, so these describe the
 // prototype's columns: four shared tracks, one stacking width and a half that stays a half.
+const { readFileSync } = require('node:fs')
+const { join } = require('node:path')
 const { test, expect, guide } = require('../../tests/fixture.cjs')
 
 test.use({ viewport: { width: 1440, height: 900 } })
@@ -347,5 +349,115 @@ test('pressed buttons and Fit keep a visible edge in forced colours without movi
         inner.forEach((side, j) => expect(side, name + ' at ' + w + 'px').toBeCloseTo([left, top, right, bottom][j], 1))
       }
     }
+  }
+})
+
+// The page from a stand-in origin, so fragment links and relative URLs behave as on disk in every engine. A root size
+// written into the markup is in place before layout, as a reader's enlarged text would be.
+async function serve(page, blocked) {
+  const options = { root: '' }
+  await page.route('http://alma.test/**', route => {
+    const file = new URL(route.request().url()).pathname.slice(1)
+    if (!['research/layout/layout.html', 'research/layout/layout.js', 'research/review/prototype.css'].includes(file)) return route.abort()
+    let body = readFileSync(join(__dirname, '../..', file), 'utf8')
+    if (options.root) body = body.replace('<html lang="en">', `<html lang="en" style="font-size: ${options.root}">`)
+    const headers = blocked && file.endsWith('.html') ? { 'content-security-policy': "script-src 'none'" } : {}
+    return route.fulfill({ body, contentType: { html: 'text/html', js: 'text/javascript', css: 'text/css' }[file.split('.').pop()], headers })
+  })
+  return options
+}
+
+test('without its script the study shows no inert control or instruction, and its jumps and disclosures work', async ({ browser, browserName }) => {
+  test.setTimeout(240_000)
+  const next = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
+  const controls = '[data-version], [data-theme], #gap, #width, #size, #fit'
+  const prompt = /\b(Try|Switch|Basic|Custom)\b|\d+px/
+  for (const mode of ['no script', 'blocked', 'script']) {
+    const context = await browser.newContext({ javaScriptEnabled: mode !== 'no script' })
+    const page = await context.newPage()
+    const options = await serve(page, mode === 'blocked')
+    for (const [w, h] of [[320, 520], [821, 390], [1440, 900]]) for (const root of ['', '200%']) for (const colorScheme of ['light', 'dark']) {
+      const label = [mode, w + ' by ' + h, root || '100%', colorScheme].join(' ')
+      options.root = root
+      await page.emulateMedia({ colorScheme })
+      await page.setViewportSize({ width: w, height: h })
+      await page.goto('about:blank')
+      await page.goto('http://alma.test/research/layout/layout.html')
+      const state = await page.evaluate(([controls, prompt]) => {
+        const shown = el => el.getClientRects().length > 0
+        const probe = document.querySelector('.stage').appendChild(document.createElement('div'))
+        const room = probe.getBoundingClientRect().width
+        probe.remove()
+        const style = getComputedStyle(document.documentElement)
+        return {
+          shown: [...document.querySelectorAll(controls)].filter(shown).length,
+          prompts: [...document.querySelectorAll('.title p, .heading p')].filter(p => shown(p) && new RegExp(prompt).test(p.innerText)).length,
+          title: document.querySelector('.title p').innerText,
+          cards: [...document.querySelectorAll('#collection .heading p')].filter(shown).map(p => p.innerText).join(' '),
+          readouts: document.querySelectorAll('.measure, .source').length,
+          room, previews: [...document.querySelectorAll('.preview')].map(el => el.getBoundingClientRect().width),
+          padding: [parseFloat(style.scrollPaddingTop) / parseFloat(style.fontSize), style.scrollPaddingBottom],
+          corners: [...document.querySelectorAll('.stage')].map(el => {
+            const s = getComputedStyle(el)
+            return [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomLeftRadius, s.borderBottomRightRadius]
+          }),
+          background: getComputedStyle(document.body).backgroundColor,
+          page: document.documentElement.scrollWidth - innerWidth,
+        }
+      }, [controls, prompt.source])
+      expect(state.background, label).toBe(colorScheme === 'dark' ? 'rgb(25, 25, 23)' : 'rgb(255, 254, 250)')
+      expect(state.page, label).toBe(0)
+      const bottom = mode === 'script' ? '0px' : '14px'
+      expect(state.corners, label).toEqual(Array(8).fill(['14px', '14px', bottom, bottom]))
+      if (mode === 'script') {
+        // Every tool shows, with the words that point to it and the matching readouts.
+        expect([state.shown, state.prompts, state.readouts], label).toEqual([8, 4, 16])
+        expect(state.cards, label).toContain('Try 720px. Basic stacks the cards. Custom fits three columns')
+        expect(state.title, label).toMatch(/^Start with equal columns\. Switch to Custom for an auto-fitting grid/)
+        continue
+      }
+      // Nothing inert shows, no note asks for a width or a version, and the stage closes its own corners.
+      expect([state.shown, state.prompts, state.readouts], label).toEqual([0, 0, 0])
+      expect(state.cards, label).toMatch(/14rem.*narrower/)
+      expect(state.title, label).toBe('The examples use an auto-fitting grid, proportional tracks and a sidebar.')
+      // The previews keep their static width, and only 1em clears a heading at either end.
+      expect(state.previews, label).toEqual(Array(8).fill(state.room))
+      expect(state.padding, label).toEqual([1, root ? '32px' : '16px'])
+      for (const id of ['collection', 'split', 'settings', 'search', 'rows', 'halves', 'dense', 'page']) {
+        await page.evaluate(() => scrollTo(0, 0))
+        await page.locator('.jump a[href="#' + id + '"]').focus()
+        await page.keyboard.press('Enter')
+        await expect(page, label).toHaveURL(new RegExp('#' + id + '$'))
+        // The section starts 1em below the window's top unless the page has run out below it.
+        await expect.poll(() => page.evaluate(id => {
+          const top = document.getElementById(id).getBoundingClientRect().top
+          const end = scrollY >= document.documentElement.scrollHeight - innerHeight - 1
+          const room = parseFloat(getComputedStyle(document.documentElement).fontSize)
+          return Math.abs(top - room) <= 1 || (end && top > room && document.querySelector('#' + id + ' h2').getBoundingClientRect().bottom <= innerHeight)
+        }, id), { message: label + ' #' + id, timeout: 2000 }).toBe(true)
+      }
+      if (colorScheme === 'dark' || w !== 320) continue
+      // From the brand, the keyboard reaches the jumps, the examples and the footer, and opens a disclosure.
+      await page.locator('.brand').focus()
+      const stops = []
+      while (stops.at(-1) !== '../../styleguide.html' && stops.length < 60) {
+        await page.keyboard.press(next)
+        stops.push(await page.evaluate(() => {
+          const el = document.activeElement
+          return el.id || el.dataset.version || el.dataset.theme || el.getAttribute('href') || (el.classList.contains('stage') ? 'stage' : el.closest('section')?.id + ' ' + el.localName)
+        }))
+      }
+      // Firefox also stops at a stage that its historical example overflows.
+      expect(stops.filter(stop => stop !== 'stage'), label).toEqual(['../../styleguide.html#columns', '#collection', '#split', '#settings', '#search', '#rows',
+        '#halves', '#dense', '#page', ...Array(5).fill('collection summary'), 'settings input', 'settings input',
+        'settings button', 'search input', 'search button', 'layout.md', '../review/prototype.css', '../../styleguide.html'])
+      const details = page.locator('#collection details').first()
+      await details.locator('summary').focus()
+      await page.keyboard.press('Enter')
+      await expect(details, label).toHaveAttribute('open')
+      await page.keyboard.press('Enter')
+      await expect(details, label).not.toHaveAttribute('open')
+    }
+    await context.close()
   }
 })

@@ -19,6 +19,8 @@
       scroll-padding-top: calc(5em + 24px);
       scroll-padding-bottom: 1em;
     }
+    /* Without its script the page has no toolbar to clear. */
+    :root:has(.toolbar[hidden]) { scroll-padding-top: 1em }
     body { background: var(--paper); color: var(--ink) }
     .wrap { width: min(92%, 1280px); margin-inline: auto }
     header { border-bottom: 1px solid var(--line) }
@@ -63,6 +65,8 @@
       background: radial-gradient(var(--line) 0.9px, transparent 1px) center / 12px 12px var(--wash);
       border: 1px solid var(--line); border-radius: 14px 14px 0 0; padding: 26px clamp(12px, 2%, 26px); overflow: auto;
     }
+    /* The readout below a stage needs the script. */
+    .stage:last-child { border-radius: 14px }
     .preview { margin-inline: auto; color: var(--alma-text); width: min(100%,var(--width,100%)) }
     .preview { outline: 1px dashed color-mix(in srgb, var(--muted) 45%, transparent); outline-offset: 5px }
     .measure { flex-wrap: wrap; border: 1px solid var(--line); border-top: 0; padding: 12px 18px; border-radius: 0 0 14px 14px; background: var(--alma-page) }
@@ -135,7 +139,7 @@
       </a>
       <div class="actions">
         <a href="../../styleguide.html#columns">Styleguide ↗</a>
-        <div class="switch" aria-label="Colour scheme" role="group">
+        <div class="switch" aria-label="Colour scheme" role="group" data-with-script hidden>
           <button data-theme="light">Light</button><button data-theme="dark">Dark</button>
         </div>
       </div>
@@ -145,7 +149,7 @@
     <div class="title">
       <div>
         <h1>Layout study</h1>
-        <p>Start with equal columns. Switch to Custom for an auto-fitting grid, proportional tracks and a sidebar.</p>
+        <p><span data-with-script hidden>Start with equal columns. Switch to Custom for</span><span data-without-script>The examples use</span> an auto-fitting grid, proportional tracks and a sidebar.</p>
       </div>
       <svg viewBox="0 0 300 88" aria-hidden="true">
         <rect x="1" y="2" width="70" height="84" rx="8" fill="#ff6133"/>
@@ -160,7 +164,7 @@
     <nav class="jump" aria-label="Examples">
       <a href="#collection">Cards</a><a href="#split">Proportions</a><a href="#settings">Sidebar</a><a href="#search">Search</a><a href="#rows">Shared tracks</a><a href="#halves">Two halves</a><a href="#dense">Dense row</a><a href="#page">Page</a>
     </nav>
-    <div class="toolbar">
+    <div class="toolbar" data-with-script hidden>
       <div class="switch" role="group" aria-label="Layout version">
         <button data-version="basic" aria-pressed="false">Basic</button>
         <button data-version="custom" aria-pressed="true">Custom</button>
@@ -186,7 +190,8 @@
     <section class="study" id="collection">
       <div class="heading"><div>
         <h2>Cards that fit</h2>
-        <p>Try 720px. Basic stacks the cards. Custom fits three columns of at least 14rem each at the default font size and gap.</p>
+        <p data-without-script>Cards share a row when each has room for 14rem. A single card fits a narrower row.</p>
+        <p data-with-script hidden>Try 720px. Basic stacks the cards. Custom fits three columns of at least 14rem each at the default font size and gap.</p>
       </div><span class="number">01 / 08</span></div>
       <div class="stage">
         <div class="preview">
@@ -244,7 +249,7 @@
     <section class="study" id="settings">
       <div class="heading"><div>
         <h2>Sidebar and nested form</h2>
-        <p>The sidebar asks for 15rem. The form decides whether to stack its fields using its own width. Try 960px, then 1080px.</p>
+        <p>The sidebar asks for 15rem. The form decides whether to stack its fields using its own width.<span data-with-script hidden> Try 960px, then 1080px.</span></p>
       </div><span class="number">03 / 08</span></div>
       <div class="stage">
         <div class="preview">
@@ -310,7 +315,7 @@
     <section class="study" id="dense">
       <div class="heading"><div>
         <h2>A half and eleven neighbours</h2>
-        <p>Try 769px with a 32px gap. Even when the half is correct, the other cells can become too small to read.</p>
+        <p><span data-with-script hidden>Try 769px with a 32px gap. </span>Even when the half is correct, the other cells can become too small to read.</p>
       </div><span class="number">07 / 08</span></div>
       <div class="stage">
         <div class="preview">

@@ -136,4 +136,7 @@ main.addEventListener('toggle', measureLayouts, true)
 
 setTheme(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
 applyGap()
+// Reveal the controls once their handlers are ready and before measuring the page.
+for (const part of document.querySelectorAll('[data-with-script]')) part.hidden = false
+for (const part of document.querySelectorAll('[data-without-script]')) part.remove()
 sizeControls()

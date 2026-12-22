@@ -670,6 +670,15 @@ expectations:
     threshold: >-
       Text at 320, 480, 481, 820, 821 and 1440px with 100% and 200% roots, within 0.1px. Jumps to all eight sections at 320 by 520, 480 and 481 by 450, 820 and 821 by 390 and 1440 by 900 and 390px with both roots. Walks at 320 by 520px with a 200% root in light, 481 by 450px in dark, 821 by 390px with a 200% root in dark and 1440 by 390px in light, within 0.5px. Inside a historical example check the control’s vertical edges and clearance below the toolbar. A stop taller than the room shows its start or fills it.
 
+  - id: layout-study-without-script
+    title: Without its script the layout study shows no inert control or instruction
+    grounded_in: [implementations.md#study-pages]
+    status: ready
+    expectation: >-
+      With scripting disabled, and with scripting enabled but a script-src 'none' policy, the version switch, gap, width controls, Fit and scheme switch neither show nor take keyboard focus, and no note asks the reader to switch versions or try a width or a gap. The notes describe the examples shown, including how a card fits a row narrower than 14rem. No measurements or source views appear until the script creates them. The page follows the system scheme and never scrolls sideways. Every preview keeps the whole stage's width, and a stage without a readout rounds all four corners. Each of the eight jumps updates the address and lands its section 1em below the window's top, or with its heading in the window where the page ends. Tab reaches the jump links, the examples' summaries and fields and the footer in order, and Enter opens and closes a card's disclosure. With the script every control and note shows as before.
+    threshold: >-
+      320 by 520, 821 by 390 and 1440 by 900px with 100% and 200% roots in light and dark, in all three engines. Within 1px. The page is served from a stand-in origin so fragments and relative URLs resolve as on disk. A Firefox stop on an overflowing stage is allowed.
+
   - id: size-budget
     title: The framework stays small
     grounded_in: [specifications.md#using-and-customising-alma]

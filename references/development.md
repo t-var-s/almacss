@@ -75,7 +75,7 @@ npm run research
 npm run research -- rows.spec.cjs
 ~~~
 
-On 22 December 2026 it had 303 checks, of which 296 passed and 7 were skipped where an engine could not establish the result. The two suites exercise different CSS. The established one protects the framework. The exploratory one compares isolated alternatives and deliberately reproduces failures.
+On 22 December 2026 it had 306 checks, of which 299 passed and 7 were skipped where an engine could not establish the result. The two suites exercise different CSS. The established one protects the framework. The exploratory one compares isolated alternatives and deliberately reproduces failures.
 
 - **A study is a record of its commit.** [prototype.css](../research/review/prototype.css) is the stylesheet at e91e726, before the review's first change. A study that measured something a later change removed loads that copy, so its findings stay reproducible. These do: the accessibility study and its side-by-side view, the control study, the card page of the scope study, and the layout, dashboard, Grid recipes, fractions, multiline, columns, subgrid, stacking and width pages.
 - **The [ordinary HTML study](../research/typography/ordinary.md) uses [the stylesheet at fb39752](../research/typography/ordinary-base.css).** It replaces the framework link in memory when it opens the guide or a layout page, so the original browser defaults remain measurable.
