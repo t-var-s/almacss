@@ -661,6 +661,15 @@ expectations:
     threshold: >-
       Room measured by an independent empty block in the stage, matched exactly after rounding down. Windows of 320, 400, 479 to 482, 600, 685, 762, 805, 819 to 822, 882, 1000, 1280, 1390, 1440 and 1600px, with 268px at 320px and 1226px at 1440px. A requested 600px returns after a 480px window. Keyboard walks at 320, 480, 481, 805, 820, 821 and 1440px with 100% and 200% roots, one row at 1440px and at most two elsewhere at 100%.
 
+  - id: layout-study-chrome
+    title: The layout study's own page follows the reader's text size and keeps keyboard focus in view
+    grounded_in: [implementations.md#study-pages]
+    status: ready
+    expectation: >-
+      The header, jump links, toolbar, section headings, readouts, source summaries and footer double with a doubled root, and the width field doubles with them. The header, the jump links and the toolbar wrap without overlap, and the page never scrolls sideways. Following any jump link lands its heading in the window and clear of a stuck toolbar, and the next Tab reaches a stop in that section without scripting the navigation. Walking the page with Tab and Shift+Tab reaches the same stops in reverse in light and dark. The toolbar clears the focus indicators. The page's own links and controls show their entire indicators, including the edge beside the width unit. In forced colours the pressed version and scheme buttons take a 2px border and Fit a 1px border without moving any control.
+    threshold: >-
+      Text at 320, 480, 481, 820, 821 and 1440px with 100% and 200% roots, within 0.1px. Jumps to all eight sections at 320 by 520, 480 and 481 by 450, 820 and 821 by 390 and 1440 by 900 and 390px with both roots. Walks at 320 by 520px with a 200% root in light, 481 by 450px in dark, 821 by 390px with a 200% root in dark and 1440 by 390px in light, within 0.5px. Inside a historical example check the control’s vertical edges and clearance below the toolbar. A stop taller than the room shows its start or fills it.
+
   - id: size-budget
     title: The framework stays small
     grounded_in: [specifications.md#using-and-customising-alma]

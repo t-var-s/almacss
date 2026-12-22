@@ -193,3 +193,159 @@ test('the toolbar is reached by keyboard in visual order without overlap', async
     expect(await page.evaluate(() => document.documentElement.scrollWidth), label).toBe(w)
   }
 })
+
+// How far the focused control's indicator reaches past what the reader can see: the window, the toolbar while it
+// sticks above the content, or a clipping ancestor. Native focus scrolling leaves a stop that is already in view
+// where it is, so a stop inside an example may keep part of its indicator past the window's edge. The toolbar
+// covers none of it, and the page's own controls show all of theirs. A stop taller than the room, such as an
+// overflowing stage in Firefox, shows its start or fills the room. An example that overflows its stage is evidence,
+// so sideways clipping there does not count.
+const exposure = () => {
+  const el = document.activeElement
+  const style = getComputedStyle(el)
+  const reach = style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
+  const box = el.getBoundingClientRect()
+  const view = { top: 0, left: 0, right: innerWidth, bottom: innerHeight }
+  const bar = document.querySelector('.toolbar')
+  const stuck = getComputedStyle(bar).position === 'sticky' && bar.getBoundingClientRect().top <= 0 && !bar.contains(el)
+  if (stuck) view.top = bar.getBoundingClientRect().bottom
+  const example = el.closest('.preview')
+  for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+    if (getComputedStyle(a).overflow === 'visible') continue
+    const r = a.getBoundingClientRect()
+    view.top = Math.max(view.top, r.top); view.bottom = Math.min(view.bottom, r.bottom)
+    if (!example) { view.left = Math.max(view.left, r.left); view.right = Math.min(view.right, r.right) }
+  }
+  const edge = example ? 0 : reach
+  const sides = { top: view.top - (box.top - (stuck ? reach : edge)), bottom: box.bottom + edge - view.bottom,
+    left: example ? 0 : view.left - (box.left - reach), right: example ? 0 : box.right + reach - view.right }
+  // At narrow widths the unit label used to paint across the number field's focus ring.
+  if (el.id === 'size') sides.unit = box.right + reach - document.querySelector('.unit').getBoundingClientRect().left
+  if (box.height + 2 * reach > view.bottom - view.top) {
+    const shown = box.top < view.bottom && (sides.top <= 0 || (box.top <= view.top && box.bottom >= view.bottom))
+    if (shown) sides.top = sides.bottom = 0
+  }
+  const hidden = Math.max(0, ...Object.values(sides))
+  const name = el === document.body ? 'body' : el.id || el.dataset.version || el.dataset.theme || el.getAttribute('href') ||
+    (el.closest('section')?.id ?? '') + ' ' + el.localName
+  return { name, hidden: Math.round(hidden * 10) / 10, sides, outline: style.outlineStyle, colour: style.outlineColor }
+}
+const settle = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
+
+test('the page’s own text follows the root size and wraps within the window', async ({ page }) => {
+  const parts = ['.brand', 'header .actions > a', '.switch button', '.jump a', '.toolbar .option', '#size', '.unit', '#fit',
+    '.heading h2', '.heading p', '.measure output', '.source summary', 'footer']
+  for (const w of [320, 480, 481, 820, 821, 1440]) {
+    await page.setViewportSize({ width: w, height: 800 })
+    const sizes = {}
+    for (const root of ['100%', '200%']) {
+      const label = root + ' root at ' + w + 'px'
+      const state = await page.evaluate(([root, parts]) => {
+        document.documentElement.style.fontSize = root
+        const field = document.querySelector('#size')
+        const header = document.querySelector('header .wrap').getBoundingClientRect()
+        const inHeader = [...document.querySelectorAll('.brand, header .actions > *')].map(el => el.getBoundingClientRect())
+        const jumps = document.querySelector('.jump')
+        return {
+          fonts: parts.map(part => parseFloat(getComputedStyle(document.querySelector(part)).fontSize)),
+          field: field.getBoundingClientRect().width / parseFloat(getComputedStyle(field).fontSize),
+          headerFits: inHeader.every(r => r.top >= header.top && r.bottom <= header.bottom && r.left >= 0 && r.right <= innerWidth) &&
+            inHeader.every((r, i) => inHeader.slice(0, i).every(o => r.left >= o.right || r.right <= o.left || r.top >= o.bottom || r.bottom <= o.top)),
+          jumps: jumps.scrollWidth - jumps.clientWidth,
+          links: [...jumps.children].every(a => a.getBoundingClientRect().right <= innerWidth),
+          page: document.documentElement.scrollWidth,
+        }
+      }, [root, parts])
+      sizes[root] = state.fonts
+      // The width field keeps room for four digits in its own text size.
+      expect(state.field, label).toBeCloseTo(72 / 13, 1)
+      expect(state.headerFits, label).toBe(true)
+      expect([state.jumps, state.links, state.page], label).toEqual([0, true, w])
+    }
+    parts.forEach((part, i) => expect(sizes['200%'][i], part + ' at ' + w + 'px').toBeCloseTo(sizes['100%'][i] * 2, 1))
+  }
+})
+
+test('every jump lands its heading clear of the toolbar and the next Tab stays in that section', async ({ page, browserName }) => {
+  const next = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
+  for (const root of ['100%', '200%']) for (const [w, h] of [[320, 520], [480, 450], [481, 450], [820, 390], [821, 390], [1440, 900], [1440, 390]]) {
+    await page.setViewportSize({ width: w, height: h })
+    await page.evaluate(root => document.documentElement.style.fontSize = root, root)
+    for (const id of ['collection', 'split', 'settings', 'search', 'rows', 'halves', 'dense', 'page']) {
+      const label = root + ' root at ' + w + ' by ' + h + 'px to #' + id
+      await page.evaluate(() => scrollTo(0, 0))
+      await page.locator('.jump a[href="#' + id + '"]').focus()
+      await page.keyboard.press('Enter')
+      await settle(page)
+      const heading = await page.evaluate(id => {
+        const bar = document.querySelector('.toolbar')
+        const stuck = getComputedStyle(bar).position === 'sticky' && bar.getBoundingClientRect().top <= 0
+        const box = document.querySelector('#' + id + ' h2').getBoundingClientRect()
+        return { below: box.top - (stuck ? bar.getBoundingClientRect().bottom : 0), bottom: innerHeight - box.bottom }
+      }, id)
+      expect(heading.below, label).toBeGreaterThanOrEqual(0)
+      expect(heading.bottom, label).toBeGreaterThanOrEqual(0)
+      await page.keyboard.press(next)
+      await settle(page)
+      expect(await page.evaluate(() => document.activeElement.closest('section')?.id), label).toBe(id)
+      const stop = await page.evaluate(exposure)
+      expect(stop.hidden, label + ' ' + stop.name + ' ' + JSON.stringify(stop.sides)).toBe(0)
+    }
+  }
+})
+
+test('keyboard focus in both directions keeps each indicator clear of the edges and the toolbar', async ({ page, browserName }) => {
+  const [next, back] = browserName === 'webkit' && process.platform === 'darwin' ? ['Alt+Tab', 'Alt+Shift+Tab'] : ['Tab', 'Shift+Tab']
+  for (const [w, h, root, colorScheme] of [[320, 520, '200%', 'light'], [481, 450, '100%', 'dark'], [821, 390, '200%', 'dark'], [1440, 390, '100%', 'light']]) {
+    await page.emulateMedia({ colorScheme })
+    await page.setViewportSize({ width: w, height: h })
+    await page.reload()
+    await page.evaluate(root => document.documentElement.style.fontSize = root, root)
+    const label = root + ' root at ' + w + ' by ' + h + 'px in ' + colorScheme
+    const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    // Each walk runs from one end of the page to the other: the brand and the last footer link.
+    const walk = async (key, end) => {
+      const seen = []
+      while (seen.at(-1) !== end && seen.length < 80) {
+        await page.keyboard.press(key)
+        await settle(page)
+        const stop = await page.evaluate(exposure)
+        seen.push(stop.name)
+        // WebKit left up to 0.42px of an example field's indicator under the stuck toolbar without scrolling.
+        expect(stop.hidden, label + ' ' + key + ' ' + stop.name + ' ' + JSON.stringify(stop.sides)).toBeLessThanOrEqual(0.5)
+        expect(stop.outline, label + ' ' + stop.name).not.toBe('none')
+        expect(stop.colour, label + ' ' + stop.name).not.toBe(background)
+      }
+      return seen
+    }
+    const forward = await walk(next, '../../styleguide.html')
+    expect(forward, label).toEqual(expect.arrayContaining(['#top', '#collection', '#page', 'basic', 'fit', 'layout.md']))
+    expect((await walk(back, '#top')).reverse(), label).toEqual(forward.slice(0, -1))
+  }
+})
+
+test('pressed buttons and Fit keep a visible edge in forced colours without moving the toolbar', async ({ page }) => {
+  const edges = () => page.evaluate(() => [...document.querySelectorAll('.switch button, #fit')].map(el => {
+    const style = getComputedStyle(el)
+    return { name: el.dataset.version || el.dataset.theme || el.id, pressed: el.getAttribute('aria-pressed') === 'true',
+      edge: style.borderTopStyle === 'solid' ? parseFloat(style.borderTopWidth) : 0, box: el.getBoundingClientRect().toJSON() }
+  }))
+  for (const w of [1440, 320]) {
+    await page.setViewportSize({ width: w, height: 800 })
+    await page.emulateMedia({ forcedColors: 'none' })
+    const before = await edges()
+    await page.emulateMedia({ forcedColors: 'active' })
+    for (const [version, theme] of [['basic', 'dark'], ['custom', 'light']]) {
+      await page.locator('[data-theme=' + theme + ']').click()
+      await page.locator('[data-version=' + version + ']').click()
+      // The border replaces the fill inside the button's own place in the row.
+      for (const [i, { name, pressed, edge, box }] of (await edges()).entries()) {
+        expect(pressed, name).toBe(name === version || name === theme)
+        expect(edge, name + ' at ' + w + 'px').toBe(name === 'fit' ? 1 : pressed ? 2 : 0)
+        const inner = [box.left + edge, box.top + edge, box.right - edge, box.bottom - edge]
+        const { left, top, right, bottom } = before[i].box
+        inner.forEach((side, j) => expect(side, name + ' at ' + w + 'px').toBeCloseTo([left, top, right, bottom][j], 1))
+      }
+    }
+  }
+})
