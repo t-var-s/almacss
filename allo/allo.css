@@ -1,0 +1,25 @@
+/* Allo 1.2.5 by Josh Puckett, SIL Open Font License 1.1, see OFL.txt. Specimen at https://allo.joshpuckett.me */
+
+@font-face {
+  font-family: Allo;
+  src: url("AlloVariableFriendly.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Allo;
+  src: url("Allo-Oblique.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Allo;
+  src: url("Allo-BoldOblique.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}

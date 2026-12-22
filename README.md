@@ -28,6 +28,15 @@ To label an item, use a span with class="tag" and a colour modifier such as is-s
 
 Set --alma-color on a component or section to change its colour. The [property reference](styleguide.html#properties) lists the available custom properties. The [draft specification](references/specifications.md) describes the longer-term goals.
 
+Alma names the Allo typeface first and falls back to the system font, so a page loads no fonts by default. To use Allo, copy the [allo](allo) folder beside alma.css and link its stylesheet after Alma’s. Keep OFL.txt with the fonts. From a page in a subfolder, write the path relative to that page, such as ../allo/allo.css.
+
+```html
+<link rel="stylesheet" href="alma.css">
+<link rel="stylesheet" href="allo/allo.css">
+```
+
+The folder holds Allo’s variable roman with regular and bold italics, 549 KB in all. A browser downloads only the faces a page uses, 385 KB for upright text and 461 KB with regular italics. Text shows in the fallback font until Allo arrives.
+
 Inside a page, use a stack to space items vertically, a cluster to wrap a row of controls and a container to centre a narrower block. Try the [live gap control](styleguide.html#composition) to change the space between items while keeping card padding intact.
 
 For collections, put the items directly inside a div with class="grid". Try the [auto-fitting grid](styleguide.html#grid) to see how many columns fit at different widths. Set --alma-column-min on the grid to change the preferred minimum of 14rem. A lone card fills the row. When a search or filter should keep results the same width, copy the [filtered results recipe](styleguide.html#grid-filtered).

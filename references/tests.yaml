@@ -777,14 +777,15 @@ expectations:
     expectation: >-
       The core stylesheet names Allo at the head of the sans-serif stack and contains
       no @font-face rules. A page that links only the core stylesheet requests no
-      font files.
+      font files and makes no request outside its own origin.
 
   - id: font-package
     title: The optional font stylesheet and its files work together offline
     grounded_in: [specifications.md#what-alma-should-feel-like, implementations.md#allo-font-delivery]
     status: ready
     expectation: >-
-      The optional stylesheet loads the unmodified Friendly variable roman and the regular and bold obliques by relative URL. The three files match the pinned Allo release and travel with its copyright notices and SIL Open Font License. No external service is needed. A page using only upright text requests only the roman.
+      The allo folder holds exactly AlloVariableFriendly.woff2, Allo-Oblique.woff2, Allo-BoldOblique.woff2, OFL.txt and allo.css. The three fonts and OFL.txt match the pinned Allo release byte for byte under their upstream names, and the licence carries both copyright notices. allo.css is Alma's own and is not pinned. allo.css opens with a comment naming the Allo version, the SIL Open Font License, OFL.txt and the specimen. It declares three faces in the family Allo with font-display: swap: the roman at weights 100 to 900 and the obliques at 400 and 700 in italic. Every URL names a file beside the stylesheet, so a page in another folder that links allo.css by a relative path loads the fonts with no failed request and no request outside its own origin. A page using only upright text requests only the roman. A page with only regular italics adds only the regular oblique, and one with only bold italics adds only the bold oblique. Nothing loads the package unless a page links it, and the styleguide does not.
+    threshold: The complete styleguide with allo.css linked requests the roman and the regular oblique, 461,124 bytes. All of Alma's italic markup on one page requests 548,776 bytes.
 
   - id: font-optional-italic
     title: Italic text uses Allo's drawn obliques
@@ -792,7 +793,9 @@ expectations:
     status: ready
     expectation: >-
       With the optional font stylesheet linked, em and i elements render with Allo's
-      drawn oblique faces and the browser applies no synthesised slant. Weights 400 and 500 use the regular oblique, and 650, 700 and 900 use the bold oblique.
+      drawn oblique faces and the browser applies no synthesised slant. Weights 400 and 500 use the regular oblique, and 650, 700 and 900 use the bold oblique. This holds for an em in text, strong emphasis, an em in a button, an i or strong em in a heading and an italic placeholder. Upright text from 100 to 900 uses the variable roman with no synthesised bold, and the same sample sets wider at each heavier weight. With the roman alone, a synthesised slant is detectable and differs from the drawn oblique.
+    threshold: >-
+      Painted the same as the expected oblique declared alone and differing from the other oblique, counting a pixel as different when a channel moves by more than 16 of 255. font-synthesis: none changes no pixel.
 
   - id: font-readable-while-loading
     title: Text stays readable while Allo loads
@@ -800,7 +803,8 @@ expectations:
     status: ready
     expectation: >-
       With the optional font stylesheet linked and the font files delayed or blocked,
-      text renders immediately in a fallback font and is never invisible.
+      text renders immediately in a fallback font and is never invisible. Upright and italic text are checked separately, each for ink and for the width of the same text in the rest of the core stack. While the files are held, both paint in the fallback, and both swap to Allo once released. When the requests fail, the browser reports both files as failed and both keep the fallback, with swap and with block. The same page with font-display: block paints neither while held, which shows the check can fail. FontFace.status is not relied on, because WebKit reports it differently.
+    threshold: Both samples visible within 1 second of the font requests. The block control stays blank for the 2 seconds observed. Ink compares each sample with a transparent copy of itself. Widths within 0.5px of the fallback, and more than 1px from it after the swap.
 
   # Styleguide
 

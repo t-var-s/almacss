@@ -9,7 +9,7 @@ The [December CSS review](../research/review/css-review.md) is complete. The spe
 
 ## First release priorities
 
-1. Prepare [optional Allo delivery and the consumer skill](#release-preparation). Test a local copy in a separate project while publication and upgrade policy are open.
+1. Prepare the [consumer skill](#release-preparation), including the optional [Allo package](implementations.md#allo-font-delivery). Test a local copy in a separate project while publication and upgrade policy are open.
 2. Account for the remaining [elements](#element-coverage) using the [inventory](../research/review/element-inventory.md). Establish [pressed and current states](#native-interactions-and-states) with a real control. Start native interactions with the support already measured in the disclosure study.
 3. Verify the proposed release contents, accessibility, browser floors, size and licences. Record remaining owner decisions before distribution.
 
@@ -65,6 +65,7 @@ Candidate experiments from the review that nothing has needed yet. None is a com
   - Four 14rem tracks plus three 1.5rem gaps need 60.5rem. Compare two pairs with a local 1rem gap that allows four across.
   - Try one through seven items, including six in two rows of three. Hide and restore the first and last cards, include a child that is not a card and nest another grid. Check which children should count. Repeat with custom minimums, relative gaps and larger text before considering an opt-in rule.
   - sibling-count() could do the counting. It counts hidden items and miscounted in Firefox 162, and under the [support policy](implementations.md#browser-support) it can only enhance a layout that already works.
+- [ ] **A fallback matched to Allo.** When Allo arrives, a 24px line set in San Francisco on macOS grows by 0.9%. Try size-adjust and metric overrides on a local fallback face in the optional stylesheet, measure the swap on other systems' fallbacks and weigh the gain against a longer stylesheet. The [font delivery notes](implementations.md#allo-font-delivery) have the measurement.
 
 ## Still to verify
 
@@ -77,7 +78,6 @@ What the review's evidence does not cover. The [notes](implementations.md#access
 
 ## Release preparation
 
-- [ ] **Optional Allo package.** Ship Friendly with regular and bold obliques, the licence and a separate stylesheet. Test the actual files for drawn italics, loading and fallback behaviour. The [font delivery notes](implementations.md#allo-font-delivery) describe the choices.
 - [ ] **Distribution and agent skill.** Decide where to publish versioned files and whether to support upgrades. First [test the local handoff](../research/review/distribution.md) and protect edited copies without a version. Replace the download placeholder in the [consumer skill](../skill/alma/SKILL.md) and test it in a separate project.
 - [ ] **Release checks.** Review the complete guide, compare against Bulma, recheck the [compatibility warnings](implementations.md#browser-support) against the release targets and measure the minified core against the provisional 50 KB budget before compression.
 - [ ] **Maintenance.** Revisit the [original maintenance goals](../research/review/exploration.md#maintenance-goals), including repository hosting, a second maintainer, private issue reporting and a provider for automated checks.

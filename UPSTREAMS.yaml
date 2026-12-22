@@ -31,7 +31,14 @@ sources:
     examined_at: 2026-12-16
     update_policy: manual
     relationship: preferred-typeface
-    imported: []
+    informed:
+      - "allo/allo.css: Alma's own @font-face rules, after upstream's allo-friendly.css, for the three imported faces"
+    imported_at: 2026-12-22
+    imported:  # Unmodified, verified against fonts/SHA256SUMS and OFL.txt at the commit above.
+      - "allo/AlloVariableFriendly.woff2: fonts/webfonts/AlloVariableFriendly.woff2, 385428 bytes, sha256 4ca1c2d0ea559d193f638f3eefdad054b1eb838866eac115465556120a351ddb"
+      - "allo/Allo-Oblique.woff2: fonts/webfonts/Allo-Oblique.woff2, 75696 bytes, sha256 92d778860c99216f46ecd866e93baf2e080df797d7ff0057c8e12bae4b673f1e"
+      - "allo/Allo-BoldOblique.woff2: fonts/webfonts/Allo-BoldOblique.woff2, 87652 bytes, sha256 2205e8d2bb1067169e1df0fafb410dabeba403b07d9389f7dd2d50ce0c61d13f"
+      - "allo/OFL.txt: OFL.txt, 4433 bytes, sha256 abd0d6f604be7d1471efaa0bf89bca030d4a666437bfb507b85974d127902690"
 
   modern-normalize:
     repository: https://github.com/sindresorhus/modern-normalize
