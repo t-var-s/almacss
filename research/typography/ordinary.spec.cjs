@@ -141,6 +141,9 @@ async function markers(page, ids) {
       return shot
     }
     const pair = [await take(false), await take(true)]
+    // Sampling outside the screenshot gives black pixels that look like marker ink.
+    const top = await page.evaluate(id => document.getElementById(id).getBoundingClientRect().top, id)
+    expect(Math.abs(top - where.top), id + ' moved during marker capture').toBeLessThan(1)
     found[id] = await page.evaluate(async ({ pair, id, shift }) => {
       const li = document.getElementById(id)
       const width = document.documentElement.clientWidth
@@ -261,11 +264,15 @@ test('the nested list in the guide’s first example, in memory', async ({ page,
   const rows = []
   for (const [width, root] of [[320, 32], [1280, 16]]) for (const [name, rule] of Object.entries(gutters)) {
     await page.setViewportSize({ width, height: 900 })
+    // Reloading at the previous list's scroll position lets the guide restore that reading position when
+    // the root size changes, before the first screenshot. Start each candidate at the top and let the resize observer finish.
+    await page.evaluate(() => { history.scrollRestoration = 'manual' })
     await page.reload()
     await pin(page)
     await page.evaluate(root => document.documentElement.style.fontSize = root + 'px', root)
     await inject()
     await apply(page, rule)
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
     const m = await markers(page, ['r-n98', 'r-n100', 'c-n98', 'c-n100', 'c-deep'])
     const frame = {}, card = {}
     for (const id of Object.keys(m)) frame[id] = await beyond(page, '#html .example', m[id].edge)
