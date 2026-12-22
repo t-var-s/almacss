@@ -764,7 +764,7 @@ test('text resized after loading keeps a landed heading, the reader’s place an
 
     // A navigation link with keyboard focus keeps its indicator in view, and the page its heading.
     await land(size)
-    await page.locator('.nav a[href="#cards"]').focus()
+    await page.locator('.nav a[href="#popovers"]').focus()
     await page.keyboard.press(next(browserName))
     await expect(page.locator('.nav a[href="#page"]')).toBeFocused()
     await settle(page)

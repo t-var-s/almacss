@@ -263,6 +263,12 @@
     .bike-rules > form { grid-area: 1 / 2 }
     html:has(dialog.bike-rules:modal) { overflow: hidden }
   </style>
+  <style data-recipe="pier-note">
+    .pier-note > .delete { float: inline-end; margin-block-end: 6px; margin-inline-start: max(6px, 0.5rem) }
+    @supports not selector(:popover-open) {
+      [popovertarget="pier-note"] { display: none }
+    }
+  </style>
   <style data-recipe="masthead">
     .masthead { padding-block: 1em }
     @media screen {
@@ -343,6 +349,7 @@
       <a href="#inputs"><svg class="icon" viewBox="0 0 24 24"><path d="M13 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9m6 0h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1M16 3v18m-2-18h4m-4 18h4M6 12h4"/></svg>Inputs</a>
       <a href="#accordion"><svg class="icon" viewBox="0 0 24 24"><path d="M3 4h18M3 12h18M3 20h18M7 7.5l2 2 2-2m-4 8 2 2 2-2"/></svg>Accordion</a>
       <a href="#cards"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 10h18M7 15h5"/></svg>Cards</a>
+      <a href="#popovers"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="16" cy="10" r="2"/><path d="M7 15h8"/></svg>Popovers</a>
       <b>Layout</b>
       <a href="#page"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h8M8 12h8M3 16h18"/></svg>Page</a>
       <a href="#composition"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="6" rx="1.5"/><rect x="3" y="13" width="7" height="8" rx="1.5"/><rect x="14" y="13" width="7" height="8" rx="1.5"/></svg>Composition</a>
@@ -745,6 +752,24 @@
                 </form>
               </div>
             </article>
+          </div>
+        </div>
+      </section>
+      <section class="chapter" id="popovers">
+        <h2>Popovers</h2>
+        <p class="note prose">Give a <code>card card-content</code> the <code>popover</code> attribute and a unique <code>id</code> to show a short note over the page. Alma centres the open card in the window with a gutter and keeps it to 28rem, and a long note scrolls inside it. The note is not modal, so the page behind stays usable.</p>
+        <h3 id="popover-card">A note with its own controls</h3>
+        <div class="note prose">
+          <p>Two buttons target the card’s <code>id</code> with <code>popovertarget</code>. The one outside has <code>popovertargetaction="show"</code> and the close button inside has <code>popovertargetaction="hide"</code>. Give both <code>type="button"</code>. The close button comes first in the note, and with <code>autofocus</code> it takes focus when the note opens. No script is needed.</p>
+          <p>Press Escape on the close button to close the note and return to the button that opened it. Tab moves on to the rest of the page while the note stays open, and Escape then shows a control it covers. A click or tap outside also closes it in most browsers. The author CSS keeps the text clear of the close button’s focus indicator. Where a browser lacks popovers it hides both buttons and the note stays in the page.</p>
+        </div>
+        <div class="example wide" data-recipe="pier-note">
+          <div class="preview">
+            <button class="button" type="button" popovertarget="pier-note" popovertargetaction="show">Where is pier 2?</button>
+            <div class="card card-content pier-note" id="pier-note" popover>
+              <button class="delete" type="button" popovertarget="pier-note" popovertargetaction="hide" aria-label="Close" autofocus><span aria-hidden="true">×</span></button>
+              <p>Pier 2 is past the ticket hall, on the left. Step-free access is through gate B.</p>
+            </div>
           </div>
         </div>
       </section>
@@ -1199,8 +1224,8 @@
     addEventListener('pointerdown', () => { pointer = true }, true)
     addEventListener('keydown', () => { pointer = false }, true)
     document.querySelector('main').addEventListener('focusin', ({ target }) => {
-      const inOpenModal = !!target.closest(':modal')
-      if (!pointer && !inOpenModal) requestAnimationFrame(() => requestAnimationFrame(() => {
+      const inTopLayer = !!target.closest(':is(:modal, :popover-open)')
+      if (!pointer && !inTopLayer) requestAnimationFrame(() => requestAnimationFrame(() => {
         if (document.activeElement === target && target.matches(':focus-visible')) clear(target)
       }))
     })

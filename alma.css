@@ -285,6 +285,14 @@
     overflow-wrap: anywhere;
   }
   :where(.card-content) { padding: var(--alma-space) }
+  /* See popover cards in references/implementations.md. */
+  :where(.card:popover-open) {
+    margin: auto;
+    max-inline-size: min(92%, 28rem);
+    max-block-size: 92%;
+    padding: 1em;
+    border: 1px solid currentColor;
+  }
   /* Forced colours remove the shadow that draws a card's edge. */
   @media (forced-colors: active) {
     :where(.card) { outline: 1px solid CanvasText; outline-offset: -1px }

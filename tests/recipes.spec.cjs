@@ -5,9 +5,9 @@ const alma = readFileSync(require.resolve('../alma.css'), 'utf8')
 
 const next = browserName => browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
 // In document order, each with its chapter and the heading that introduces it.
-const recipes = ['dismiss', 'modal', 'masthead', 'first-link', 'panorama', 'new-row', 'trip', 'results']
-const chapters = { dismiss: 'buttons', modal: 'modals', masthead: 'page', 'first-link': 'page', panorama: 'page', 'new-row': 'columns', trip: 'columns', results: 'grid' }
-const headings = { buttons: ['button-delete'], modals: ['modal-command'], page: ['page-dark-band', 'page-first-link', 'page-panorama'], columns: ['columns-new-row', 'columns-shared-tracks'], grid: ['grid-filtered'] }
+const recipes = ['dismiss', 'modal', 'pier-note', 'masthead', 'first-link', 'panorama', 'new-row', 'trip', 'results']
+const chapters = { dismiss: 'buttons', modal: 'modals', 'pier-note': 'popovers', masthead: 'page', 'first-link': 'page', panorama: 'page', 'new-row': 'columns', trip: 'columns', results: 'grid' }
+const headings = { buttons: ['button-delete'], modals: ['modal-command'], popovers: ['popover-card'], page: ['page-dark-band', 'page-first-link', 'page-panorama'], columns: ['columns-new-row', 'columns-shared-tracks'], grid: ['grid-filtered'] }
 
 // Keep what each copy button writes instead of touching the system clipboard.
 const recordCopies = page => page.evaluate(() => {
@@ -18,7 +18,9 @@ const recordCopies = page => page.evaluate(() => {
 // Every element of a recipe, placed relative to the recipe's outer element, with the styles that show it.
 const shape = root => {
   const closedDialog = root.matches('dialog:not([open])')
+  const closedPopover = root.matches('[popover]:not(:popover-open)')
   if (closedDialog) root.showModal()
+  if (closedPopover) root.showPopover()
   const frame = root.getBoundingClientRect()
   const found = [root, ...root.querySelectorAll('*')].map(element => {
     const box = element.getBoundingClientRect()
@@ -27,6 +29,7 @@ const shape = root => {
       paint: [style.color, style.backgroundColor, style.display, style.overflowWrap].join(' '),
       tracks: style.gridTemplateColumns.split(' ').map(parseFloat).filter(Number.isFinite) }
   })
+  if (closedPopover) root.hidePopover()
   if (closedDialog) root.close()
   return found
 }
@@ -321,9 +324,26 @@ function expectModal(found, label) {
   expect(found, label).toEqual({ closed: { display: 'none', lock: 'visible' },
     open: { modal: true, display: 'grid', lock: 'hidden', centred: true, inset: true, limit: true, overlap: false, end: true, below: true, overflow: false }, after: 'visible' })
 }
-const expectRecipe = { dismiss: expectDismiss, modal: expectModal, masthead: expectMasthead, 'first-link': expectFirstLink, panorama: expectPanorama, 'new-row': expectNewRow, trip: expectTrip, results: expectResults }
-const readRecipe = { dismiss: readDismiss, modal: readModal, masthead: readMasthead, 'first-link': readFirstLink, panorama: readPanorama, 'new-row': read, trip: read, results: readResults }
-const roots = { dismiss: 'dialog', modal: 'dialog', masthead: '.page', 'first-link': '.page', panorama: '.page', 'new-row': '.grid', trip: '.trip', results: '.results' }
+// See popover-card in references/tests.yaml.
+const readPierNote = root => {
+  const trigger = document.querySelector(`[popovertarget="${root.id}"][popovertargetaction="show"]`).getBoundingClientRect()
+  const closed = root.getClientRects().length
+  root.showPopover()
+  const [box, button] = [root.getBoundingClientRect(), root.querySelector('.delete').getBoundingClientRect()]
+  const style = getComputedStyle(root)
+  const [start, top] = [box.right - root.clientLeft - parseFloat(style.paddingRight), box.top + root.clientTop + parseFloat(style.paddingTop)]
+  const found = { trigger: trigger.width > 0, closed, position: style.position,
+    gutters: box.left >= 0.04 * innerWidth - 0.5 && box.right <= 0.96 * innerWidth + 0.5 && box.top >= 0.04 * innerHeight - 0.5 && box.bottom <= 0.96 * innerHeight + 0.5,
+    centred: Math.abs(box.left - (innerWidth - box.right)) <= 1, end: Math.abs(button.right - start) <= 0.5, top: Math.abs(button.top - top) <= 0.5 }
+  root.hidePopover()
+  return found
+}
+function expectPierNote(found, label) {
+  expect(found, label).toEqual({ trigger: true, closed: 0, position: 'fixed', gutters: true, centred: true, end: true, top: true })
+}
+const expectRecipe = { dismiss: expectDismiss, modal: expectModal, 'pier-note': expectPierNote, masthead: expectMasthead, 'first-link': expectFirstLink, panorama: expectPanorama, 'new-row': expectNewRow, trip: expectTrip, results: expectResults }
+const readRecipe = { dismiss: readDismiss, modal: readModal, 'pier-note': readPierNote, masthead: readMasthead, 'first-link': readFirstLink, panorama: readPanorama, 'new-row': read, trip: read, results: readResults }
+const roots = { dismiss: 'dialog', modal: 'dialog', 'pier-note': '[popover]', masthead: '.page', 'first-link': '.page', panorama: '.page', 'new-row': '.grid', trip: '.trip', results: '.results' }
 // The gallery in Portuguese, with a link long enough to wrap at small widths.
 const gallery = { link: 'Saltar diretamente para o horário de abertura da galeria junto ao rio', heading: 'Galeria Ribeirinha, gravuras e fotografias do rio que trabalha' }
 // The original, mirrored, Portuguese and Arabic, each as language, direction and text.
