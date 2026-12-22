@@ -1097,6 +1097,36 @@ expectations:
       and a 200% root, at 320 by 680px, on both sides of the navigation's
       change at 390px tall and at 1280 by 800px.
 
+  - id: styleguide-text-resized
+    title: Text resized after loading keeps the reader's place in the guide
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#the-guides-own-chrome]
+    status: ready
+    expectation: >-
+      With scripting enabled, double the root's text size on the open guide
+      without resizing the window, then restore it. At 320 by 840, 817 by 840
+      and 1280 by 800px the Grid heading stays clear of the bar and strip.
+      After scrolling 450px into Grid, or to the controls or filtered results
+      heading, the reader keeps that part in view. Following a new fragment
+      in the same task as the text change, in either order, lands on its
+      heading and marks its link current. Reading on and changing size again
+      never takes the reader back to the fragment.
+      A focused navigation link or otherwise the current link shows whole.
+      A visible slider with keyboard focus keeps its indicator in view, even
+      just below the bar at 817 by 390 and 1280 by 840px. A slider 1500px
+      behind the reader stays behind. At 817 by 840px, changing Chromium's
+      font preference to 32px switches the sidebar to a strip and back on
+      restoration, preserving the heading or the reader's place.
+      A window at the top stays there. Changing text size leaves focus, the
+      fragment and history alone. A same-size rule, normal scrolling, slider
+      input, window resizing and ordinary chapter navigation cause no scripted
+      window movement. No ResizeObserver error is reported.
+    threshold: >-
+      A followed heading lands within 1px of the new scroll offset. Text
+      partly scrolled past returns within 16px because it can wrap differently.
+      The controls and filtered results heading fit in full when followed.
+      At most 0.5px of a link lies outside the navigation, including its 6px
+      indicator when it has focus.
+
   - id: styleguide-outline
     title: The guide's outline never skips a level on the way down
     grounded_in: [specifications.md#accessibility-and-appearance, specifications.md#styleguide, implementations.md#the-guides-own-chrome]

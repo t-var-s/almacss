@@ -979,17 +979,22 @@
     addEventListener('keydown', () => { pointer = false }, true)
     document.querySelector('main').addEventListener('focusin', ({ target }) => {
       if (!pointer) requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (document.activeElement !== target || !target.matches(':focus-visible')) return
-        const reach = outlineReach(target)
-        const box = target.getBoundingClientRect()
-        const chrome = [...document.querySelectorAll('.bar, .nav')].map(part => part.getBoundingClientRect())
-          .filter(part => part.left < box.right + reach && part.right > box.left - reach)
-        const top = Math.max(0, ...chrome.map(part => part.bottom)) + reach
-        const bottom = document.documentElement.clientHeight - reach
-        if (box.top < top || box.height > bottom - top) scrollBy(0, Math.floor(box.top - top))
-        else if (box.bottom > bottom) scrollBy(0, Math.ceil(box.bottom - bottom))
+        if (document.activeElement === target && target.matches(':focus-visible')) clear(target)
       }))
     })
+    // The room between the sticky chrome over a control and the window's bottom, less its indicator.
+    function room(target) {
+      const reach = outlineReach(target)
+      const box = target.getBoundingClientRect()
+      const chrome = [...document.querySelectorAll('.bar, .nav')].map(part => part.getBoundingClientRect())
+        .filter(part => part.left < box.right + reach && part.right > box.left - reach)
+      return { box, top: Math.max(0, ...chrome.map(part => part.bottom)) + reach, bottom: document.documentElement.clientHeight - reach }
+    }
+    function clear(target) {
+      const { box, top, bottom } = room(target)
+      if (box.top < top || box.height > bottom - top) scrollBy(0, Math.floor(box.top - top))
+      else if (box.bottom > bottom) scrollBy(0, Math.ceil(box.bottom - bottom))
+    }
 
     // Scrolls only the navigation, by the least that shows a link, or the whole indicator of one with focus. A link that
     // already shows stays where it is. The scroll padding keeps it clear of the edge where there is room for it. A link
@@ -1026,9 +1031,74 @@
       } else if (!resized) return
       reveal(links.includes(document.activeElement) ? document.activeElement : current)
     }
-    addEventListener('resize', () => markSection(true))
-    addEventListener('scroll', () => markSection(false), {passive: true})
+
+    // Text resized after loading, by a preference or a root rule, moves everything below the bar without a resize. Each
+    // engine anchored the window differently, or not at all. Note what the reader sees on the line where a followed heading
+    // lands, or the control with keyboard focus while any of it shows. Once the text changes, put it back the same distance
+    // in root ems from the new line, or with the same share of it above the line. At the top, stay.
+    const root = document.documentElement, main = document.querySelector('main')
+    let rootSize = parseFloat(getComputedStyle(root).fontSize), place = {}
+    // The root's scroll padding and a chapter's margin, which trade 2em while the sidebar has focus.
+    const landing = () => parseFloat(getComputedStyle(root).scrollPaddingTop) + parseFloat(getComputedStyle(main.querySelector('.chapter')).scrollMarginTop)
+    function focusShows(target) {
+      if (!main.contains(target) || !target.matches(':focus-visible')) return false
+      const { box, top, bottom } = room(target)
+      return box.bottom > top && box.top < bottom
+    }
+    function notePlace() {
+      place = { hash: location.hash }
+      if (!scrollY) return
+      const line = landing()
+      let target = document.activeElement
+      if (!focusShows(target)) {
+        const area = main.getBoundingClientRect()
+        target = document.elementFromPoint(area.left + area.width / 4, line + 1)
+        // Between blocks, take the first one below the line.
+        while (target === main || target?.matches('.chapter')) target = [...target.children].find(child => child.getBoundingClientRect().bottom > line)
+        if (!target || !main.contains(target)) return
+      }
+      const box = target.getBoundingClientRect()
+      place.target = target
+      // Keep a visible start or a nearby end at its distance from the line. Inside a longer block,
+      // keep the same fraction above the line so the text can rewrap.
+      if (box.top >= line) place.edge = 'top'
+      else if (box.bottom - line < line - box.top) place.edge = 'bottom'
+      if (place.edge) place.offset = (box[place.edge] - line) / rootSize
+      else place.part = (line - box.top) / box.height
+    }
+    function refit() {
+      const size = parseFloat(getComputedStyle(root).fontSize)
+      if (size === rootSize) return false
+      rootSize = size
+      // The Grid preview takes its new width first. WebKit can tell its observer a frame later, and would not anchor that.
+      sizeGridPreview()
+      // A fragment followed since the last note wins over the place, however the browser ordered its scroll.
+      if (location.hash !== place.hash) document.getElementById(location.hash.slice(1) || 'top')?.scrollIntoView()
+      else if (place.target?.isConnected) {
+        const box = place.target.getBoundingClientRect()
+        const position = place.edge ? box[place.edge] - place.offset * size : box.top + place.part * box.height
+        const by = Math.round(position - landing())
+        if (by) scrollBy(0, by)
+        if (place.target === document.activeElement) clear(place.target)
+      }
+      markSection(true)
+      notePlace()
+      return true
+    }
+    // Every change to the window, the fragment or focus in main ends here. A new text size is handled first.
+    function follow(resized) {
+      if (refit()) return
+      markSection(resized)
+      notePlace()
+    }
+    // The navigation's icons are sized in rem alone, so they change size exactly when the root's text does.
+    new ResizeObserver(refit).observe(nav.querySelector('.icon'))
+    main.addEventListener('focusin', () => follow(false))
+    addEventListener('hashchange', () => follow(false))
+    addEventListener('resize', () => follow(true))
+    addEventListener('scroll', () => follow(false), {passive: true})
     markSection(true)
+    notePlace()
   </script>
 </body>
 </html>

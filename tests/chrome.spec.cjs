@@ -651,6 +651,273 @@ test('a change of layout keeps the navigation’s focused or current link in vie
   }
 })
 
+// How far a box, with its indicator while it has focus, clears the sticky chrome over it and the window's bottom.
+const clearance = el => {
+  const style = getComputedStyle(el)
+  const reach = el !== document.activeElement || style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset))
+  const box = el.getBoundingClientRect()
+  const chrome = Math.max(0, ...[...document.querySelectorAll('.bar, .nav')].map(part => part.getBoundingClientRect())
+    .filter(part => part.left < box.right && part.right > box.left).map(part => part.bottom))
+  return { top: box.top - reach - chrome, bottom: innerHeight - box.bottom - reach, at: box.top, height: box.height }
+}
+// Everything a change of text size must leave alone, and any loop the guide's observers report.
+const untouched = () => ({ hash: location.hash, history: history.length, y: scrollY > 0, errors: window.loopErrors,
+  active: document.activeElement.id || document.activeElement.getAttribute('href') || document.activeElement.tagName })
+// Marks what the reader sees first, just below the chrome.
+const firstRead = () => {
+  const main = document.querySelector('main').getBoundingClientRect()
+  const chrome = document.querySelector(innerWidth > 816 ? '.bar' : '.nav').getBoundingClientRect().bottom
+  document.querySelector('[data-read]')?.removeAttribute('data-read')
+  const y = chrome + 10
+  const hit = document.elementFromPoint(main.left + main.width / 2, y)
+  // At 817px the midpoint falls in the gap between two cards. Track the first card on that line,
+  // since the grid itself can be several windows tall after the text grows.
+  const card = hit.matches('.grid') && [...hit.children].find(child => {
+    const box = child.getBoundingClientRect()
+    return box.top <= y && box.bottom > y
+  })
+  const target = card || hit
+  target.dataset.read = ''
+  return '[data-read]'
+}
+const reportLoops = page => page.addInitScript(() => { window.loopErrors = []; addEventListener('error', event => loopErrors.push(event.message)) })
+
+test('text resized after loading keeps a landed heading, the reader’s place and keyboard focus, in both directions', async ({ page, browserName }) => {
+  test.setTimeout(180_000)
+  await reportLoops(page)
+  const root = async size => { await page.evaluate(size => document.documentElement.style.fontSize = size, size); await settle(page); await settle(page) }
+  const land = async (size, hash = '#grid') => {
+    await page.setViewportSize(size)
+    await page.goto('about:blank')
+    await page.goto(guide + hash)
+    await settle(page)
+    await settle(page)
+  }
+  const heading = selector => page.locator(selector).evaluate(clearance)
+  const current = async () => {
+    const link = page.locator('.nav a:focus, .nav:not(:has(a:focus)) a[aria-current]')
+    return [await link.getAttribute('href'), await link.evaluate(navHidden)]
+  }
+  for (const size of [{ width: 320, height: 840 }, { width: 817, height: 840 }, { width: 1280, height: 800 }]) {
+    const label = size.width + 'x' + size.height
+
+    // Opening #grid, the heading lands where the new scroll padding puts it, both ways, and its link shows.
+    await land(size)
+    const landed = await heading('#grid > h2')
+    const before = await page.evaluate(untouched)
+    for (const [to, scale] of [['200%', 2], ['', 1]]) {
+      await root(to)
+      const found = await heading('#grid > h2')
+      expect(found.top, label + ' landed ' + scale).toBeGreaterThanOrEqual(0)
+      expect(Math.abs(found.at - scale * landed.at), label + ' landed ' + scale).toBeLessThanOrEqual(1)
+      const [link, hidden] = await current()
+      expect(link, label + ' landed ' + scale).toBe('#grid')
+      expect(hidden, label + ' landed ' + scale).toBeLessThanOrEqual(0.5)
+      expect(await page.evaluate(untouched), label + ' landed ' + scale).toEqual(before)
+    }
+
+    // A reader who has moved on from the fragment keeps what they were reading: 450px into the chapter, the grid's
+    // controls just below the chrome, or a later heading. The window never returns to the fragment's heading.
+    for (const [name, selector, move] of [['450px in', null, 450], ['controls', '.grid-controls', 30], ['filtered', '#grid-filtered', 100]]) {
+      await land(size)
+      await page.evaluate(([selector, move]) => {
+        if (selector) scrollBy(0, document.querySelector(selector).getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) - move)
+        else scrollBy(0, move)
+      }, [selector, move])
+      await settle(page)
+      const target = selector || await page.evaluate(firstRead)
+      const start = await heading(target)
+      const reading = await page.evaluate(untouched)
+      for (const [to, scale] of [['200%', 2], ['', 1]]) {
+        await root(to)
+        const found = await heading(target)
+        const at = label + ' ' + name + ' ' + scale
+        // Still in view, and a named part still shows whole.
+        expect(Math.min(found.top, found.bottom) + found.height, at).toBeGreaterThan(0)
+        if (selector) {
+          expect(found.top, at).toBeGreaterThanOrEqual(0)
+          expect(found.bottom, at).toBeGreaterThanOrEqual(0)
+        }
+        // Text partly scrolled past can wrap differently at each size, so it returns to within a line.
+        if (scale === 1) expect(Math.abs(found.at - start.at), at + ' returns').toBeLessThanOrEqual(16)
+        expect((await heading('#grid > h2')).top, at + ' fragment').toBeLessThan(0)
+        const [link, hidden] = await current()
+        expect(link, at).toBe('#grid')
+        expect(hidden, at).toBeLessThanOrEqual(0.5)
+        expect(await page.evaluate(untouched), at).toEqual(reading)
+      }
+    }
+
+    // A slider with keyboard focus keeps its whole indicator in view.
+    await land(size)
+    await page.locator('#column-min').focus()
+    await page.keyboard.press(back(browserName))
+    await expect(page.locator('#grid-width')).toBeFocused()
+    await settle(page)
+    const focused = await page.evaluate(untouched)
+    for (const scale of ['200%', '']) {
+      await root(scale)
+      const found = await heading('#grid-width')
+      expect(Math.min(found.top, found.bottom), label + ' slider ' + scale).toBeGreaterThanOrEqual(-0.5)
+      expect(await page.evaluate(untouched), label + ' slider ' + scale).toEqual(focused)
+    }
+
+    // A navigation link with keyboard focus keeps its indicator in view, and the page its heading.
+    await land(size)
+    await page.locator('.nav a[href="#cards"]').focus()
+    await page.keyboard.press(next(browserName))
+    await expect(page.locator('.nav a[href="#page"]')).toBeFocused()
+    await settle(page)
+    // In the strip Chromium and WebKit move the window as the link takes focus, so the heading may have left.
+    const nav = await page.evaluate(untouched)
+    const read = await page.evaluate(firstRead)
+    const top = await heading(read)
+    for (const [to, scale] of [['200%', 2], ['', 1]]) {
+      await root(to)
+      const [link, hidden] = await current()
+      expect(link, label + ' nav ' + scale).toBe('#page')
+      expect(hidden, label + ' nav ' + scale).toBeLessThanOrEqual(0.5)
+      const found = await heading(read)
+      expect(Math.min(found.top, found.bottom) + found.height, label + ' nav ' + scale).toBeGreaterThan(0)
+      if (scale === 1) expect(Math.abs(found.at - top.at), label + ' nav returns').toBeLessThanOrEqual(16)
+      expect(await page.evaluate(untouched), label + ' nav ' + scale).toEqual(nav)
+    }
+
+    // At the top the window stays there, and a root rule that keeps the size moves nothing.
+    await land(size, '')
+    await watchWindow(page)
+    for (const to of ['200%', '', '16px', '100%']) {
+      await root(to)
+      expect(await page.evaluate(() => [scrollY, window.loopErrors, window.windowMoves]), label + ' top ' + to).toEqual([0, [], []])
+    }
+    // Nor does reading, a slider, a resize or a followed link.
+    await land(size)
+    await watchWindow(page)
+    for (const to of ['16px', '100%', '']) await root(to)
+    await page.mouse.move(size.width / 2, size.height / 2)
+    await page.mouse.wheel(0, 300)
+    await page.locator('#grid-width').click()
+    for (const key of ['ArrowLeft', 'ArrowLeft', 'End']) await page.keyboard.press(key)
+    await page.setViewportSize({ width: size.width + 1, height: size.height - 40 })
+    await settle(page)
+    await page.locator('.nav a[href="#properties"]').click()
+    await expect(page).toHaveURL(/#properties$/)
+    await settle(page)
+    expect(await page.evaluate(() => [window.windowMoves, window.loopErrors]), label + ' same size').toEqual([[], []])
+  }
+})
+
+test('text resized after loading follows a later fragment, keeps a focused control that shows and leaves one the reader left', async ({ page }) => {
+  test.setTimeout(120_000)
+  await reportLoops(page)
+  const settled = async () => { await settle(page); await settle(page) }
+  const root = async size => { await page.evaluate(size => document.documentElement.style.fontSize = size, size); await settled() }
+  const land = async size => {
+    await page.setViewportSize(size)
+    await page.goto('about:blank')
+    await page.goto(guide + '#grid')
+    await settled()
+  }
+  // Where a chapter's heading sits against the chrome and the root's scroll padding, and which link is current.
+  const arrived = hash => page.evaluate(hash => {
+    const heading = document.querySelector(hash + ' > h2').getBoundingClientRect()
+    const chrome = document.querySelector(innerWidth > 816 ? '.bar' : '.nav').getBoundingClientRect().bottom
+    return { url: location.hash, current: document.querySelector('.nav [aria-current]').hash, clear: heading.top - chrome,
+      off: Math.abs(heading.top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) }
+  }, hash)
+
+  // A fragment followed in the same task as the text change, in either order, lands, and so it does as the text returns.
+  for (const size of [{ width: 320, height: 840 }, { width: 817, height: 840 }, { width: 1280, height: 800 }]) {
+    for (const first of ['text', 'fragment']) {
+      const label = size.width + 'x' + size.height + ' ' + first + ' first'
+      await land(size)
+      await page.evaluate(first => {
+        if (first === 'fragment') location.hash = '#inputs'
+        document.documentElement.style.fontSize = '200%'
+        if (first === 'text') location.hash = '#inputs'
+      }, first)
+      await settled()
+      for (const to of ['200%', '']) {
+        if (!to) await root(to)
+        const found = await arrived('#inputs')
+        expect([found.url, found.current], label + ' ' + to).toEqual(['#inputs', '#inputs'])
+        expect(found.clear, label + ' ' + to).toBeGreaterThanOrEqual(0)
+        expect(found.off, label + ' ' + to).toBeLessThanOrEqual(1)
+      }
+      // Reading on into that chapter, the text's next change keeps the reader there, not at its heading.
+      await page.mouse.move(size.width / 2, size.height / 2)
+      await page.mouse.wheel(0, 450)
+      await settled()
+      await root('200%')
+      expect((await arrived('#inputs')).clear, label + ' reading on').toBeLessThan(0)
+      expect(await page.evaluate(() => window.loopErrors), label).toEqual([])
+    }
+  }
+
+  // A slider whose whole indicator shows above the landing line keeps showing it, both ways.
+  for (const size of [{ width: 817, height: 390 }, { width: 1280, height: 840 }]) {
+    const label = size.width + 'x' + size.height
+    await land(size)
+    const slider = page.locator('#grid-width')
+    await slider.press('ArrowLeft')
+    await settled()
+    await page.evaluate(() => scrollBy(0, document.querySelector('#grid-width').getBoundingClientRect().top - document.querySelector('.bar').getBoundingClientRect().bottom - 7))
+    await settled()
+    const start = await slider.evaluate(clearance)
+    expect(Math.min(start.top, start.bottom), label + ' shows').toBeGreaterThanOrEqual(-0.5)
+    for (const to of ['200%', '']) {
+      await root(to)
+      await expect(slider, label + ' ' + to).toBeFocused()
+      const found = await slider.evaluate(clearance)
+      expect(Math.min(found.top, found.bottom), label + ' ' + to).toBeGreaterThanOrEqual(-0.5)
+    }
+    // Once the reader scrolls well past it, the page keeps what they read and leaves the slider behind.
+    await page.evaluate(() => scrollBy(0, 1500))
+    await settled()
+    const read = await page.evaluate(firstRead)
+    await root('200%')
+    await expect(slider, label + ' left').toBeFocused()
+    const left = await slider.evaluate(clearance)
+    expect(left.top + left.height, label + ' left behind').toBeLessThan(0)
+    const found = await page.locator(read).evaluate(clearance)
+    expect(Math.min(found.top, found.bottom) + found.height, label + ' left, reading').toBeGreaterThan(0)
+    expect(await page.evaluate(() => window.loopErrors), label).toEqual([])
+  }
+})
+
+test('a real font preference changed after loading keeps the landed heading and the reader’s place', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium lets a test change the font preference of an open page.')
+  await reportLoops(page)
+  const session = await page.context().newCDPSession(page)
+  const prefer = async standard => { await session.send('Page.setFontSizes', { fontSizes: { standard } }); await settle(page); await settle(page) }
+  for (const move of [0, 450]) {
+    await page.setViewportSize({ width: 817, height: 840 })
+    await page.goto('about:blank')
+    await page.goto(guide + '#grid')
+    await settle(page)
+    if (move) await page.evaluate(move => scrollBy(0, move), move)
+    await settle(page)
+    const start = await page.locator('#grid > h2').evaluate(clearance)
+    const before = await page.evaluate(untouched)
+    // 32px takes the guide past its 51em change without a resize, so the sidebar becomes a strip, and back.
+    for (const [standard, strip] of [[32, true], [16, false]]) {
+      await prefer(standard)
+      const label = 'from ' + move + ' at ' + standard + 'px'
+      expect((await page.evaluate(placement)).strip, label).toBe(strip)
+      const found = await page.locator('#grid > h2').evaluate(clearance)
+      if (!move) {
+        expect(found.top, label).toBeGreaterThanOrEqual(0)
+        expect(Math.abs(found.at - parseFloat(await page.evaluate(() => getComputedStyle(document.documentElement).scrollPaddingTop))), label).toBeLessThanOrEqual(1)
+      } else expect(found.top, label).toBeLessThan(0)
+      if (standard === 16) expect(Math.abs(found.at - start.at), label + ' returns').toBeLessThanOrEqual(move ? 16 : 1)
+      expect(await page.locator('.nav a[aria-current]').getAttribute('href'), label).toBe('#grid')
+      expect(await page.locator('.nav a[aria-current]').evaluate(navHidden), label).toBeLessThanOrEqual(0.5)
+      expect(await page.evaluate(untouched), label).toEqual(before)
+    }
+  }
+  await session.detach()
+})
+
 // Where the navigation sits against main: beside it as a sidebar, or over it as a strip.
 const placement = () => {
   const [nav, main, bar] = ['.nav', 'main', '.bar'].map(selector => document.querySelector(selector).getBoundingClientRect())
@@ -1151,6 +1418,8 @@ test('the page moves for the keyboard only by what is hidden, and never for a po
 
   await page.setViewportSize({ width: 816, height: 390 })
   await page.evaluate(() => document.documentElement.style.fontSize = '200%')
+  // The guide puts the reader back after the text changes. Scroll only once it has.
+  await settle(page)
   // Place a control partly under the bar, or partly past the bottom of the window, and use it with the pointer.
   const place = (selector, edge, by) => page.evaluate(([selector, edge, by]) => {
     const box = document.querySelector(selector).getBoundingClientRect()
