@@ -285,14 +285,6 @@
     overflow-wrap: anywhere;
   }
   :where(.card-content) { padding: var(--alma-space) }
-  /* See popover cards in references/implementations.md. */
-  :where(.card:popover-open) {
-    margin: auto;
-    max-inline-size: min(92%, 28rem);
-    max-block-size: 92%;
-    padding: 1em;
-    border: 1px solid currentColor;
-  }
   /* Forced colours remove the shadow that draws a card's edge. */
   @media (forced-colors: active) {
     :where(.card) { outline: 1px solid CanvasText; outline-offset: -1px }
@@ -301,7 +293,7 @@
     :where(.card, .button, .input) { break-inside: avoid }
   }
 
-  /* See the accordion layout trial in references/implementations.md. */
+  /* See styleguide.html#accordion. */
   :where(.accordion > details) { border-block-start: 1px solid var(--alma-border) }
   :where(.accordion > details:last-of-type) { border-block-end: 1px solid var(--alma-border) }
   :where(.accordion > details > summary) { padding-block: 0.5em; cursor: pointer }
@@ -405,6 +397,14 @@
     display: grid;
     grid-template-columns: subgrid;
     column-gap: 0;
+  }
+  /* See styleguide.html#popover-card. Follows the layouts, so their margin reset leaves the open card centred. */
+  :where(.card:popover-open) {
+    margin: auto;
+    max-inline-size: min(92%, 28rem);
+    max-block-size: 92%;
+    padding: 1em;
+    border: 1px solid currentColor;
   }
 
   /* A table scrolls inside its own labelled region. Its words break only where they cannot fit alone,

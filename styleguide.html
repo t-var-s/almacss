@@ -762,6 +762,7 @@
         <div class="note prose">
           <p>Two buttons target the card’s <code>id</code> with <code>popovertarget</code>. The one outside has <code>popovertargetaction="show"</code> and the close button inside has <code>popovertargetaction="hide"</code>. Give both <code>type="button"</code>. The close button comes first in the note, and with <code>autofocus</code> it takes focus when the note opens. No script is needed.</p>
           <p>Press Escape on the close button to close the note and return to the button that opened it. Tab moves on to the rest of the page while the note stays open, and Escape then shows a control it covers. A click or tap outside also closes it in most browsers. The author CSS keeps the text clear of the close button’s focus indicator. Where a browser lacks popovers it hides both buttons and the note stays in the page.</p>
+          <p>The <code>pier-note</code> class belongs to this recipe. Keep it or rename it in both the HTML and the author CSS. Give each note a unique <code>id</code> and use it in both buttons and the fallback selector.</p>
         </div>
         <div class="example wide" data-recipe="pier-note">
           <div class="preview">

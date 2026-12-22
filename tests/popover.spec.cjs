@@ -181,6 +181,40 @@ test('a click or an emulated tap opens the card and its close button closes it, 
   }
 })
 
+test('copied into any layout that resets its children’s margins, the open card keeps its gutter and the layout keeps its spacing', async ({ page, browser }) => {
+  test.setTimeout(120_000)
+  const [html, css] = await listings(page)
+  const sibling = '<p class="sibling">Ferries leave every twenty minutes.</p><p>Bikes ride free.</p>'
+  const hosts = ['stack', 'cluster', 'columns', 'grid', 'buttons', 'tags'].map(layout => [layout, 'page', `<div class="${layout}">${html}${sibling}</div>`])
+  hosts.push(['page stack', 'page stack', html + sibling])
+  const sizes = [[1280, 800, '', null], [320, 640, '200%', arabic]]
+  const files = { css }
+  for (const [width, , root, text] of sizes) for (const [name, body, markup] of hosts) {
+    files[`/${name.replace(' ', '-')}-${width}`] = documentFor(text ? translate(markup, text) : markup, { lang: text?.lang, dir: text?.dir, root }).replace('<body class="page">', `<body class="${body}">`)
+  }
+  for (const [width, height] of sizes) {
+    const { page: copy, context } = await site(browser, files, { viewport: { width, height } })
+    for (const [name] of hosts) {
+      const label = `${name} ${width}`
+      await copy.goto(`${origin}${name.replace(' ', '-')}-${width}`)
+      const trigger = copy.locator('[popovertargetaction="show"]')
+      const card = copy.locator('[popover]')
+      const margins = () => copy.locator('.sibling').evaluate(el => [getComputedStyle(el).marginBlockStart, getComputedStyle(el).marginBlockEnd])
+      expect(await margins(), label).toEqual(['0px', '0px'])
+      await trigger.focus()
+      await copy.keyboard.press('Enter')
+      await expect(card.locator('.delete'), label).toBeFocused()
+      expect(await card.locator('.delete').evaluate(el => el.matches(':focus-visible')), label).toBe(true)
+      expectPlaced(await card.evaluate(placement), label)
+      expect(await margins(), label).toEqual(['0px', '0px'])
+      await copy.keyboard.press('Escape')
+      await expect(card, label).toBeHidden()
+      await expect(trigger, label).toBeFocused()
+    }
+    await context.close()
+  }
+})
+
 test('copied, a long translated note scrolls inside the window, with or without a sibling, in both directions and schemes', async ({ page, browser, browserName }) => {
   test.setTimeout(180_000)
   const [html, css] = await listings(page)
