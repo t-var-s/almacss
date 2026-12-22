@@ -64,17 +64,18 @@
     /* Icons beside text grow with it. Icon buttons keep their size. */
     .nav .icon, .source-link .icon { width: 1.125rem; height: 1.125rem }
     .shell { display: grid; grid-template-columns: clamp(11.25rem, 16vw, 14.125rem) minmax(0, 1fr); gap: clamp(36px, 5vw, 88px) }
-    /* The navigation scrolls, so it clips. Its inline padding leaves room for a focus indicator. */
+    /* The navigation scrolls, so it clips. Its inline padding leaves room for a focus indicator. The room above the first
+       heading is its margin, which scrolls, so a sidebar in a short window is no taller than the room below the bar. */
     .nav {
       position: sticky; top: var(--top); align-self: start;
-      padding: 56px 6px 24px; margin-inline: -6px; scroll-padding: 9px 8px;
+      padding: 0 6px 24px; margin-inline: -6px; scroll-padding: 9px 8px;
       max-height: calc(100dvh - var(--top)); overflow: auto;
     }
     .nav b, .kicker {
       display: block; font-size: 0.6875rem; font-weight: 650; letter-spacing: 0.12em;
       color: var(--muted); text-transform: uppercase;
     }
-    .nav b { margin: 0 0 10px 14px }
+    .nav b { margin: 56px 0 10px 14px }
     .nav b:not(:first-child) { margin-top: 32px }
     .nav a {
       gap: 13px; padding: 10px 14px; margin-block: 2px; border-radius: 8px;
@@ -183,6 +184,20 @@
       .tokens dt { padding-inline-end: 0 }
       .tokens { grid-template-columns: 1fr }
       .tokens dd { border: none; padding-top: 0 }
+    }
+    /* While focus is in the sidebar, reserve just the bar for the window's scroll. Chapters keep the extra 2rem so
+       following a link lands in the same place. The sidebar starts below the bar's 1px rule. */
+    @media (width > 51em) {
+      :root:has(.nav:focus-within) { scroll-padding-block: 4.75em 0 }
+      :root:has(.nav:focus-within) .chapter { scroll-margin-top: 2rem }
+      .nav {
+        --room: calc(100dvh - var(--top) - 1px);
+        top: calc(var(--top) + 1px); max-height: var(--room);
+        /* Firefox needs room past the link to reveal it. In short windows keep at least the indicator's 6px. */
+        scroll-padding-block: clamp(6px, var(--room) / 2 - 1lh, 1lh + 6px);
+      }
+      /* Give up link padding only when a line and its indicator would otherwise be clipped. */
+      .nav a { padding-block: clamp(0px, (var(--room) - 1lh) / 2 - 6px, 10px) }
     }
     /* 816 and 540px at the default size. In em they follow the reader's font size as zoom does. */
     @media (max-width: 51em) {

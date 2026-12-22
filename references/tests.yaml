@@ -799,6 +799,26 @@ expectations:
       takes focus partly outside the navigation, the guide's script scrolls
       only the navigation to reveal it.
 
+  - id: styleguide-sidebar-still
+    title: Moving focus through a short sidebar leaves the page still
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#the-guides-own-chrome]
+    status: ready
+    expectation: >-
+      At 817px wide, tabbing from View CSS through the sidebar links and
+      back leaves the page still. With and without scripting, the sidebar
+      fits below the bar and each link shows its whole 6px focus indicator.
+      Link padding shrinks only when needed to fit the line and indicator.
+      Enter keeps the same gap below the bar as scrolling to a chapter.
+      The strip keeps its own offsets.
+      Check at the default and twice the default text size, 2000px down
+      at heights of 230, 250, 275, 322, 391 and 475px and from the top at
+      230 and 250px. Also check 2000px down at 131px tall with default text
+      and at 215px tall with doubled text.
+    threshold: >-
+      No page movement. At most 0.5px of the sidebar outside the window
+      or the link and its solid indicator outside the visible sidebar.
+      The gap after following a chapter link differs by at most 1px.
+
   - id: styleguide-navigation-layout
     title: The styleguide's navigation keeps its link in view when the layout changes
     grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#the-guides-own-chrome]

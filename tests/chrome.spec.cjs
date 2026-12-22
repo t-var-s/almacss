@@ -629,6 +629,59 @@ test('a navigation link that only just fits shows whole, and one too long shows 
   }
 })
 
+test('tabbing through a short sidebar leaves the page still and shows each link, with or without scripting', async ({ page, browser, browserName }) => {
+  test.setTimeout(240_000)
+  const bare = await browser.newPage({ javaScriptEnabled: false })
+  // Every height here has room for a line of text and its indicator, if necessary by reducing the link's padding.
+  const problems = (el, y) => {
+    const style = getComputedStyle(el)
+    const reach = parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset))
+    const nav = el.closest('.nav'), frame = nav.getBoundingClientRect(), box = el.getBoundingClientRect()
+    const top = Math.max(frame.top + nav.clientTop, document.querySelector('.bar').getBoundingClientRect().bottom)
+    const bottom = Math.min(frame.top + nav.clientTop + nav.clientHeight, innerHeight)
+    const clipped = { sidebar: frame.bottom - innerHeight, start: top - (box.top - reach), end: box.bottom + reach - bottom }
+    const found = Object.entries(clipped).filter(([, value]) => value > 0.5)
+    if (scrollY !== y) found.push(['page moved', scrollY - y])
+    if (style.outlineStyle !== 'solid' || reach !== 6) found.push(['indicator', style.outlineStyle, reach])
+    return found
+  }
+  // Each case cut a link or moved the page in at least one engine before these rules. The depth is the window's.
+  const cases = [[2000, 230], [2000, 250], [2000, 275], [2000, 322], [2000, 391], [2000, 475], [0, 230], [0, 250]]
+  for (const view of [page, bare]) for (const root of ['', '200%']) for (const [depth, height] of [[2000, root ? 215 : 131], ...cases]) {
+    const label = (view === bare ? 'no script ' : '') + (root || '100%') + ' 817x' + height + ' from ' + depth
+    await view.setViewportSize({ width: 817, height })
+    await view.goto(guide)
+    await view.evaluate(([root, depth]) => { document.documentElement.style.fontSize = root; scrollTo(0, depth) }, [root, depth])
+    await view.evaluate(() => document.querySelector('.source-link').focus({ preventScroll: true }))
+    expect(await view.evaluate(() => [scrollY, document.activeElement.getAttribute('aria-label')]), label).toEqual([depth, 'View CSS'])
+    const count = await view.locator('.nav a').count()
+    for (const [key, order] of [[next(browserName), [...Array(count).keys()]], [back(browserName), [...Array(count - 1).keys()].reverse()]]) {
+      for (const i of order) {
+        await view.keyboard.press(key)
+        // Firefox stops on the scrolling navigation itself before its first link.
+        if (await view.evaluate(() => document.activeElement.matches('.nav'))) await view.keyboard.press(key)
+        const link = view.locator('.nav a').nth(i)
+        await expect(link, label).toBeFocused()
+        const at = label + ' ' + (await link.getAttribute('href')) + (key.startsWith('Shift') ? ' back' : '')
+        // The guide's script corrects within two frames. Without it there are no frames to wait for, and WebKit's native
+        // scrolling can land a moment after focus, so the walk waits until the stop is clear, or fails after a second.
+        if (view === page) await settle(page)
+        await expect.poll(() => link.evaluate(problems, depth), { message: at, timeout: 1000, intervals: [0, 20, 50] }).toEqual([])
+      }
+    }
+    expect(await view.evaluate(() => scrollY), label + ' after the walk').toBe(depth)
+    // Following a link still clears the bar by the gap that reading to a chapter leaves.
+    const gap = hash => view.evaluate(hash => document.querySelector(hash + ' > h2').getBoundingClientRect().top - document.querySelector('.bar').getBoundingClientRect().bottom, hash)
+    await view.evaluate(() => { document.activeElement.blur(); document.querySelector('#grid').scrollIntoView() })
+    const usual = await gap('#grid')
+    await view.locator('.nav a[href="#columns"]').focus()
+    await view.keyboard.press('Enter')
+    await expect(view, label).toHaveURL(/#columns$/)
+    await expect.poll(async () => Math.abs(await gap('#columns') - usual), { message: label + ' gap ' + usual, timeout: 1000, intervals: [0, 20, 50] }).toBeLessThanOrEqual(1)
+  }
+  await bare.close()
+})
+
 test('reading into a chapter shows its link once, and the navigation stays where the reader scrolled it', async ({ page }) => {
   test.setTimeout(60_000)
   const position = () => page.locator('.nav').evaluate(nav => [nav.scrollLeft, nav.scrollTop])
