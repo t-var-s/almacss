@@ -20,8 +20,7 @@ These are priorities for investigation and implementation. They do not commit ev
 ### Element coverage
 
 - [ ] **Coverage close to Bulma's.** The [agreed scope](../research/review/css-review.md#scope-of-the-bulma-comparison) is Bulma's elements folder. The [notes](implementations.md#element-coverage) hold the mapping and [element-coverage](tests.yaml) the expectation. Each missing element needs a place in a step, or a recorded reason to leave it out.
-  - **Missing.** box, delete, icon, loader, notification and progress. The specification asks for close buttons under interactions too, so delete serves both scopes.
-  - **Partly covered.** image. The reset keeps an image inside its container. Bulma's fixed sizes and ratios have no equivalent.
+  - **Next.** The owner chose a delete button with a ring and ×. Check it with a native dialog. Then evaluate a labelled progress element in both determinate and indeterminate states before deciding whether a separate loader serves a need.
   - **To watch.** The [size budget](tests.yaml) is 50 KB minified. With tags and the state line, the core measured 11.8 KB before compression, keeping both licence notices. The specification leaves out Bulma's helper classes and asks Alma not to generate every combination of colour, spacing and breakpoint.
 
 ### Native interactions and states

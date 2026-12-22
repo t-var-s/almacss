@@ -41,6 +41,14 @@ For a pressed toggle button or a current link styled as a button, add an empty s
 
 Inside a page, use a stack to space items vertically, a cluster to wrap a row of controls and a container to centre a narrower block. Try the [live gap control](styleguide.html#composition) to change the space between items while keeping card padding intact.
 
+For a simple panel like Bulma’s box, put class="card card-content" on one element. Use the same [card](styleguide.html#cards) for a static notice in place of notification. Give the message in words and add a local colour if useful.
+
+```html
+<p class="card card-content" style="--alma-color: var(--alma-warning)">
+  <strong>Pier change.</strong> The 18:40 ferry now leaves from pier 2.
+</p>
+```
+
 For collections, put the items directly inside a div with class="grid". Try the [auto-fitting grid](styleguide.html#grid) to see how many columns fit at different widths. Set --alma-column-min on the grid to change the preferred minimum of 14rem. A lone card fills the row. When a search or filter should keep results the same width, copy the [filtered results recipe](styleguide.html#grid-filtered).
 
 For a deliberate split, put the items inside a div with class="columns". They share the row equally, and a size such as is-half or is-one-third gives one item its share. An item that would be narrower than 12rem moves to the next line. The [columns chapter](styleguide.html#columns) shows the five sizes and how to change the minimum.

@@ -596,7 +596,11 @@ expectations:
       implementation notes record why it is left out. The elements are block,
       box, button, content, delete, icon, image, loader, notification,
       progress, table, tag and title. Each covered element has an example in
-      the styleguide.
+      the styleguide. The first release uses card with card-content for the static
+      panel and notice cases of box and notification. A notice conveys its meaning
+      in words. It can take a local colour and its links retain visible focus.
+      It promises no dismissal. Icon classes and fixed image sizes and ratios
+      are deferred. Plain images still fit their containers.
     threshold: >-
       Bulma's elements folder only. Its form controls, components and layouts
       are outside the scope for now, except those that interactions-without-script
