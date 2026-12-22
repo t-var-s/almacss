@@ -57,6 +57,8 @@ For a deliberate split, put the items inside a div with class="columns". They sh
 
 To [start a new row](styleguide.html#columns-new-row) or [align halves and quarters across groups](styleguide.html#columns-shared-tracks), copy the recipe’s HTML into your page and its author CSS into your stylesheet.
 
+To show progress, label a plain progress element and write the amount beside it, outside the element. The browser draws the bar and Alma keeps it within its container. When you cannot tell how long the work will take, say what is happening in a paragraph with role="status" instead of showing a spinner. The [progress examples](styleguide.html#html-progress) have HTML to copy.
+
 Give a table the table class and put it in a table-container with a label and tabindex="0". It then scrolls sideways inside its own region, and the keyboard can reach it. Add is-bordered, is-narrow or is-fullwidth as needed. Actions in a table keep their labels on one line and the region scrolls further. The [tables example](styleguide.html#html-tables) has HTML to copy.
 
 ```html

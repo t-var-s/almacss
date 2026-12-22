@@ -2,7 +2,7 @@
 
 The [December CSS review](../research/review/css-review.md) is complete. The specification owner decides the scope of the first release. When a change lands, record the decision in the [implementation notes](implementations.md), update the [expectations](tests.yaml) and remove the item here.
 
-- [Framework decisions](#open-decisions) cover elements, interactions and defaults.
+- [Framework decisions](#open-decisions) cover interactions and defaults.
 - [Guide follow-ups](#owed-to-the-guide) are for a separate thread.
 - [Optional experiments](#open-experiments) collect questions worth testing when a use case arises.
 - [Verification](#still-to-verify) and [release preparation](#release-preparation) cover the gaps between the prototype and a release.
@@ -10,7 +10,7 @@ The [December CSS review](../research/review/css-review.md) is complete. The spe
 ## First release priorities
 
 1. Verify [consumer skill discovery](#release-preparation) in a client. The [external trial](implementations.md#consumer-trial) covered the instructions, including optional Allo and manual upgrades.
-2. Account for the remaining [elements](#element-coverage) using the [inventory](../research/review/element-inventory.md). Start native interactions with the support already measured in the disclosure study.
+2. Build the [accordion](#native-interactions-and-states) and check which other interactions work without script across the supported browsers.
 3. Verify the proposed release contents, accessibility, browser floors, size and licences. Record remaining owner decisions before distribution.
 
 These are priorities for investigation and implementation. They do not commit every experiment or interaction to the first release.
@@ -19,9 +19,7 @@ These are priorities for investigation and implementation. They do not commit ev
 
 ### Element coverage
 
-- [ ] **Coverage close to Bulma's.** The [agreed scope](../research/review/css-review.md#scope-of-the-bulma-comparison) is Bulma's elements folder. The [notes](implementations.md#element-coverage) hold the mapping and [element-coverage](tests.yaml) the expectation. Each missing element needs a place in a step, or a recorded reason to leave it out.
-  - **Next.** Implement [native progress](implementations.md#element-coverage) with a 100% maximum inline size, a visible label and amount, and a separate status message for work of unknown duration. Check [native-progress](tests.yaml) and confirm all 13 inventory entries have an example or a recorded reason for omission.
-  - **To watch.** The [size budget](tests.yaml) is 50 KB minified. With the close button, the core measured 12.7 KB before compression, keeping both licence notices. The specification leaves out Bulma's helper classes and asks Alma not to generate every combination of colour, spacing and breakpoint.
+The [implementation notes](implementations.md#element-coverage) account for all 13 entries in the [Bulma inventory](../research/review/element-inventory.md). Recheck [element-coverage](tests.yaml) when the upstream reference changes.
 
 ### Native interactions and states
 
@@ -81,5 +79,5 @@ What the review's evidence does not cover. The [notes](implementations.md#access
 
 - [ ] **Release links.** The [two ZIPs](implementations.md#release-files) can be [built and verified locally](development.md#preparing-release-candidates). Add the actual repository and asset links once available. Repeat the offline extraction check on the tagged candidate. Upgrades remain manual.
 - [ ] **Consumer skill discovery.** Install the shipped skill in a separate project, start a fresh client there and verify that a matching request loads it without naming the file. The [consumer trial](implementations.md#consumer-trial) used an explicit read.
-- [ ] **Release checks.** Review the complete guide, compare against Bulma, recheck the [compatibility warnings](implementations.md#browser-support) against the release targets and measure the minified core against the provisional 50 KB budget before compression.
+- [ ] **Release checks.** Review the complete guide, compare against Bulma, recheck the [compatibility warnings](implementations.md#browser-support) against the release targets and measure the minified core against the provisional 50 KB budget before compression. With native progress the compact stylesheet measured 12,683 bytes including both licence notices.
 - [ ] **Maintenance.** Revisit the [original maintenance goals](../research/review/exploration.md#maintenance-goals), including repository hosting, a second maintainer, private issue reporting and a provider for automated checks.

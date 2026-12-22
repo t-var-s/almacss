@@ -388,7 +388,7 @@ All three engines gave the unclassed text input a 16px font and 24px line height
 
 ### Ordinary elements in a narrow container
 
-Two rules in the reset are Alma's own. Images and video take a maximum inline size of 100% and an automatic block size, so an image keeps the proportions of its width and height attributes as it shrinks. Inputs, selects and textareas take the same maximum. Both use :where(), so any author rule replaces them.
+Two rules in the reset are Alma's own. Images and video take a maximum inline size of 100% and an automatic block size, so an image keeps the proportions of its width and height attributes as it shrinks. Inputs, selects, textareas and progress bars take the same maximum. Both use :where(), so any author rule replaces them.
 
 - Before these rules a 640px image scrolled a 320px page by 320px in all three engines. With a 200% root a plain text field ran 23 to 124px past the same page.
 - With a 32px font preference the [guide's plain field](../styleguide.html#html) left its preview by 130px in Firefox and 22px in Chromium at a 1031px viewport. It now fits at every measured width in both.
@@ -429,7 +429,7 @@ The [specification](specifications.md#first-version) asks for element coverage c
 - **Covered on plain HTML.** Bulma resets every element and restores typography through title, block and content. Alma styles headings, paragraph spacing, links and code without a class, so it needs none of the three. The text group, prose, sets a reading measure, brings paragraphs closer and gives lists, quotations and figures their rhythm and edges. It is the nearest thing to Bulma's content, without its centred figures or its list indent.
 - **Use a card for a simple panel or a static notice.** The owner chose to leave out box and notification. Put card and card-content on the same element. This gives a panel 1.5rem of padding, compared with 1.25rem in Bulma’s box. For a notice, state the message in words and set --alma-color if needed. Links keep their underline and follow the text colour. The [card examples](../styleguide.html#cards) show local colour and a link. This covers static messages only. Revisit the choice if a linked panel needs interaction states or notices need their own shape or dismissal.
 - **Deferred sizes.** Bulma’s icon and image sizing classes would add a scale before a component needs it. Size an inline SVG with width and height. The reset already keeps images within their containers. For a crop, combine object-fit with a height limit as in the [picture recipe](../styleguide.html#page-panorama), or use aspect-ratio for a fixed proportion. Revisit when several components share icon alignment or media proportions.
-- **Progress.** For a known amount of work, the owner chose a labelled native progress element with a maximum inline size of 100%. The browser chooses the width within that limit and paints the track and value. Show the amount in visible text as well. Text inside progress is fallback content, so put the label and amount outside it.
+- **Progress.** For a known amount of work, the [guide](../styleguide.html#html-progress) uses a labelled native progress element. The reset limits its inline size to 100%. The browser chooses the width within that limit and paints the track and value. Show the amount in visible text as well. Text inside progress is fallback content, so put the label and amount outside it.
 - **Loading.** For work of unknown duration, the owner chose a visible status message alone. A separate loader adds motion without conveying more information. In forced colours its rotating gap can disappear. Leave out the spinner class and the indeterminate bar recipe.
 
 **Progress trial.** The [study](../research/interactions/progress.md) measured up to 109px of page overflow with native bars at 320px and doubled text. A maximum inline size of 100% cleared it. In a separate check in the complete guide at e606a2a, one or more bars overran a container in all nine unmodified layouts. Both a cap and a forced full width kept the bars inside. At 1280px full width stretched a 160px bar in a cluster to 796px in Chromium and WebKit. The cap kept its natural size. The dark focus colour against Firefox’s light track measured as little as 1.3:1.
@@ -438,11 +438,11 @@ With reduced motion requested, the native indeterminate bar still moved in each 
 
 A separate check at 320px with doubled text found the expected names for all eight bars in Playwright’s accessibility snapshots in all three engines. Those 24 checks cover the markup. Screen reader announcements remain unverified.
 
+The [progress checks](../tests/progress.spec.cjs) exercise both examples without script, including the copied markup. The width check compares the same bar with and without the limit in a page, a grid, nested cards and wrapping groups. Adding progress to the existing reset selector costs 10 bytes after removing formatting and keeping the licence notices.
+
 **Panel trial.** At dbab349 a plain card and a warning card with a timetable link fit in 80 layouts across Chromium, Firefox and WebKit. Each engine covered widths of 320px and 480px, 16px and 32px roots, light and dark schemes, and English and right-to-left Arabic. Chromium and Firefox repeated the cases in emulated forced colours. The link kept visible keyboard focus, the cards retained an outline in forced colours and no page scrolled sideways. On --alma-warning the link and the message both painted black at 13.2:1 in normal colours. The same layouts with Bulma’s box and notification also fit. Its warning had 1.5em of inline padding and no shadow.
 
 The [element inventory](../research/review/element-inventory.md) checks all 13 entries against the pinned source. The owner chose static tag labels and a wrapping tag group with a local gap of 0.5rem, now implemented. That gap saved a row in 33 of 120 layouts. The inventory records proposals at the time of the study. The decisions above govern the release.
-
-Each missing element goes through the styleguide first, like any other change. Leaving one out is a decision to record here with its reason. The [roadmap](roadmap.md#open-decisions) lists the remaining decisions.
 
 ### Interactions without JavaScript
 

@@ -26,7 +26,7 @@
 
   /* Alma's own. Ordinary elements stay within their container. */
   :where(img, video) { max-inline-size: 100%; block-size: auto }
-  :where(input, select, textarea) { max-inline-size: 100% }
+  :where(input, select, textarea, progress) { max-inline-size: 100% }
 
   [hidden]:not([hidden="until-found"]) { display: none !important }
 }
