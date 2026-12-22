@@ -1068,6 +1068,24 @@ expectations:
       at 363px with a 200% root, and the output always shows the value. An
       arrow key changes the value, and the output shows the new one.
 
+  - id: styleguide-grid-width
+    title: The Grid width slider follows the available width
+    grounded_in: [specifications.md#styleguide, implementations.md#the-guides-own-chrome]
+    status: ready
+    expectation: >-
+      Whenever the Grid preview's available width changes, by resizing the
+      window or resizing text without it, the width slider's maximum is that
+      width in whole pixels and its minimum is 160px, or the available width
+      if smaller. At full width the value, the readout and the rendered grid
+      match the maximum as the available width shrinks, grows and returns. A
+      narrower width the reader chose is kept while it fits, shrinks to the
+      available width while it does not and returns when it fits again.
+      Moving the slider to its end restores full width. Pressing End,
+      clicking or tapping the thumb there works even when it is already
+      at the maximum. Focus, Tab, activating the label, leaving the slider
+      and unrelated keys keep the chosen width. A change in the controls'
+      height alone changes nothing, and no ResizeObserver error is reported.
+
   - id: styleguide-chapter-links
     title: A followed chapter link clears the guide's sticky chrome
     grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#the-guides-own-chrome]

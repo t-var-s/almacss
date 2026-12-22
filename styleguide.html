@@ -930,6 +930,24 @@
       requestedWidth = gridWidth.value === gridWidth.max ? Infinity : gridWidth.valueAsNumber
       showGridWidth()
     }
+    // Asking for the end asks for the full width, even when the thumb already sits there and no input follows.
+    gridWidth.addEventListener('keydown', event => {
+      if (event.key === 'End' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) requestedWidth = Infinity
+    })
+    // A tap on the thumb can omit click, and a click on the label is forwarded to the input.
+    gridWidth.addEventListener('pointerup', event => {
+      if (event.button === 0 && gridWidth.value === gridWidth.max) requestedWidth = Infinity
+    })
+    // Text resized after loading can change the room without resizing the window. The controls above the frame are as
+    // wide as its example and keep their width whatever the frame does, so watching them cannot feed back. Only their
+    // width counts, so a change of height alone leaves the slider alone.
+    let controlsWidth
+    new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width === controlsWidth) return
+      controlsWidth = entry.contentRect.width
+      sizeGridPreview()
+    }).observe(gridWidth.closest('.grid-controls'))
+    // The frame's gutter follows the window, so a resize can change the room while the chapter keeps its width.
     addEventListener('resize', sizeGridPreview)
     sizeGridPreview()
 
