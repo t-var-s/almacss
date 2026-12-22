@@ -1,10 +1,7 @@
 // The styleguide's own chrome: its bar, navigation, notes and source listings.
-const { execFileSync } = require('node:child_process')
-const { chromium, firefox } = require('playwright')
-const { mkdtempSync, realpathSync, writeFileSync, existsSync, readFileSync } = require('node:fs')
-const { join, dirname, basename } = require('node:path')
-const { tmpdir } = require('node:os')
-const { test, expect, guide } = require('./fixture.cjs')
+const { readFileSync } = require('node:fs')
+const { join } = require('node:path')
+const { test, expect, guide, withFontPreference } = require('./fixture.cjs')
 
 const next = browserName => browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
 
@@ -15,27 +12,6 @@ const parts = {
 }
 const sizes = page => page.evaluate(parts => Object.fromEntries(Object.entries(parts).map(([name, selector]) =>
   [name, parseFloat(getComputedStyle(document.querySelector(selector)).fontSize)])), parts)
-
-// A browser whose reader has chosen a larger default font, which no page can set for itself.
-async function withFontPreference(browserName, size, run) {
-  if (browserName === 'firefox') {
-    const parent = realpathSync(tmpdir())
-    const profile = mkdtempSync(join(parent, 'agent-alma-firefox.'))
-    const marker = join(profile, '.agent-task-temp')
-    writeFileSync(marker, '')
-    const browser = await firefox.launch({ env: { ...process.env, CFFIXED_USER_HOME: profile }, firefoxUserPrefs: { 'font.size.variable.x-western': size } })
-    try { return await run(browser) } finally {
-      await browser.close()
-      if (realpathSync(profile) !== profile || dirname(profile) !== parent ||
-          !/^agent-alma-firefox\.[a-zA-Z0-9]{6}$/.test(basename(profile)) || !existsSync(marker)) {
-        throw new Error('Unrecognised Firefox profile left at ' + profile)
-      }
-      execFileSync('/usr/bin/trash', ['--stopOnError', profile])
-    }
-  }
-  const browser = await chromium.launch({ args: ['--blink-settings=defaultFontSize=' + size] })
-  try { return await run(browser) } finally { await browser.close() }
-}
 
 test('the guide’s own text keeps its sizes at the default and doubles with the root', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })

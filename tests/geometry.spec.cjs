@@ -1,4 +1,4 @@
-const { test, expect, guide } = require('./fixture.cjs')
+const { test, expect, guide, withFontPreference } = require('./fixture.cjs')
 const { readFileSync } = require('node:fs')
 
 // The default suite stays offline. Run this comparison for Alma releases.
@@ -319,8 +319,8 @@ if (process.env.ALMA_COMPARE === '1') {
   })
 
   test('arrow keys from a link or button scroll a section to its clipped content and back', async ({ page }) => {
-    await open(page)
-    await page.setViewportSize({ width: 480, height: 800 })
+    // A 221px frame, as a 480px window gave before the page's width and gap changed.
+    await (await open(page)).fit(221)
     const bulma = page.frames()[1]
     const cases = [
       [bulma.locator('a[href="#colours"]'), bulma.locator('p', { hasText: 'Checksum' })],
@@ -346,5 +346,310 @@ if (process.env.ALMA_COMPARE === '1') {
       expect((await reach()).left).toBe(0)
       await expect(from).toBeFocused()
     }
+  })
+
+  // The page around the frames. Reports horizontal page scroll, text or controls out of reach, parts that overlap,
+  // a control shown before the one ahead of it in the document, a select narrower than its own options and
+  // anything outside the header that belongs to it.
+  function surroundings() {
+    const shown = node => node.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+    const name = node => (node.nodeType === 3 ? node.data : node.localName + ' ' + node.textContent).trim().slice(0, 24)
+    const parts = []
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    while (walker.nextNode()) {
+      const node = walker.currentNode
+      if (!node.data.trim() || node.parentElement.closest('select') || !shown(node.parentElement)) continue
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      for (const rect of range.getClientRects()) if (rect.width) parts.push({ node, rect })
+    }
+    for (const node of document.querySelectorAll('a, button, select, input, .flower, .diamond, .frame')) {
+      if (shown(node) && node.getBoundingClientRect().width) parts.push({ node, rect: node.getBoundingClientRect() })
+    }
+    const overlaps = []
+    for (const [i, a] of parts.entries()) for (const b of parts.slice(i + 1)) {
+      if (a.node === b.node || a.node.contains(b.node) || b.node.contains(a.node)) continue
+      const x = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left)
+      const y = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top)
+      if (x > 0.5 && y > 0.5) overlaps.push(name(a.node) + ' / ' + name(b.node))
+    }
+    const header = document.querySelector('header').getBoundingClientRect()
+    const escaped = parts.filter(({ node, rect }) => document.querySelector('header').contains(node) &&
+      (rect.top < header.top - 0.5 || rect.bottom > header.bottom + 0.5)).map(({ node }) => name(node))
+    // A later control is shown earlier when it sits on a line above, or on the same line to the left.
+    const controls = [...document.querySelectorAll('a[href], button, select, input')].filter(shown)
+    const order = controls.slice(1).filter((node, i) => {
+      const a = controls[i].getBoundingClientRect()
+      const b = node.getBoundingClientRect()
+      return b.bottom <= a.top + 0.5 || (b.top < a.bottom && b.bottom > a.top && b.right <= a.left + 0.5)
+    }).map(node => name(controls[controls.indexOf(node) - 1]) + ' then ' + name(node))
+    const clipped = [...document.querySelectorAll('select')].filter(select => {
+      const width = select.getBoundingClientRect().width
+      select.style.maxWidth = 'none'
+      const natural = select.getBoundingClientRect().width
+      select.style.maxWidth = ''
+      return natural > width + 0.5
+    }).map(name)
+    return {
+      scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      overlaps: [...new Set(overlaps)], order, clipped, escaped,
+    }
+  }
+  const tidy = { scroll: 0, lost: [], overlaps: [], order: [], clipped: [], escaped: [] }
+  async function survey(page) {
+    const { lost } = await page.evaluate(unreachable)
+    return { lost, ...await page.evaluate(surroundings) }
+  }
+
+  // Translated labels, longer than the English ones, with a long word in the title.
+  function lengthen() {
+    const words = {
+      'header a': 'Guia de estilo completo ↗', h1: 'Comparação lado a lado',
+      '.intro p': 'O mesmo HTML, composto em Allo Friendly. Procure um contraste de pelo menos 4,5:1 no texto dos botões.',
+      '[data-theme=light]': 'Esquema claro', '[data-theme=dark]': 'Esquema escuro',
+      '[data-state=rest]': 'Em repouso', '[data-state=hover]': 'Ponteiro por cima', '[data-state=active]': 'Premido',
+      '.controls > .tool': 'Estado dos botões', '.tweaks > :nth-child(1)': 'Texto dos botões da Alma',
+      '.tweaks > :nth-child(2)': 'Experimentar a cor primária da Bulma', '.tweaks > :nth-child(3)': 'Largura da janela',
+      '#text > [value=auto]': 'Escuros tingidos', '#text > [value=plain]': 'Preto ou branco', '#width > [value="0"]': 'Ajustar',
+      '#mode': 'Código-fonte original',
+      footer: 'As pré-visualizações de cor afetam apenas as variantes de botão mostradas acima. Escolha 900 px para ver colunas.',
+    }
+    for (const [selector, text] of Object.entries(words)) {
+      const node = [...document.querySelector(selector).childNodes].find(node => node.nodeType === 3 && node.data.trim())
+      node.data = text
+    }
+  }
+
+  test('Fit only widens the two equal frames as the window grows, up to the page’s limit', async ({ page }) => {
+    const { frames, width } = await open(page)
+    const hosts = [539, 540, 541, 542, 859, 860, 861, 862, 1399, 1400, 1401, 1488, 1489, 1490, 1491]
+    for (let host = 320; host <= 1920; host += 40) hosts.push(host)
+    hosts.sort((a, b) => a - b)
+    async function sizes(host) {
+      await page.setViewportSize({ width: host, height: 800 })
+      await width()
+      const inner = await Promise.all(frames.map(frame => frame.evaluate(() => innerWidth)))
+      const outer = await page.evaluate(() => [...document.querySelectorAll('.frame')].map(frame => frame.getBoundingClientRect().width))
+      return { host, inner, outer }
+    }
+    // Windows where the next one is narrower, by the frame's box or by the inner width the examples get.
+    const shrinks = all => all.slice(1).filter((now, i) => now.outer[0] < all[i].outer[0] - 0.02 || now.inner[0] < all[i].inner[0])
+      .map(({ host }) => host)
+    const all = []
+    for (const host of hosts) {
+      const now = await sizes(host)
+      expect(now.inner[1], `${host}px`).toBe(now.inner[0])
+      expect(Math.abs(now.outer[1] - now.outer[0]), `${host}px`).toBeLessThan(0.02)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${host}px`).toBe(0)
+      all.push(now)
+    }
+    expect(shrinks(all)).toEqual([])
+    expect(all[0]).toMatchObject({ host: 320, inner: [145, 145] })
+    // From 1490px the page stops at 1400px with a 28px gap.
+    const capped = all.filter(({ host }) => host >= 1490)
+    expect(capped.length).toBeGreaterThan(4)
+    for (const { host, inner, outer } of capped) expect({ host, inner, outer }).toEqual({ host, inner: [684, 684], outer: [686, 686] })
+    expect(all.find(({ host }) => host === 1489).inner).toEqual([684, 684])
+
+    // The former widths and gaps narrowed the frames at 541 and 861px. The same measurement finds that.
+    await page.addStyleTag({ content: `.wrap { width: min(92%, 1400px) } .pair { gap: 0 clamp(12px, 2vw, 28px) }
+      @media (max-width: 860px) { .wrap { width: 94% } } @media (max-width: 540px) { .pair { gap: 0 6px } }` })
+    const before = []
+    for (const host of [540, 541, 860, 861]) before.push(await sizes(host))
+    expect(shrinks(before)).toEqual([541, 861])
+  })
+
+  test('the page around the frames fits without overlap and reads in document order, from 320 to 1920px', async ({ page }) => {
+    test.setTimeout(180_000)
+    const { width } = await open(page)
+    const hosts = [320, 375, 540, 541, 700, 860, 861, 1024, 1280, 1490, 1920]
+    for (const long of [false, true]) {
+      if (long) await page.evaluate(lengthen)
+      for (const root of ['', '125%', '200%']) {
+        await page.evaluate(size => document.documentElement.style.fontSize = size, root)
+        for (const host of hosts) {
+          await page.setViewportSize({ width: host, height: 800 })
+          await width()
+          expect(await survey(page), `${host}px, root ${root || '100%'}${long ? ', translated' : ''}`).toEqual(tidy)
+        }
+      }
+    }
+    // The checks find each earlier problem: Width shown before the checkbox, a header of fixed height
+    // under enlarged text, and a long word that cannot break.
+    for (const [css, size, found] of [
+      ['.tweaks label:nth-child(2) { order: 1 }', '', ['order']],
+      ['header .wrap { height: 72px; flex-wrap: nowrap }', '200%', ['escaped', 'overlaps']],
+      ['body { overflow-wrap: normal }', '200%', ['scroll', 'lost']],
+    ]) {
+      await page.evaluate(size => document.documentElement.style.fontSize = size, size)
+      const style = await page.addStyleTag({ content: css })
+      await page.setViewportSize({ width: 375, height: 800 })
+      await width()
+      const result = await survey(page)
+      for (const key of found) expect(result[key], css).not.toEqual(tidy[key])
+      await style.evaluate(node => node.remove())
+    }
+  })
+
+  test('tabbing follows the document through the controls with a visible ring, in forced colours too', async ({ page, browserName }) => {
+    const next = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
+    const { width } = await open(page)
+    const key = () => page.evaluate(async () => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      const node = document.activeElement
+      const style = getComputedStyle(node)
+      const box = node.getBoundingClientRect()
+      const room = Math.min(box.top, innerHeight - box.bottom, box.left, innerWidth - box.right)
+      const reach = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
+      return { name: node.id || node.dataset.theme || node.dataset.state || node.localName,
+        ring: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2 && room >= reach - 0.5 }
+    })
+    for (const forced of ['none', 'active']) {
+      await page.emulateMedia({ forcedColors: forced })
+      for (const host of [320, 375, 541, 1280]) {
+        await page.setViewportSize({ width: host, height: 800 })
+        await width()
+        await page.locator('header a').focus()
+        const seen = []
+        for (let i = 0; i < 8; i++) {
+          await page.keyboard.press(next)
+          seen.push(await key())
+        }
+        expect(seen, `${host}px, forced colours ${forced}`).toEqual(['light', 'dark', 'rest', 'hover', 'active', 'text', 'match', 'width']
+          .map(name => ({ name, ring: true })))
+        expect((await survey(page)).order, `${host}px`).toEqual([])
+      }
+    }
+    // At double size the button group and select can fall right across the window edge.
+    await page.evaluate(() => document.documentElement.style.fontSize = '200%')
+    for (const [width, height, forcedColors] of [[540, 420, 'active'], [540, 430, 'active'], [320, 520, 'none']]) {
+      await page.emulateMedia({ forcedColors })
+      await page.setViewportSize({ width, height })
+      await page.evaluate(() => scrollTo(0, 0))
+      await page.locator('header a').focus()
+      for (const direction of ['', 'Shift+']) for (let i = 0; i < 8; i++) {
+        await page.keyboard.press(direction + next)
+        const { name, ring } = await key()
+        expect(ring, `${width}×${height} ${direction}${next} to ${name}`).toBe(true)
+      }
+    }
+  })
+
+  test('each pressed button stays distinct in forced colours without moving its neighbours', async ({ page }) => {
+    await open(page)
+    await page.setViewportSize({ width: 375, height: 800 })
+    // Each button's place in its row, inside any border forced colours add.
+    const boxes = () => page.locator('[aria-pressed]').evaluateAll(nodes => nodes.map(node => {
+      const { left, top, width, height } = node.getBoundingClientRect()
+      const border = parseFloat(getComputedStyle(node).borderTopWidth)
+      return [left + border, top + border, width - 2 * border, height - 2 * border].map(value => Math.round(value * 100) / 100)
+    }))
+    const border = locator => locator.evaluate(node => [getComputedStyle(node).borderTopStyle, parseFloat(getComputedStyle(node).borderTopWidth)])
+    await page.locator('[data-theme=light]').click()
+    const plain = await boxes()
+    await page.emulateMedia({ forcedColors: 'active' })
+    expect(await boxes()).toEqual(plain)
+    for (const [pressed, other] of [['[data-theme=light]', '[data-theme=dark]'], ['[data-state=rest]', '[data-state=hover]']]) {
+      expect(await border(page.locator(pressed))).toEqual(['solid', 2])
+      expect((await border(page.locator(other)))[1]).toBe(0)
+    }
+    await page.locator('[data-state=active]').click()
+    expect(await border(page.locator('[data-state=active]'))).toEqual(['solid', 2])
+    expect((await border(page.locator('[data-state=rest]')))[1]).toBe(0)
+    expect(await boxes()).toEqual(plain)
+
+    const painted = await page.evaluate(() => getComputedStyle(document.querySelector('[aria-pressed=true]')).boxShadow === 'none')
+    test.skip(!painted, 'This engine does not paint forced colours under emulation')
+    // Photograph Rest pressed and released, with the pointer and the keyboard elsewhere.
+    const rest = page.locator('[data-state=rest]')
+    const picture = async state => {
+      await page.locator('[data-state=' + state + ']').click()
+      await page.mouse.move(0, 0)
+      await page.evaluate(() => document.activeElement.blur())
+      return (await rest.screenshot()).toString('base64')
+    }
+    expect(await picture('rest')).not.toBe(await picture('hover'))
+    // Without the border the two states look the same where the fill takes the group's colour, as in Chromium.
+    // Firefox paints the pressed fill in ButtonFace, a faint grey on Canvas.
+    await page.addStyleTag({ content: 'button[aria-pressed=true] { border: 0 !important; margin: 0 !important }' })
+    await page.locator('[data-state=rest]').click()
+    const filled = await rest.evaluate(node => {
+      const fill = colour => getComputedStyle(colour).backgroundColor.replace(/rgba?\(([^,]+,[^,]+,[^,)]+).*/, '$1')
+      return fill(node) !== fill(node.parentElement)
+    })
+    if (filled) expect(await picture('rest')).not.toBe(await picture('hover'))
+    else expect(await picture('rest')).toBe(await picture('hover'))
+  })
+
+  test('a jump to the colours brings both names and the top of both frames into view', async ({ page }) => {
+    test.setTimeout(180_000)
+    const { width } = await open(page)
+    const jump = async from => {
+      await page.evaluate(() => scrollTo(0, 0))
+      await page.frames()[from].locator('a[href="#colours"]').evaluate(link => link.click())
+      return page.evaluate(async () => {
+        for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame)
+        const names = [...document.querySelectorAll('.label')].map(node => node.getBoundingClientRect())
+        const frames = [...document.querySelectorAll('.frame')].map(node => node.getBoundingClientRect())
+        return { names: names.map(box => Math.abs(box.top) <= 0.5), hidden: frames.map((box, i) => Math.round((names[i].bottom - box.top) * 100) / 100) }
+      })
+    }
+    const settled = { names: [true, true], hidden: [0, 0] }
+    for (const long of [false, true]) {
+      if (long) await page.evaluate(lengthen)
+      for (const root of ['', '200%']) {
+        await page.evaluate(size => document.documentElement.style.fontSize = size, root)
+        for (const host of [320, 375, 390, 860, 1280]) {
+          await page.setViewportSize({ width: host, height: 720 })
+          for (const mode of ['0', '900', '390']) {
+            await page.locator('#width').selectOption(mode)
+            await width()
+            for (const from of [1, 2]) {
+              const where = `${host}px, root ${root || '100%'}, width ${mode}, from ${['', 'Bulma', 'Alma'][from]}${long ? ', translated' : ''}`
+              const found = await jump(from)
+              expect(found.names, where).toEqual(settled.names)
+              found.hidden.forEach(hidden => expect(Math.abs(hidden), where).toBeLessThanOrEqual(0.5))
+            }
+          }
+        }
+      }
+    }
+    // Names in a sticky row of their own, above a fixed allowance, hid the frames once they wrapped.
+    await page.locator('#width').selectOption('0')
+    await page.setViewportSize({ width: 320, height: 720 })
+    await page.evaluate(() => {
+      const row = document.createElement('div')
+      row.className = 'pair'
+      row.style.cssText = 'position: sticky; top: 0; z-index: 1'
+      row.append(...document.querySelectorAll('#panes > .label'))
+      document.querySelector('#panes').before(row)
+      document.querySelector('#panes').style.scrollMarginTop = '70px'
+    })
+    await width()
+    expect(Math.max(...(await jump(1)).hidden)).toBeGreaterThan(10)
+  })
+
+  test('the page around the frames follows a reader’s default font size', async ({ browserName }) => {
+    test.skip(browserName === 'webkit', 'Playwright’s WebKit has no default font size setting to drive')
+    test.setTimeout(180_000)
+    for (const size of [20, 32]) await withFontPreference(browserName, size, async browser => {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+      const { frames, width } = await open(page)
+      for (const long of [false, true]) {
+        if (long) await page.evaluate(lengthen)
+        for (const host of [320, 540, 860, 1075, 1076, 1280, 1920]) {
+          await page.setViewportSize({ width: host, height: 800 })
+          await width()
+          const where = `${size}px default, ${host}px${long ? ', translated' : ''}`
+          const text = await page.evaluate(() => ['html', 'button', 'h1'].map(selector => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize)))
+          expect(text[0], where).toBe(size)
+          // The compact controls start at 53.75em, which moves with the default.
+          expect(text[1], where).toBeCloseTo(size * (host > 53.75 * size ? 0.875 : 0.8125), 1)
+          expect(text[2], where).toBeGreaterThanOrEqual(2.25 * size - 0.01)
+          expect(await survey(page), where).toEqual(tidy)
+          if (host === 320) for (const frame of frames) expect(await frame.evaluate(() => innerWidth), where).toBe(145)
+        }
+      }
+    })
   })
 }

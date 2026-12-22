@@ -613,6 +613,27 @@ expectations:
       145, 221, 260, 357 and 394px frames. Ratios level within 1px, and 6px of
       room for a focus ring.
 
+  - id: bulma-side-by-side-page
+    title: The comparison page around its frames stays usable at any width and text size
+    grounded_in: [specifications.md#styleguide, implementations.md#visual-comparison]
+    status: ready
+    expectation: >-
+      In Fit mode the two frames stay equal and never narrow as the window
+      widens, up to the page's limit. The page never scrolls horizontally, and
+      its header, intro, controls, names and footer neither overlap nor hide
+      text, with enlarged or translated labels. Controls appear and tab in
+      document order with a visible focus ring. Text follows the reader's
+      default size and the root. Each pressed button stays distinct in forced
+      colours without moving its neighbours. A jump to the panes shows both
+      names with the tops of both frames directly below them.
+    threshold: >-
+      Windows from 320 to 1920px, including 540, 541, 860, 861 and 1489 to
+      1491px. 145px frames at 320px and 684px from 1490px. Roots of 125% and
+      200%, defaults of 20 and 32px, and jumps from either frame in each width
+      mode. Frames within 0.5px of the names after a jump. Tab and Shift+Tab
+      at double size in 540 by 420, 540 by 430 and 320 by 520px windows keep
+      the outer controls and their outlines in view.
+
   - id: size-budget
     title: The framework stays small
     grounded_in: [specifications.md#using-and-customising-alma]
