@@ -789,9 +789,33 @@ expectations:
     grounded_in: [specifications.md#styleguide]
     status: ready
     expectation: >-
-      The styleguide offers a control that switches every example between the light
-      and dark schemes. With forced colours active the pressed button of that
-      control still differs visibly from the other two.
+      With its script running, the styleguide offers a control that switches every
+      example between the light and dark schemes. With forced colours active
+      the pressed button of that control still differs visibly from the other two.
+
+  - id: styleguide-without-script
+    title: Without its script the guide shows no tool it cannot run
+    grounded_in: [specifications.md#accessibility-and-appearance, specifications.md#styleguide, implementations.md#the-guides-own-chrome]
+    status: ready
+    expectation: >-
+      With scripting disabled, and with scripting enabled but a script-src
+      'none' policy blocking the guide's script, the scheme control, the
+      colour picker and the three sliders, with their labels and readouts,
+      neither show nor take keyboard focus. View CSS has no divider before
+      it and no navigation link is marked as current. The intro does not
+      offer to copy the HTML. The Colours note starts with hovering and
+      pressing the button, the Grid note says to set --alma-column-min on
+      the grid, and the Composition note still describes --alma-gap. The
+      page follows the system scheme, the examples' own fields work, and
+      the navigation and the examples' fields stay in the keyboard order.
+      With the script every tool shows and works, the notes point to them,
+      and Home on the width slider resizes the preview and its readout.
+      In every mode, opening #grid directly and then following the link
+      to #page with the keyboard each land the chapter's heading below the
+      sticky chrome and inside the window. With the script, the link
+      marked as current is that chapter's and shows within the navigation.
+      Checked at 320px with a 200% root set before the page loads and at
+      1280px, in both schemes.
 
   - id: styleguide-text-size
     title: The styleguide's own text follows the reader

@@ -1,7 +1,7 @@
 // The styleguide's own chrome: its bar, navigation, notes and source listings.
 const { execFileSync } = require('node:child_process')
 const { chromium, firefox } = require('playwright')
-const { mkdtempSync, realpathSync, writeFileSync, existsSync } = require('node:fs')
+const { mkdtempSync, realpathSync, writeFileSync, existsSync, readFileSync } = require('node:fs')
 const { join, dirname, basename } = require('node:path')
 const { tmpdir } = require('node:os')
 const { test, expect, guide } = require('./fixture.cjs')
@@ -211,6 +211,147 @@ test('the guide’s outline never skips a level on the way down, with or without
   expect(sources[0]).toContain('<h4>Porto</h4>')
   expect(sources.join('')).not.toContain('<h3')
   await bare.close()
+})
+
+// The guide from a stand-in origin, so every mode loads the same way. The options apply to the next load: a root font
+// size written into the markup, as a reader's enlarged text is in place before the page lays out, and a policy that
+// blocks every script while the browser keeps scripting on.
+async function serve(page, blocked = false) {
+  const options = { root: '' }
+  await page.route('http://alma.test/**', route => {
+    const file = new URL(route.request().url()).pathname.slice(1)
+    if (file === 'alma.css') return route.fulfill({ body: readFileSync(join(__dirname, '../alma.css')), contentType: 'text/css' })
+    if (file !== 'styleguide.html') return route.abort()
+    let html = readFileSync(join(__dirname, '../styleguide.html'), 'utf8')
+    if (options.root) html = html.replace('<html lang="en">', `<html lang="en" style="font-size: ${options.root}">`)
+    return route.fulfill({ body: html, contentType: 'text/html', headers: blocked ? { 'content-security-policy': "script-src 'none'" } : {} })
+  })
+  return options
+}
+
+// How far a chapter's heading clears the sticky chrome above it and the window's bottom.
+const landing = hash => {
+  const heading = document.querySelector(hash + ' > h2').getBoundingClientRect()
+  const chrome = Math.max(...[...document.querySelectorAll('.bar, .nav')].map(part => part.getBoundingClientRect())
+    .filter(part => part.left < heading.right && part.right > heading.left).map(part => part.bottom))
+  return { top: heading.top - chrome, bottom: innerHeight - heading.bottom }
+}
+
+// The documentation tools, with their labels and readouts, and the notes that mention them.
+const tools = () => {
+  const shown = el => el.getClientRects().length > 0
+  const controls = [...document.querySelectorAll('[data-scheme], .picker input, #gap, #grid-width, #column-min')]
+  const parts = [...document.querySelectorAll('.switch, .picker, .spacing, .grid-controls')].flatMap(part => [part, ...part.querySelectorAll('*')])
+  const link = getComputedStyle(document.querySelector('.source-link'))
+  const text = selector => document.querySelector(selector).innerText.replace(/\s+/g, ' ').trim()
+  return { controls: controls.length, shownControls: controls.filter(shown).length, shownParts: parts.filter(shown).length,
+    sources: document.querySelectorAll('.source').length,
+    divider: link.borderLeftWidth + ' ' + link.paddingLeft, intro: text('.intro p'), colours: text('#colours .note'),
+    composition: text('#composition .note'), grid: text('#grid .note'),
+    scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth }
+}
+
+test('without the guide’s script, its documentation tools leave no false cue or inert control', async ({ page, browser, browserName }) => {
+  test.setTimeout(240_000)
+  const bare = await browser.newPage({ javaScriptEnabled: false })
+  const blocked = await browser.newPage()
+  // WebKit on macOS skips a native colour input. Compare against this browser's own Tab order.
+  await page.goto('about:blank')
+  await page.setContent('<button>Start</button><input type="color"><button>End</button>')
+  await page.locator('button').first().focus()
+  await page.keyboard.press(next(browserName))
+  const colourStop = await page.evaluate(() => document.activeElement.type === 'color')
+  const views = [['no script', bare, await serve(bare)], ['blocked', blocked, await serve(blocked, true)], ['script', page, await serve(page)]]
+  const url = 'http://alma.test/styleguide.html'
+  // The browser lands on a fragment after layout, and WebKit can land a moment later. The guide's script needs two frames.
+  const arrive = async (view, mode, hash, label) => {
+    if (mode === 'script') await settle(view)
+    // The least room above or below the heading, which is negative when the heading is under the chrome or past the bottom.
+    await expect.poll(async () => { const { top, bottom } = await view.evaluate(landing, hash); return Math.min(top, bottom) },
+      { message: label + ' ' + hash, timeout: 2000 }).toBeGreaterThanOrEqual(-0.5)
+    if (mode !== 'script') return expect(view.locator('.nav [aria-current]'), label).toHaveCount(0)
+    await expect(view.locator('.nav a[aria-current]'), label).toHaveAttribute('href', hash)
+    expect(await view.locator('.nav a[aria-current]').evaluate(navHidden), label + ' marker ' + hash).toBeLessThanOrEqual(0.5)
+  }
+  for (const [mode, view, options] of views) for (const [width, root] of [[320, '200%'], [1280, '']]) for (const scheme of ['light', 'dark']) {
+    const label = [mode, width, root || '100%', scheme].join(' ')
+    options.root = root
+    await view.emulateMedia({ colorScheme: scheme })
+    await view.setViewportSize({ width, height: 840 })
+    // A fresh load each time, as a repeated fragment would only scroll the page already open.
+    await view.goto('about:blank')
+    await view.goto(url + '#grid')
+    expect(await view.evaluate(() => getComputedStyle(document.documentElement).fontSize), label).toBe(root ? '32px' : '16px')
+    await arrive(view, mode, '#grid', label)
+    const found = await view.evaluate(tools)
+    expect(found.controls, label).toBe(7)
+    expect(found.scroll, label).toBe(0)
+    // The page follows the system scheme with or without the script.
+    expect(await view.evaluate(() => getComputedStyle(document.body).backgroundColor), label).toBe(scheme === 'dark' ? 'rgb(25, 25, 23)' : 'rgb(255, 254, 250)')
+    // The gap and the grid's minimum are explained as CSS in their own chapters.
+    expect(found.composition, label).toContain('Adjust --alma-gap on the stack.')
+    if (mode === 'script') {
+      // Every tool shows, with the words that point to it.
+      expect(found.shownControls, label).toBe(7)
+      expect(found.sources, label).toBeGreaterThan(0)
+      expect(found.divider, label).toBe(width > 540 ? '1px 22px' : '1px 12px')
+      expect(found.intro, label).toBe('Explore Alma’s styles and copy the HTML.')
+      expect(found.colours, label).toMatch(/^Pick a colour, then hover and press the button\. Dark labels take a tint/)
+      expect(found.grid, label).toContain('Resize the preview or change --alma-column-min.')
+    } else {
+      // The tools and the divider beside View CSS disappear. The notes keep what still applies.
+      expect(found.sources, label).toBe(0)
+      expect(found.shownControls, label).toBe(0)
+      expect(found.shownParts, label).toBe(0)
+      expect(found.divider, label).toBe('0px 0px')
+      expect(found.intro, label).toBe('Explore Alma’s styles.')
+      expect(found.colours, label).toMatch(/^Hover and press the button\. Dark labels take a tint from the background\. Darker buttons use white text\.$/)
+      expect(found.grid, label).toContain('Set --alma-column-min on the grid to change that width. The last row stays aligned with the first.')
+      expect(found.grid, label).not.toMatch(/resize/i)
+    }
+    // Follow a chapter link with the keyboard in both schemes.
+    await view.locator('.nav a[href="#page"]').focus()
+    await view.keyboard.press('Enter')
+    await expect(view, label).toHaveURL(/#page$/)
+    await arrive(view, mode, '#page', label)
+    if (scheme === 'dark') continue
+
+    // From the bar, the keyboard reaches the navigation and the examples' own fields, and a tool only with the script.
+    await view.evaluate(() => document.querySelector('.brand').focus())
+    const stops = []
+    for (let i = 0; i < 150; i++) {
+      await view.keyboard.press(next(browserName))
+      const stop = await view.evaluate(() => {
+        const el = document.activeElement
+        return el === document.body ? null : { name: el.id || el.getAttribute('aria-label') || el.getAttribute('href') || el.tagName,
+          tool: !!el.closest('.switch, .picker, .spacing, .grid-controls') }
+      })
+      if (!stop || stop.name === stops[0]?.name) break
+      stops.push(stop)
+    }
+    const names = stops.map(stop => stop.name)
+    expect(names[0], label).toBe(mode === 'script' ? 'Light' : 'View CSS')
+    for (const own of ['View CSS', '#html', '#grid', '#properties', 'name', 'city', 'message', 'email']) expect(names, label + ' ' + own).toContain(own)
+    const reached = ['Light', 'Follow system', 'Dark', ...(colourStop ? ['INPUT'] : []), 'gap', 'grid-width', 'column-min']
+    expect(stops.filter(stop => stop.tool).map(stop => stop.name), label + ' tools').toEqual(mode === 'script' ? reached : [])
+    if (mode !== 'script') {
+      // The examples' own fields still work.
+      await view.locator('#name').fill('Ada')
+      await expect(view.locator('#name'), label).toHaveValue('Ada')
+      await view.locator('#city').selectOption({ index: 1 })
+      expect(await view.locator('#city').evaluate(select => select.selectedIndex), label).toBe(1)
+    }
+  }
+
+  // With the script, Home on the width slider resizes the preview and its readout.
+  const preview = page.locator('#grid > .example:not([data-recipe]) > .preview')
+  const full = await preview.evaluate(el => el.getBoundingClientRect().width)
+  await page.locator('#grid-width').focus()
+  await page.keyboard.press('Home')
+  await expect(page.locator('output[for="grid-width"]')).toHaveText('160px')
+  expect(await preview.evaluate(el => el.getBoundingClientRect().width)).toBeLessThan(full)
+  await bare.close()
+  await blocked.close()
 })
 
 // Characters on each rendered line of the guide's own running text, without the last line of each paragraph.

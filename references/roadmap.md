@@ -43,6 +43,7 @@ The [December CSS review](../research/review/css-review.md) is complete. These i
 
 ### Guide layout and navigation
 
+- [ ] **Text enlarged after loading.** Open #grid at 320 by 840px, then double the root font size without resizing the window. All three engines left the current link outside the strip. The heading moved above the window in Chromium, behind the strip in Firefox and far below the window in WebKit. Compare with the [initial load checks](../tests/chrome.spec.cjs), where the same text size is in place before following the fragment. Preserve a reader's own scrolling within a chapter.
 - [ ] **Keyboard focus without scripting.** The [first link](../styleguide.html#page-first-link) clears the window, but native scrolling can still leave part of a field outside it. Check both Tab and Shift+Tab with doubled text on either side of the navigation change. Increasing the guide's bottom scroll padding to min(6em, 30vh) helped the forward walk but took the number of clipped stops in reverse from one to 18 in WebKit at 816 by 390px. See the [focus measurements](implementations.md#the-guides-own-chrome).
 - [ ] **The intro's title beside the chapter headings.** With a 200% root and the sidebar, at 817px, the title fits on one line beside the illustration at 45.6px, below the 60px chapter headings. Decide whether a narrow intro may move the illustration off the title's line to let it grow.
 - [ ] **A current chapter that survives forced colours.** The navigation's current link differs only by weight there. Decide with the pressed and current state above.
