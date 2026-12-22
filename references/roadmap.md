@@ -73,7 +73,7 @@ What the review's evidence does not cover. The [notes](implementations.md#access
 - A screen reader, a Windows contrast theme, text-only zoom and Safari's text settings.
 - Print outside Chromium's PDF output, and page regions across sheet breaks. The [masthead recipe](implementations.md#a-band-with-its-own-scheme) was checked on one sheet in Chromium.
 - Content from a CMS on a page region's lines.
-- Minimum browser versions for the core and for everything, which are derived at each release.
+- Recheck the [derived minimum versions](../research/browser-support/release-floors.md) against the release stylesheet. Verify the core and enhancements on their oldest supported browsers, including iOS Safari. The pinned engines alone cannot establish that support.
 
 ## Release preparation
 

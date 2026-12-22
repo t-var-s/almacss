@@ -41,4 +41,5 @@ Start with the [eight interactive layouts](layout/layout.html) and their [findin
 - [Pressed and current states](accessibility/states.md) compares marks on buttons and links. [The short line](accessibility/state-line.md) tests markup, keyboard focus and forced colours at zero specificity.
 - [Native coverage](interactions/native-coverage.md) maps each interaction to the features it needs and distinguishes the popover attributes from the wider API.
 - [Disclosure trial](interactions/disclosure.md) records which native interactions worked with scripting disabled.
+- [Release minimums](browser-support/release-floors.md) derives two sets of browser versions from the features used in the stylesheet and checks the scope of the compatibility warnings.
 - [Browser support study](browser-support/baseline.md) tests newer CSS against the layouts that would use it.

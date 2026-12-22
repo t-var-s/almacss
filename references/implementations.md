@@ -254,12 +254,17 @@ Layout is core, because Grid and Flexbox can always produce a working layout. So
 
 Which side an element falls on is judged at each release, since features become widely available over time. Nothing in Alma today is outside the core. Nothing uses a feature that is not yet newly available, unless the page works fully without it. Derive two sets of minimum Chromium, Firefox and Safari versions at each release, one for core functionality and one for everything, and record them alongside the browser tests rather than fixing them in advance.
 
+The [December audit](../research/browser-support/release-floors.md) derives minimum versions for the stylesheet at 8b7d45c. These versions still need checks on the actual browsers.
+
+- **Core.** Chrome and Edge 123, Firefox 121, Safari and iOS Safari 17.5. The light-dark() function sets the Chromium and Safari minimums. Disabling it in the pinned engines removed the field’s border and focus outline. Firefox 120 can render the palette but lacks :has(), so prose paragraphs at default settings are 24px apart and miss the agreed 16px.
+- **All enhancements in that stylesheet.** Chrome and Edge 147, Firefox 146, Safari and iOS Safari 26. The last feature is contrast-color(). Between the two sets of versions, the lightened surfaces keep dark text legible. Firefox 121 through 127 also uses the column fallback without registered properties.
+
 See the [compatibility check](development.md#checking-browser-support) for how to assess warnings.
 
 The first audit with stylelint-plugin-use-baseline 1.5.0 on 17 December 2026 produced two warnings. The row's minimum added a third on 21 December 2026, a second property registration. Keep all three visible for release review.
 
 - The plugin flags @property twice. Treat the typed column gap and the typed column minimum as enhancements. The [column checks](../tests/layout.spec.cjs) remove both registrations and verify that the default 1.5rem gap still gives the correct split and that the default 12rem minimum still decides when a column wraps. Custom em and lh values can resolve differently on a column with its own typography in those browsers.
-- The plugin calls the inner button colour guard unnecessary. In an isolated check it gave that verdict for both ordinary color() and [relative color()](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Colors/Using_relative_colors). Keep the guard until the release targets support the complete expression with relative channels and round(). The [colour checks](../tests/colour.spec.cjs) exercise the black and white fallback with this guard removed from the test stylesheet.
+- The plugin calls the inner button colour guard unnecessary. In an isolated check it gave that verdict for both ordinary color() and [relative color()](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Colors/Using_relative_colors). All browsers in the audit with contrast-color() also support relative channels and round(). The explicit guard still tests the expression independently and preserves the tested fallback if support differs. The [colour checks](../tests/colour.spec.cjs) exercise the black and white fallback with this guard removed from the test stylesheet.
 
 States use color-mix() and light-dark(). Separate @supports checks guard contrast-color() and relative colours with round(). Running current browser builds exercises all three CSS paths but does not establish a minimum supported browser version.
 
