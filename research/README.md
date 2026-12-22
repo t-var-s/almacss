@@ -23,6 +23,7 @@ Start with the [eight interactive layouts](layout/layout.html) and their [findin
 ## Typography, colour and controls
 
 - [Reading measure](typography/measure.md) compares line lengths across fonts and records the effect on the guide.
+- [Lists, quotations and figures](typography/ordinary.md) compares the browser's defaults, Bulma's content rules and a minimal candidate, and measures how far list markers reach.
 - [Contrast measurements](colour/contrast.md) cover custom colours, card contents and field borders.
 - [Control sizing](controls/controls.md) compares fixed heights, minimums and natural sizing.
 
