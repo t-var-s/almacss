@@ -6,9 +6,9 @@ const alma = readFileSync(require.resolve('../alma.css'), 'utf8')
 
 const next = browserName => browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
 // In document order, each with its chapter and the heading that introduces it.
-const recipes = ['masthead', 'first-link', 'new-row', 'trip', 'results']
-const chapters = { masthead: 'page', 'first-link': 'page', 'new-row': 'columns', trip: 'columns', results: 'grid' }
-const headings = { page: ['page-dark-band', 'page-first-link'], columns: ['columns-new-row', 'columns-shared-tracks'], grid: ['grid-filtered'] }
+const recipes = ['masthead', 'first-link', 'panorama', 'new-row', 'trip', 'results']
+const chapters = { masthead: 'page', 'first-link': 'page', panorama: 'page', 'new-row': 'columns', trip: 'columns', results: 'grid' }
+const headings = { page: ['page-dark-band', 'page-first-link', 'page-panorama'], columns: ['columns-new-row', 'columns-shared-tracks'], grid: ['grid-filtered'] }
 
 // Keep what each copy button writes instead of touching the system clipboard.
 const recordCopies = page => page.evaluate(() => {
@@ -248,9 +248,42 @@ function expectWholeRing(found, label) {
   expect(found.corners, label + ' corners').toBe(true)
 }
 
-const expectRecipe = { masthead: expectMasthead, 'first-link': expectFirstLink, 'new-row': expectNewRow, trip: expectTrip, results: expectResults }
-const readRecipe = { masthead: readMasthead, 'first-link': readFirstLink, 'new-row': read, trip: read, results: readResults }
-const roots = { masthead: '.page', 'first-link': '.page', 'new-row': '.grid', trip: '.trip', results: '.results' }
+// A figure at both edges of its region: the picture, its caption, the region's content lines and the picture's own proportions.
+const readPanorama = root => {
+  const region = root.getBoundingClientRect()
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+  const [figure, img, caption] = ['figure', 'img', 'figcaption'].map(selector => root.querySelector(selector))
+  const at = element => { const b = element.getBoundingClientRect(); return { start: b.left - region.left, end: region.right - b.right, top: b.top, bottom: b.bottom, w: b.width, h: b.height } }
+  // The content lines from the region's own tracks: inset, flexible, content, flexible, inset.
+  const tracks = getComputedStyle(root).gridTemplateColumns.split(' ').map(parseFloat).filter(Number.isFinite)
+  // The caption's height laid out on its own at the same width.
+  const probe = caption.cloneNode(true)
+  probe.style.cssText = `position: absolute; inline-size: ${caption.getBoundingClientRect().width}px; visibility: hidden`
+  root.append(probe)
+  const natural = probe.getBoundingClientRect().height
+  probe.remove()
+  const overflow = [root, ...root.querySelectorAll('*')].some(element => (getComputedStyle(element).display !== 'inline' && element.scrollWidth > element.clientWidth + 1) ||
+    element.getBoundingClientRect().right > region.right + 0.5 || element.getBoundingClientRect().left < region.left - 0.5)
+  return { width: region.width, rem, overflow, figure: at(figure), img: at(img), caption: at(caption), natural,
+    ratio: img.getAttribute('width') / img.getAttribute('height'), lines: [tracks[0] + tracks[1], tracks[3] + tracks[4]] }
+}
+
+// The picture fills the region's width at its own proportions until it is 12rem tall, and stops there.
+// The figure reaches both edges and ends with the caption, which sits on the content lines at its natural height.
+function expectPanorama(found, label) {
+  const near = (a, b) => Math.abs(a - b) <= 0.5
+  const { figure, img, caption } = found
+  const cap = 12 * found.rem
+  expect(found.overflow, label).toBe(false)
+  for (const box of [figure, img]) expect(near(box.start, 0) && near(box.end, 0), label + ' full ' + JSON.stringify(box)).toBe(true)
+  expect(near(img.h, Math.min(found.width / found.ratio, cap)), label + ' height ' + img.h + ' for ' + found.width + ' and ' + cap).toBe(true)
+  expect(near(caption.start, found.lines[0]) && near(caption.end, found.lines[1]), label + ' caption ' + JSON.stringify(caption) + ' ' + found.lines).toBe(true)
+  expect(near(caption.h, found.natural) && near(caption.top, img.bottom) && near(figure.bottom, caption.bottom), label + ' caption ' + caption.h + ' ' + found.natural).toBe(true)
+}
+
+const expectRecipe = { masthead: expectMasthead, 'first-link': expectFirstLink, panorama: expectPanorama, 'new-row': expectNewRow, trip: expectTrip, results: expectResults }
+const readRecipe = { masthead: readMasthead, 'first-link': readFirstLink, panorama: readPanorama, 'new-row': read, trip: read, results: readResults }
+const roots = { masthead: '.page', 'first-link': '.page', panorama: '.page', 'new-row': '.grid', trip: '.trip', results: '.results' }
 // The gallery in Portuguese, with a link long enough to wrap at small widths.
 const gallery = { link: 'Saltar diretamente para o horário de abertura da galeria junto ao rio', heading: 'Galeria Ribeirinha, gravuras e fotografias do rio que trabalha' }
 // The original, mirrored, Portuguese and Arabic, each as language, direction and text.
@@ -540,6 +573,102 @@ test('a page that starts with a link keeps its whole focus indicator at the top,
   await context.close()
 })
 
+test('a picture at both edges fills its region, stops growing taller and crops instead of squashing', async ({ page, browser }) => {
+  test.setTimeout(120_000)
+  // The copied recipe, then the Page chapter's first figure in a default region, on a page with only Alma, the listed CSS and no script.
+  const [html, css] = await page.locator('.example[data-recipe="panorama"] > .source code').allTextContents()
+  const plain = await page.locator('#page .example:not([data-recipe]) figure').evaluate(figure => figure.outerHTML)
+  const site = 'http://alma.test/'
+  const files = { '/alma.css': alma, '/site.css': css, '/': '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<title>River</title><link rel="stylesheet" href="alma.css"><link rel="stylesheet" href="site.css"></head><body>' + html + '<div class="page">' + plain + '</div></body></html>' }
+  const context = await browser.newContext({ javaScriptEnabled: false })
+  const standalone = await context.newPage()
+  await standalone.route('**/*', route => {
+    const body = files[new URL(route.request().url()).pathname]
+    return body === undefined ? route.abort() : route.fulfill({ body, contentType: body.startsWith('<!doctype') ? 'text/html' : 'text/css' })
+  })
+  await standalone.goto(site)
+  const [recipe, original] = [standalone.locator('.page').first(), standalone.locator('.page').last()]
+  const attributes = region => region.locator('img').evaluate(img => ['alt', 'width', 'height'].map(name => img.getAttribute(name)))
+  const river = await attributes(original)
+  expect(river).toEqual([expect.stringMatching(/\S/), '1600', '400'])
+  expect(await attributes(recipe)).toEqual(river)
+  const near = (a, b) => Math.abs(a - b) <= 0.5
+  const size = locator => locator.evaluate(img => { const b = img.getBoundingClientRect(); return { w: b.width, h: b.height } })
+
+  // Below 768px the picture is shorter than 12rem and shows whole, as a default picture would. From there it stops at 12rem,
+  // and past its own 1600px it still fills the width where the default stops. The cap follows the root's text.
+  const heights = { '': { 320: 80, 768: 192, 960: 192, 3440: 192 }, '200%': { 320: 80, 768: 192, 960: 240, 3440: 384 } }
+  for (const scheme of ['light', 'dark']) for (const [root, expected] of Object.entries(heights)) for (const [width, height] of Object.entries(expected)) {
+    const label = [scheme, width, root || '100%'].join(' ')
+    await standalone.emulateMedia({ colorScheme: scheme })
+    await standalone.setViewportSize({ width: Number(width), height: 900 })
+    await standalone.evaluate(root => document.documentElement.style.fontSize = root, root)
+    expectPanorama(await recipe.evaluate(readPanorama), label)
+    expect(await size(recipe.locator('img')), label).toEqual({ w: Number(width), h: height })
+    // The default figure is unchanged: its picture stops at its own width and keeps its proportions.
+    const picture = await size(original.locator('img'))
+    expect(near(picture.w, Math.min(1600, width)) && near(picture.h, picture.w / 4), label + ' default ' + JSON.stringify(picture)).toBe(true)
+    expect(await standalone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), label).toBe(0)
+  }
+  await standalone.evaluate(() => document.documentElement.style.fontSize = '')
+
+  // At 1440px the default 72rem limit masks changes to the inset. Use a narrower region for the inset checks.
+  for (const [width, setting, edge] of [
+    [960, '--alma-page-inset: 0px', 0], [960, '--alma-page-inset: 2rem', 32],
+    [1440, '--alma-page-limit: 40rem', 400], [1440, '--alma-page-limit: 100%', 24]
+  ]) {
+    await standalone.setViewportSize({ width, height: 900 })
+    await recipe.evaluate((region, setting) => region.style.cssText = setting, setting)
+    const found = await recipe.evaluate(readPanorama)
+    expectPanorama(found, setting)
+    expect([found.caption.start, found.caption.end], setting).toEqual([edge, edge])
+  }
+  await recipe.evaluate(region => {
+    region.removeAttribute('style')
+    region.querySelector('figcaption').textContent = 'A fotografia chega às duas margens e deixa de crescer em altura, por isso as janelas mais largas cortam o céu e a água. Fotografiadorioaoamanhecerjuntoaocaisdosodré'
+  })
+  for (const [width, root] of [[320, '200%'], [3440, '']]) {
+    await standalone.setViewportSize({ width, height: 900 })
+    await standalone.evaluate(root => document.documentElement.style.fontSize = root, root)
+    const found = await recipe.evaluate(readPanorama)
+    expectPanorama(found, 'long ' + width)
+    expect(found.caption.h, 'long ' + width).toBeGreaterThan(2 * found.rem)
+  }
+  await standalone.evaluate(() => document.documentElement.style.fontSize = '')
+
+  // The river's line is 60% down at both edges and the middle, 47.5% and 72.5% down at the quarter marks.
+  // Cover keeps the proportions and positions the 4:1 picture 60% of the way down
+  // its overflow, so the line sits at f * W / 4 - 0.6 * (W / 4 - h), or nowhere in that column. Without cover, a photograph would be
+  // squashed and this drawing would keep its proportions in the middle. Centred, the line would leave the crop at 5120px.
+  for (const width of [3440, 5120]) {
+    await standalone.setViewportSize({ width, height: 900 })
+    const img = recipe.locator('img')
+    const { w, h } = await size(img)
+    const shot = (await img.screenshot()).toString('base64')
+    const water = await page.evaluate(async shot => {
+      const picture = new Image()
+      picture.src = 'data:image/png;base64,' + shot
+      await picture.decode()
+      const ink = Object.assign(document.createElement('canvas'), { width: picture.width, height: picture.height }).getContext('2d', { willReadFrequently: true })
+      ink.drawImage(picture, 0, 0)
+      // The sky is light orange and the water dark teal, so the red channel tells them apart.
+      return [0, picture.width / 4, picture.width / 2, 3 * picture.width / 4, picture.width - 1].map(x => {
+        const column = ink.getImageData(x, 0, 1, picture.height).data
+        let y = 0
+        while (y < picture.height && column[y * 4] > 155) y++
+        return y
+      })
+    }, shot)
+    const full = w / 4
+    const expected = [0.6, 0.475, 0.6, 0.725, 0.6].map(f => Math.min(h, Math.max(0, f * full - 0.6 * (full - h))))
+    for (const [i, row] of water.entries()) expect(Math.abs(row - expected[i]), width + ' column ' + i + ' ' + JSON.stringify(water) + ' ' + JSON.stringify(expected)).toBeLessThanOrEqual(2)
+    // At the edges and halfway across, the line is in view at 60% of the cropped height.
+    for (const i of [0, 2, 4]) expect(Math.abs(water[i] - 0.6 * h), String(width)).toBeLessThanOrEqual(2)
+  }
+  await context.close()
+})
+
 test('copied HTML and author CSS work the same on a page that links only Alma', async ({ page, browser, browserName }) => {
   test.setTimeout(180_000)
   // Copy each recipe's two listings with the keyboard, as an author would.
@@ -629,6 +758,8 @@ test('copied HTML and author CSS work the same on a page that links only Alma', 
     const section = band.nextElementSibling
     section.querySelector('h4').textContent = 'Do Cais do Sodré a Cacilhas, com ligação aos autocarros da Margem Sul'
     section.querySelector('p').textContent = 'Horário de exemplo, apenas para ilustrar a composição: 19:05, 19:25 e 19:45.'
+    // The river's caption in Portuguese, with an unbroken word.
+    document.querySelector('.panorama + figcaption').textContent = 'A fotografia chega às duas margens e deixa de crescer em altura Fotografiadorioaoamanhecerjuntoaocaisdosodré'
     // The gallery in Portuguese, with a link long enough to wrap.
     const gallery = document.querySelector('.site-page')
     gallery.querySelector('a').textContent = translations.link

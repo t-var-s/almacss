@@ -239,6 +239,10 @@
     /* Room for a focus indicator above a link on the region's first line. */
     .site-page { padding-block-start: 1em }
   </style>
+  <style data-recipe="panorama">
+    /* Choose the focal point for each picture. */
+    .panorama { inline-size: 100%; max-block-size: 12rem; object-fit: cover; object-position: 50% 60% }
+  </style>
   <style data-recipe="new-row">
     /* An item placed at the first column line moves to the start of the next row. */
     .grid > .starts-row { grid-column-start: 1 }
@@ -581,6 +585,21 @@
                 <h4>Opening hours</h4>
                 <p>Tuesday to Sunday from 10:00 to 18:00, and until 21:00 on Thursdays.</p>
               </section>
+            </div>
+          </div>
+        </div>
+        <h3 id="page-panorama">A full-width picture with a height limit</h3>
+        <div class="note prose">
+          <p>The first picture stops at its own width of 1600px. To reach both edges on wider pages, give the image a class of your own with <code>inline-size: 100%</code>. Here <code>max-block-size: 12rem</code> limits its height.</p>
+          <p>Beyond that height, <code>object-fit: cover</code> crops the top and bottom. Choose <code>object-position</code> to keep the subject in view. Halfway across this picture the river meets the sky 60% of the way down, so <code>50% 60%</code> keeps that point in the frame.</p>
+        </div>
+        <div class="example wide" data-recipe="panorama">
+          <div class="preview flush">
+            <div class="page">
+              <figure class="is-full">
+                <img class="is-full panorama" alt="A river at dawn" width="1600" height="400" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 2'%3E%3Cpath fill='%23f6c696' d='M0 0h8v2H0z'/%3E%3Cpath fill='%233f7f86' d='M0 1.2q2-.5 4 0t4 0V2H0z'/%3E%3C/svg%3E">
+                <figcaption>The river spans the page. The caption lines up with the text.</figcaption>
+              </figure>
             </div>
           </div>
         </div>

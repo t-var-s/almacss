@@ -732,6 +732,30 @@ expectations:
       A 6px indicator clear of the window or the preview at 320 and 1280px,
       with roots of 10, 16 and 32px and local text of 0.75 to 2 times.
 
+  - id: styleguide-panorama
+    title: The Page chapter shows a picture at both edges with a height limit
+    grounded_in: [specifications.md#layout, specifications.md#styleguide, implementations.md#a-picture-with-a-height-limit]
+    status: provisional
+    expectation: >-
+      Under its own heading after the first link, the Page chapter shows a
+      full figure in a page region whose image keeps its alt text and width
+      and height attributes and takes one class of the site's own. Its HTML
+      and author CSS are listed and copied like the other recipes. The
+      picture reaches both edges of the region at any width, including past
+      its own width, at its own proportions until it reaches the cap, and
+      stops growing taller there. Past the cap it is cropped, not squashed,
+      and the chosen position keeps the river's water line in view at the
+      picture's middle and ends. The caption sits on the region's content
+      lines at its natural height, right below the picture, and the figure
+      ends with it. This holds with scripting disabled, on a page with only
+      Alma and the copied HTML and CSS, from 320 to 5120px, with a doubled
+      root, in both schemes, with the region's own inset or limit and with a
+      long translated caption, with nothing scrolling sideways. The default
+      figure and image are unchanged.
+    threshold: >-
+      A 12rem cap, reached at 768px for a 4:1 picture at the default size,
+      and a position of 50% 60%.
+
   - id: styleguide-copy-feedback
     title: Copy feedback holds every listing still
     grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#the-guides-own-chrome]

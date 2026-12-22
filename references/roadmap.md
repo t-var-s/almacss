@@ -39,7 +39,6 @@ The [December CSS review](../research/review/css-review.md) is complete. These i
 
 ### Examples and documentation
 
-- [ ] **A figure with a height limit.** It stays with the author and the page review asked for an example of a figure at both edges that stops growing taller.
 - [ ] **A mark for an element outside the core.** A way to say that an element needs a feature that is only newly available, and to name it. Nothing needs the mark today. Design it with the first element that does, and keep it out of the copied HTML.
 
 ### Guide layout and navigation
