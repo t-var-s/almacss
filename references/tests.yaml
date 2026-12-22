@@ -690,6 +690,28 @@ expectations:
       forced colours where supported. At a 320px window with doubled text,
       translated and right-to-left items fit without sideways scrolling.
 
+  - id: popover-card
+    title: A nonmodal popover card leaves its controls within reach
+    grounded_in: [specifications.md#interactions-without-javascript, implementations.md#popover-cards]
+    status: ready
+    expectation: >-
+      A card with the popover attribute opens centred with a gutter. The
+      guide and its copied HTML use explicit show and hide buttons and
+      work without script or outside dismissal. Opening by keyboard puts
+      visible focus on the named close button. Closing from there by
+      Space or Escape returns focus to the trigger. Tab can leave the
+      panel. Escape reveals a covered outside control without moving
+      focus away from it. Without popover support the note stays readable
+      inline, with neither dead controls nor a focus jump on page load.
+      Plain cards and unrelated popovers keep their own styles.
+    threshold: >-
+      Test with and without a following sibling. At 320px with doubled
+      text, long translated content scrolls inside the panel, the close
+      button starts in view with its whole indicator and the page has
+      no horizontal overflow. Check right-to-left text, both schemes,
+      forced colours where supported, keyboard scrolling, pointer, touch
+      and a single local override.
+
   - id: interactions-without-script
     title: Interactive elements work without JavaScript
     grounded_in: [specifications.md#interactions-without-javascript, implementations.md#interactions-without-javascript]
