@@ -1,5 +1,5 @@
 {
-  "name": "alma",
+  "name": "almacss",
   "private": true,
   "scripts": {
     "test": "node tests/run.cjs",

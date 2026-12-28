@@ -376,7 +376,7 @@ if (process.env.ALMA_COMPARE === '1') {
       range.selectNodeContents(node)
       for (const rect of range.getClientRects()) if (rect.width) parts.push({ node, rect })
     }
-    for (const node of document.querySelectorAll('a, button, select, input, .flower, .diamond, .frame')) {
+    for (const node of document.querySelectorAll('a, button, select, input, .logo, .diamond, .frame')) {
       if (shown(node) && node.getBoundingClientRect().width) parts.push({ node, rect: node.getBoundingClientRect() })
     }
     const overlaps = []

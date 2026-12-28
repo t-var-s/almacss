@@ -194,9 +194,10 @@ test('a card’s link takes a visible indicator from the keyboard, and forced co
   }
 })
 
-test('blue primary and tinted labels follow the current button background', async ({ page }) => {
+test('the OKLCH primary matches the logo and tinted labels follow the button background', async ({ page }) => {
   const palette = page.locator('#buttons .buttons').first()
   const primary = palette.locator('.is-primary')
+  expect(await primary.evaluate(el => getComputedStyle(el).getPropertyValue('--alma-primary').trim())).toMatch(/^oklch\(/)
   const colours = button => button.evaluate(element => {
     const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
     function rgb(css) {
@@ -210,16 +211,14 @@ test('blue primary and tinted labels follow the current button background', asyn
       tint: rgb(`color-mix(in oklab, ${backgroundColor} 25%, black)`),
     }
   })
-  const { bg } = await colours(primary)
-  expect(bg[2]).toBeGreaterThan(bg[1])
-  expect(bg[1]).toBeGreaterThan(bg[0])
   for (const scheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: scheme })
     for (const state of ['rest', 'hover', 'active']) {
       if (state === 'rest') await page.mouse.move(0, 0)
       if (state === 'hover') await primary.hover()
       if (state === 'active') await page.mouse.down()
-      const { fg, tint } = await colours(primary)
+      const { bg, fg, tint } = await colours(primary)
+      if (state === 'rest') expect(bg).toEqual([11, 160, 253])
       expect(fg).toEqual(tint)
       expect(fg[2]).toBeGreaterThan(fg[0])
     }

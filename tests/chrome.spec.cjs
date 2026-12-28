@@ -85,6 +85,58 @@ test('the title stays large and on one line beside the illustration, whatever ro
   }
 })
 
+test('the guide carries its own logo and tab icon', async ({ page }) => {
+  const found = await page.evaluate(async () => {
+    const sources = [...document.querySelectorAll('#logo image, link[rel=icon]')].map(el => el.getAttribute('href'))
+    const sizes = await Promise.all(sources.map(async src => {
+      const image = new Image()
+      image.src = src
+      await image.decode()
+      return [src.startsWith('data:'), image.naturalWidth, image.naturalHeight]
+    }))
+    const uses = ['.brand svg', '.art'].map(selector => {
+      const svg = document.querySelector(selector), box = svg.getBoundingClientRect()
+      return { href: svg.querySelector('use').getAttribute('href'), hidden: svg.getAttribute('aria-hidden'), ratio: box.width / box.height }
+    })
+    return { sizes, uses }
+  })
+  expect(found.sizes).toEqual([[true, 64, 64], [true, 520, 332]])
+  for (const use of found.uses) {
+    expect(use).toMatchObject({ href: '#logo', hidden: 'true' })
+    expect(use.ratio).toBeCloseTo(520 / 332, 1)
+  }
+  await expect(page.locator('.brand')).toHaveAccessibleName('Alma')
+})
+
+test('the guide’s highlights keep their colours and contrast in both schemes', async ({ page }) => {
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme })
+    const palette = colorScheme === 'light'
+      ? { accent: '#0b67a9', tint: '#e3f0fd', value: '#23643f' }
+      : { accent: '#7dbdfa', tint: '#1a3248', value: '#88d9a5' }
+    const found = await page.evaluate(() => {
+      const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+      const rgba = css => { context.clearRect(0, 0, 1, 1); context.fillStyle = css; context.fillRect(0, 0, 1, 1); return [...context.getImageData(0, 0, 1, 1).data] }
+      const hex = rgb => '#' + rgb.slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join('')
+      const luminance = rgb => rgb.slice(0, 3).map(v => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4 })
+        .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+      const behind = el => { const fill = rgba(getComputedStyle(el).backgroundColor); return fill[3] === 255 ? fill : behind(el.parentElement) }
+      return ['.nav a[aria-current]', '.tokens dt', '.source .markup', '.source .value'].map(selector => {
+        const el = document.querySelector(selector), text = rgba(getComputedStyle(el).color)
+        const background = behind(el)
+        const [dark, light] = [luminance(text), luminance(background)].sort((a, b) => a - b)
+        return { selector, colour: hex(text), fill: hex(background), contrast: (light + 0.05) / (dark + 0.05) }
+      })
+    })
+    for (const { selector, colour, fill, contrast } of found) {
+      const label = `${colorScheme} ${selector}`
+      expect(contrast, label).toBeGreaterThanOrEqual(4.5)
+      expect(colour, label).toBe(selector === '.source .value' ? palette.value : palette.accent)
+      if (selector === '.nav a[aria-current]') expect(fill, label).toBe(palette.tint)
+    }
+  }
+})
+
 test('the guide’s sliders keep a usable track and a steady row, and work from the keyboard', async ({ page }) => {
   test.setTimeout(120_000)
   const unit = { gap: 'rem', 'grid-width': 'px', 'column-min': 'rem' }

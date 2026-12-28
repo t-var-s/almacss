@@ -126,8 +126,9 @@ expectations:
     grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#text-colour-on-custom-backgrounds]
     status: ready
     expectation: >-
-      With relative colours and contrast-color() supported, the primary button
-      has a blue background. Its label matches 25% of the current background
+      The default --alma-primary is in OKLCH. With relative colours and
+      contrast-color() supported, the primary button at rest renders in the
+      logo's blue, #0BA0FD, in both schemes. Its label matches 25% of the current background
       mixed with 75% black in OKLab at rest, on hover and while pressed in both
       schemes. Light custom colours also tint the label. Reduce the tint near
       the contrast threshold and use white on dark backgrounds.
@@ -1140,6 +1141,25 @@ expectations:
       beside it, at least 1.25 times the size of the guide's notes, the line
       below it is beside or below the illustration, and the illustration
       keeps at least a quarter of the intro's width.
+
+  - id: styleguide-logo
+    title: The styleguide carries its own logo
+    grounded_in: [specifications.md#styleguide, implementations.md#logo]
+    status: ready
+    expectation: >-
+      Opened with only alma.css beside it, the styleguide shows the logo in its
+      bar and its intro and offers a tab icon, without requesting an image file.
+      The logo is decorative, so the link in the bar is named Alma once.
+
+  - id: styleguide-highlights
+    title: The styleguide's OKLCH highlights keep their colours and contrast
+    grounded_in: [specifications.md#accessibility-and-appearance, implementations.md#logo]
+    status: ready
+    expectation: >-
+      The current navigation link, property names and listing markup render
+      as #0B67A9 in light and #7DBDFA in dark. The current link's background
+      is #E3F0FD and #1A3248 respectively. Attribute values render as #23643F
+      and #88D9A5. All reach at least 4.5:1 against their backgrounds.
 
   - id: styleguide-navigation-focus
     title: The styleguide's navigation shows the whole focus indicator

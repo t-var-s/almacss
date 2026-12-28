@@ -1,5 +1,7 @@
 # Alma
 
+<img src="logo/alma_logo.webp" alt="Alma logo" width="300">
+
 Alma is an open-source CSS framework in early development. Inspired by [Bulma](https://github.com/jgthms/bulma), it aims to offer familiar proportions, columns that wrap, a grid that lines up and styles you can override with plain CSS.
 
 Open [styleguide.html](styleguide.html) directly in a browser to try the prototype. The examples and chapter links work without JavaScript. With the guide’s script enabled, you can switch colour schemes, pick a custom colour, adjust layouts and copy each example’s HTML. Recipes such as the [dark masthead](styleguide.html#page-dark-band) also include author CSS to copy into your stylesheet. There’s no release to install yet.
@@ -94,6 +96,8 @@ Three documents describe Alma together.
 - The [specification](references/specifications.md) sets the product goals and belongs to the project owner.
 - The [implementation notes](references/implementations.md) explain the design principles, current behaviour and trade-offs.
 - The [expectations](references/tests.yaml) describe what must hold, independently of how it is checked.
+
+The repository is named almacss. The framework is called Alma, and its files, classes and custom properties keep the alma name. The [logo folder](logo) holds the project logo in two sizes, and the [logo notes](references/implementations.md#logo) explain where each is used.
 
 The [research index](research/README.md) connects decisions to studies and earlier prototypes. [UPSTREAMS.yaml](UPSTREAMS.yaml) records the projects that inform Alma.
 

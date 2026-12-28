@@ -55,7 +55,7 @@
     --alma-surface: light-dark(white, oklch(26% 0.018 266));
     --alma-border: light-dark(oklch(79% 0.016 266), oklch(54% 0.022 266));
     --alma-focus: light-dark(#3453ce, #abc4ff);
-    --alma-primary: oklch(68% 0.17 248);
+    --alma-primary: oklch(68.41% 0.1738 246.04);
     --alma-info: oklch(81% 0.11 229);
     --alma-success: oklch(76% 0.15 155);
     --alma-warning: oklch(85% 0.16 86);
