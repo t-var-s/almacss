@@ -1,5 +1,3 @@
-# Alma
-
 <img src="logo/alma_logo.webp" alt="Alma logo" width="300">
 
 Alma is an open-source CSS framework in early development. Inspired by [Bulma](https://github.com/jgthms/bulma), it aims to offer familiar proportions, columns that wrap, a grid that lines up and styles you can override with plain CSS. It looks towards modern CSS conventions and incorporates working with LLM agents.
