@@ -1149,7 +1149,19 @@ expectations:
     expectation: >-
       Opened with only alma.css beside it, the styleguide shows the logo in its
       bar and its intro and offers a tab icon, without requesting an image file.
+      Both uses of the square logo and the wider tab icon show the blue symbol
+      (#0BA0FD) on a high amber flame (#FF841F) with transparent corners.
+      The embedded images match the 600px logo and 64px icon in the logo folder.
       The logo is decorative, so the link in the bar is named Alma once.
+
+  - id: logo-social-preview
+    title: The social preview pairs the flame with the Allo wordmark
+    grounded_in: [implementations.md#logo]
+    status: ready
+    expectation: >-
+      The 1200 by 630px preview.png shows the high amber flame beside Alma.
+      The subtitle reads “Modern LLM-facing CSS framework” on one line.
+      Both lines use the bundled Allo font and fit within the image.
 
   - id: styleguide-highlights
     title: The styleguide's OKLCH highlights keep their colours and contrast

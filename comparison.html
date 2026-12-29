@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bulma and Alma · Side by side</title>
-  <link rel="icon" href="logo/alma_logo.webp">
+  <link rel="icon" href="logo/favicon.png">
   <style>
     * { box-sizing: border-box }
     :root {
@@ -28,7 +28,7 @@
     header .wrap, .intro, .controls { justify-content: space-between; gap: 12px 20px; flex-wrap: wrap }
     header .wrap { min-height: 4.5rem; padding-block: 0.5rem }
     .brand { gap: 9px; font-size: 1.8125rem; font-weight: 750; letter-spacing: -0.025em }
-    .logo { width: 1.6em; aspect-ratio: 1560 / 996; flex: none }
+    .logo { width: 1.6em; height: auto; flex: none }
     a { color: var(--ink); font-size: 0.875rem; font-weight: 550; text-decoration: none }
     a:hover { color: var(--accent) }
     .intro { padding-block: 34px 28px }
@@ -88,7 +88,7 @@
 <body>
   <header>
     <div class="wrap">
-      <div class="brand"><svg class="logo" viewBox="187 245 1560 996" aria-hidden="true"><image href="logo/alma_logo_big.webp" width="1920" height="1440"/></svg>Alma</div>
+      <div class="brand"><img class="logo" src="logo/alma_logo.webp" width="600" height="600" alt="">Alma</div>
       <a href="styleguide.html">Styleguide ↗</a>
     </div>
   </header>
@@ -135,7 +135,7 @@
     <!-- The script adds a frame below each name. A jump to the panes brings the names along. -->
     <div class="pair" id="panes">
       <div class="label"><span class="diamond"></span>Bulma <small>1.0.4</small></div>
-      <div class="label"><svg class="logo" viewBox="187 245 1560 996" aria-hidden="true"><image href="logo/alma_logo_big.webp" width="1920" height="1440"/></svg>Alma <small id="mode">Source</small></div>
+      <div class="label"><img class="logo" src="logo/alma_logo.webp" width="600" height="600" alt="">Alma <small id="mode">Source</small></div>
     </div>
     <footer>Colour previews affect only the button variants shown above. Choose 900 px for desktop columns. Run npm run compare after editing Alma or the styleguide.</footer>
   </main>

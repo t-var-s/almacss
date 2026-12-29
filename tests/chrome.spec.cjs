@@ -92,18 +92,31 @@ test('the guide carries its own logo and tab icon', async ({ page }) => {
       const image = new Image()
       image.src = src
       await image.decode()
-      return [src.startsWith('data:'), image.naturalWidth, image.naturalHeight]
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 64
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })
+      ctx.drawImage(image, 0, 0, 64, 64)
+      const pixel = (x, y) => [...ctx.getImageData(x, y, 1, 1).data]
+      return { size: [image.naturalWidth, image.naturalHeight], tip: pixel(32, 18), stroke: pixel(33, 36), corner: pixel(0, 0) }
     }))
     const uses = ['.brand svg', '.art'].map(selector => {
       const svg = document.querySelector(selector), box = svg.getBoundingClientRect()
       return { href: svg.querySelector('use').getAttribute('href'), hidden: svg.getAttribute('aria-hidden'), ratio: box.width / box.height }
     })
-    return { sizes, uses }
+    return { sources, sizes, uses }
   })
-  expect(found.sizes).toEqual([[true, 64, 64], [true, 520, 332]])
+  expect(found.sizes.map(image => image.size)).toEqual([[64, 64], [600, 600]])
+  for (const image of found.sizes) {
+    expect(image.tip).toEqual([255, 132, 31, 255])
+    expect(image.stroke).toEqual([11, 160, 253, 255])
+    expect(image.corner[3]).toBe(0)
+  }
+  const asset = name => readFileSync(join(__dirname, '../logo', name)).toString('base64')
+  expect(found.sources[0]).toBe('data:image/png;base64,' + asset('favicon.png'))
+  expect(found.sources[1]).toBe('data:image/webp;base64,' + asset('alma_logo.webp'))
   for (const use of found.uses) {
     expect(use).toMatchObject({ href: '#logo', hidden: 'true' })
-    expect(use.ratio).toBeCloseTo(520 / 332, 1)
+    expect(use.ratio).toBeCloseTo(1, 2)
   }
   await expect(page.locator('.brand')).toHaveAccessibleName('Alma')
 })
