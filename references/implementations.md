@@ -619,9 +619,18 @@ The [specification](specifications.md#building-your-own-alma-with-an-agent) call
 
 ### Consumer trial
 
-The [handoff trial](../research/review/distribution.md) used the files at 815d104 in disposable projects outside Alma. Claude Opus 5.5 read the installed skill explicitly. This exercised the instructions and the project check from a subdirectory. Automatic discovery in a client remains unverified.
+The [handoff trial](../research/review/distribution.md) used the files at 815d104 in disposable projects outside Alma. Claude Opus 5.5 read the installed skill explicitly. This exercised the instructions and the project check from a subdirectory. A later check covered [discovery](#skill-discovery).
 
 - A clean project kept its own licence. Edited files without a source record kept their original bytes and an unknown origin. An incomplete font package gained the missing files, while a conflicting font stopped setup. Nested pages and the guide loaded the local faces they used.
 - A primary colour change touched one token. The agent then added an outlined button to the project's guide and stylesheet. Both pages stayed unchanged until review of the complete guide in both schemes. Approval changed only the class list on the requested button. The modifier belongs to the trial project.
 - Across Chromium, Firefox and WebKit, 90 offline page and guide checks covered the handoff, fonts and edits. The approved button kept at least 5.25:1 text contrast across 36 checks at rest, on hover and while pressed, including a 320px window with doubled text.
 - A separate project used the manual upgrade instructions at bbf7bd2 with an edited copy from 815d104. Given both newer archives, the agent explained how to compare them separately and left every project file unchanged, including VERSION and the optional fonts.
+
+### Skill discovery
+
+On 29 December 2026 a disposable project outside Alma held the core files from a candidate built at a1790ce and the skill in both .claude/skills/alma and .agents/skills/alma. Its README did not mention Alma. Each client received one question about buttons that looked too rounded, with no mention of Alma or the skill and no permission to edit. The one to Claude Code also asked for a dark green primary.
+
+- Claude Code 2.1.357 with Claude Opus 5.6 loaded the skill as its first step. It proposed changing the two tokens in the project's alma.css and left the page alone.
+- Codex CLI 0.180.0 read the skill from .agents/skills. It proposed a smaller --alma-radius on the button.
+
+This shows discovery for one matching request in each client. It does not cover edits, other clients or a request that should not load the skill.
