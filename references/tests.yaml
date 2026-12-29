@@ -1434,6 +1434,20 @@ expectations:
       stylesheet, with no generator or build step, after being copied into another
       project.
 
+  # Repository and contributions
+
+  - id: issues-only
+    title: The repository takes issues and no pull requests
+    grounded_in: [specifications.md#using-and-customising-alma, implementations.md#repository-and-contributions]
+    status: ready
+    expectation: >-
+      The GitHub repository has pull requests disabled and issues enabled.
+      CONTRIBUTING.md states that Alma accepts issues but not pull requests and
+      has a single maintainer, and the README links it. The bug form asks for
+      steps to reproduce, browsers and settings, and the expected and actual
+      result. SECURITY.md directs vulnerability reports to private reporting
+      instead of public issues.
+
   # Release files
 
   - id: release-archives

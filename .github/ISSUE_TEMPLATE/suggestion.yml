@@ -1,0 +1,19 @@
+name: Suggestion
+description: Something Alma should cover or do differently.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Alma accepts issues but not pull requests. See CONTRIBUTING.md and the specification for what Alma aims to be.
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need
+      description: The page or problem that needs it, rather than the CSS that would solve it.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do today
+      description: How you handle it now, with Alma, another framework or your own CSS.

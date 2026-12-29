@@ -20,6 +20,7 @@ Alma is an independent project under the [MIT licence](../LICENSE). It has no de
 - **Keep changes local.** A colour set on a single component or a section should affect the components in that scope, including their hover and active states. The rest of the page should stay unchanged.
 - **Name public properties clearly.** Public custom properties start with --alma- and are documented as part of Alma’s stable interface. Other custom properties are internal and may change between versions.
 - **Keep the framework small.** Aim for a minified stylesheet in the tens of kilobytes. Give each public class or custom property a clear purpose and avoid generating every combination of colour, spacing and breakpoint.
+- As an open-source project, Alma currently only accepts issues, no pull requests.
 
 ## Layout
 

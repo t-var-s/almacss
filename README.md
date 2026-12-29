@@ -87,9 +87,13 @@ For Allo, check that both VERSION files name the same source commit before combi
 
 Keep VERSION with your project’s copy. Upgrades are manual. Unpack a newer version separately and review what you want to carry over before changing your files.
 
+## Issues
+
+Alma has a single maintainer and accepts issues but not pull requests. To report a bug or suggest something, see [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately, as [SECURITY.md](SECURITY.md) describes.
+
 ## Working on Alma
 
-Start with the [roadmap](references/roadmap.md) for open work or the [development guide](references/development.md#finishing-a-change) to make a change. Edit the example in the styleguide first. The guide derives copyable HTML from the live examples.
+This section is for the maintainer and their agents. Start with the [roadmap](references/roadmap.md) for open work or the [development guide](references/development.md#finishing-a-change) to make a change. Edit the example in the styleguide first. The guide derives copyable HTML from the live examples.
 
 Three documents describe Alma together.
 

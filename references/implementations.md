@@ -579,6 +579,15 @@ The logo folder holds the owner's two files unchanged, alma_logo.webp at 600 by 
 - **Highlights.** The logo blue reaches only about 2.8:1 against white. The guide, comparison page and layout study use OKLCH accents that render as #0B67A9 in light and #7DBDFA in dark. The guide and layout study pair these with background tints of #E3F0FD and #1A3248 respectively. In the guide's listings green attribute values distinguish them from blue markup. Orange remains in sample content such as the custom button in Colours.
 - **Dark scheme.** The near-black side of the letters almost disappears on the guide's dark background. The blue faces carry the shape.
 
+## Repository and contributions
+
+The [specification](specifications.md#using-and-customising-alma) accepts issues but not pull requests. Alma has a single maintainer for now.
+
+- **Pull requests are switched off.** The GitHub repository disables them under Settings, Features, rather than closing them with a workflow. [CONTRIBUTING.md](../CONTRIBUTING.md) says so and asks for a fix to be described in an issue.
+- **Issues follow the development guide.** The bug form asks for the steps, browsers and settings, and the expected and actual result that [development.md](development.md) asks of a recorded issue. The suggestion form asks for the need rather than the CSS. Blank issues stay available.
+- **Security reports are private.** [SECURITY.md](../SECURITY.md) points to GitHub's private vulnerability reporting, which must be enabled in the repository's settings.
+- **Checks stay local.** No continuous integration runs yet. The maintainer runs the [checks](../README.md#checks) before each commit.
+
 ## Release files
 
 The owner chose two ZIP archives for each version on GitHub Releases. Prepare both from one committed revision. The repository is named almacss, while the framework, its files and both archives keep the alma name. There is no published version or repository URL yet.

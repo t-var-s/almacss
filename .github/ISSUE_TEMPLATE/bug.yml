@@ -1,0 +1,33 @@
+name: Bug report
+description: Something in Alma or its styleguide looks or behaves wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Alma accepts issues but not pull requests. See CONTRIBUTING.md. Report security problems privately, as SECURITY.md describes.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Ideally a short page that links alma.css and shows the problem, or a link to the styleguide example.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Browsers and settings
+      description: Browsers, versions and operating systems you tried, and any settings that matter, such as text size, colour scheme, forced colours or a screen reader.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+      description: What you expected and what happened instead. A screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Alma version or commit
+      description: From VERSION, or the commit your copy came from, if you know it.
