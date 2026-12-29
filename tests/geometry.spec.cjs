@@ -224,7 +224,7 @@ if (process.env.ALMA_COMPARE === '1') {
         const { left, right, width } = node.getBoundingClientRect()
         return { width, room: Math.min(left, innerWidth - right) }
       }))))
-    expect(regions[0]).toHaveLength(3)
+    expect(regions[0]).toHaveLength(4)
     expect(regions[1].map(box => box.width)).toEqual(regions[0].map(box => box.width))
     for (const box of regions.flat()) expect(box.room).toBeGreaterThanOrEqual(6)
   }

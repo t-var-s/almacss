@@ -569,6 +569,15 @@ expectations:
     expectation: >-
       A table with the table class draws a 1px rule at the start of each row that follows another row or body, and 2px where a body follows the head and above the foot. It draws no line at its own ends, and none under a cell that spans the last rows. Every rule is 25% of the text colour on the page and on a coloured card in both schemes. Cells align to the top. Headings without an align attribute and the caption align to the start. is-bordered draws a line around every cell. Cells keep at least 6px of padding above and below and 7px at the sides, with standard and narrow cells and with small local text, and is-narrow cells are never wider than standard ones. is-fullwidth fills the region. A plain table inside a cell keeps the browser's cells.
 
+  - id: table-words
+    title: Ordinary words in a table cell stay whole
+    grounded_in: [implementations.md#tables]
+    status: ready
+    expectation: >-
+      Inside a table container, ordinary words stay whole in plain text and in a tag, a tag group, a heading, a card, a stack, a cluster and a row of columns. The region scrolls further instead and the page does not scroll. Outside a table container a word too wide for its line still breaks inside its tag. One author class on the content changes how it breaks.
+    threshold: >-
+      A 9rem region beside a second column, at 16 and 32px roots, in both writing directions. An auto-fitting grid inside a cell is outside this expectation.
+
   - id: table-actions
     title: Actions in a table stay on one line
     grounded_in: [implementations.md#tables]

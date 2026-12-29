@@ -439,4 +439,7 @@
      These follow the button and the button group, whose wrapping they replace. */
   :where(.table-container .button) { max-inline-size: none; white-space: nowrap }
   :where(.table-container .buttons) { flex-wrap: nowrap }
+  /* Words in a cell stay whole. See styleguide.html#html-tables. */
+  :where(.table-container *) { overflow-wrap: inherit }
+  :where(.table-container .stack) { grid-template-columns: 1fr }
 }

@@ -418,6 +418,12 @@ A table takes the table class and sits in a table-container, a region that scrol
 - **Only the table's own cells.** The cell rules reach the cells of the table's own head, bodies and foot. A plain table inside a cell keeps the browser's cells, 1px padding and middle alignment.
 - **Stripes and hover.** Left to authors. Each tint towards the text pushed some sampled greys below 4.5:1. The appearance study measured the stripe an author can add on a known surface.
 
+**Whole words in a cell.** Until 29 December 2026 the region protected only plain text. A tag, a heading, a card and the direct children of a layout set overflow-wrap to anywhere themselves, which lets a cell shrink below a word. In a 150px region “Pending approval” broke inside both words in each of them, in all three engines, while the region could still scroll. At 390px a Pending tag showed as “Pendi” and “ng”.
+
+- Everything inside a region now inherits its wrapping, and a stack there uses a 1fr track instead of minmax(0, 1fr), whose zero minimum hid its words from the cell. Two rules replace a list of components to keep up to date.
+- A word still breaks where it cannot fit alone, and outside a table each component keeps its own wrapping. A cell with longer words is wider, so the region scrolls sooner.
+- An auto-fitting grid inside a cell can still split a word. It takes its width from the cell. Use a stack or a tag group there.
+
 **Actions on one line.** Inside a table container a button keeps its label on one line and sets no maximum inline size, so the label never leaves the button. A button group there stays on one row. Translated and unbroken labels, a label in a span, a label beside an icon, a link and a submit input all take one line in the 220px trial, and the region scrolls further. The owner chose this on 22 December 2026 over the study's recommended rule, which made a label wrap at its words. Outside a table container a button still wraps its label, including in a plain table.
 
 - **What it costs.** A table with actions is wider. In the guide's 320px window the actions column of the Reservations example is wider than the region, and with doubled text so is a single action.

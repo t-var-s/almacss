@@ -322,6 +322,56 @@ test('actions in a table keep one line and their whole label, and buttons elsewh
   }
 })
 
+test('ordinary words in a cell stay whole in tags, headings, cards and groups, and the region scrolls instead', async ({ page }) => {
+  const label = 'Pending approval'
+  const contents = {
+    text: label,
+    tag: `<span class="tag is-warning">${label}</span>`,
+    tags: `<div class="tags"><span class="tag">${label}</span><span class="tag">Paid</span></div>`,
+    heading: `<h4>${label}</h4>`,
+    stack: `<div class="stack"><p>${label}</p><p>Paid</p></div>`,
+    cluster: `<div class="cluster"><span>${label}</span></div>`,
+    columns: `<div class="columns"><p>${label}</p></div>`,
+    card: `<div class="card card-content">${label}</div>`,
+  }
+  for (const root of [16, 32]) for (const dir of ['ltr', 'rtl']) {
+    const found = await page.evaluate(([contents, root, dir]) => {
+      document.documentElement.style.fontSize = root + 'px'
+      document.getElementById('case')?.remove()
+      document.querySelector('[aria-label="Reservations"]').insertAdjacentHTML('afterend', `<div id="case" class="stack" dir="${dir}">${
+        Object.entries(contents).map(([kind, html]) => `<div class="table-container" data-kind="${kind}" style="inline-size: 9rem" role="region" aria-label="${kind}" tabindex="0">
+          <table class="table"><tbody><tr><td>${html}</td><td>Acknowledgements</td></tr></tbody></table></div>`).join('')}
+        <div class="tags" id="outside" style="inline-size: 3rem"><span class="tag">Acknowledgements</span></div></div>`)
+      const split = el => {
+        const words = []
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) for (const match of node.data.matchAll(/\S+/g)) {
+          const range = document.createRange()
+          range.setStart(node, match.index)
+          range.setEnd(node, match.index + match[0].length)
+          if (new Set([...range.getClientRects()].filter(r => r.width).map(r => Math.round(r.top))).size > 1) words.push(match[0])
+        }
+        return words
+      }
+      const outside = document.querySelector('#outside')
+      return {
+        regions: [...document.querySelectorAll('#case .table-container')].map(el => ({ kind: el.dataset.kind, split: split(el), scrolls: el.scrollWidth > el.clientWidth })),
+        page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        outside: { split: split(outside), overflow: outside.scrollWidth - outside.clientWidth },
+      }
+    }, [contents, root, dir])
+    for (const region of found.regions) expect(region, `${root} ${dir}`).toEqual({ kind: region.kind, split: [], scrolls: true })
+    expect(found.page, `${root} ${dir}`).toBe(0)
+    // Outside a table container a word too wide for its line still breaks inside its tag.
+    expect(found.outside, `${root} ${dir}`).toEqual({ split: ['Acknowledgements'], overflow: 0 })
+  }
+  // One author class on the tag still decides how it breaks.
+  await page.addStyleTag({ content: '.breaks { overflow-wrap: anywhere }' })
+  const tag = page.locator('#case [data-kind="tag"] .tag')
+  await tag.evaluate(el => el.classList.add('breaks'))
+  await expect(tag).toHaveCSS('overflow-wrap', 'anywhere')
+})
+
 test('one author class replaces each table declaration, and the region stays local in Alma’s layouts', async ({ page }) => {
   await page.evaluate(() => {
     document.head.insertAdjacentHTML('beforeend', `<style>
