@@ -624,9 +624,10 @@ expectations:
       are deferred. Plain images still fit their containers. A native progress
       element covers measurable work. Status text replaces a separate loader.
     threshold: >-
-      Bulma's elements folder only. Its form controls, components and layouts
-      are outside the scope for now, except those that interactions-without-script
-      brings in.
+      Bulma's elements folder only. Its components and layouts are outside this
+      expectation, except those that interactions-without-script brings in. The
+      owner added form controls and a menu to the first release on 29 December
+      2026. Their expectations are written with each control.
 
   - id: native-progress
     title: A labelled progress bar fits its container and an unknown duration needs only words

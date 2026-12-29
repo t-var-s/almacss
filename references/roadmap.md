@@ -9,16 +9,35 @@ The [December CSS review](../research/review/css-review.md) is complete. The spe
 
 ## First release priorities
 
-1. Verify [consumer skill discovery](#release-preparation) in a client. The [external trial](implementations.md#consumer-trial) covered the instructions, including optional Allo and manual upgrades.
-2. Verify the proposed release contents, accessibility, browser floors, size and licences. Record remaining owner decisions before distribution.
+The first release is ready when an agent holding only the shipped files and the skill can build an internal tool in a separate project, without page CSS for anything common. On 29 December 2026 the owner brought form controls into the first release and chose a menu component for navigation. No project is waiting for it, so each part can take the study it needs.
 
-These are priorities for investigation and implementation. They do not commit every experiment or interaction to the first release.
+Two trial screens in plain Alma guide the list: an orders screen with a navigation, filters, a table and an edit form, and a desktop dashboard of many teams with a filter, rows with a status and a table of fields. Neither is a brief. A need becomes part of Alma when two unrelated uses share it, such as the guide and one screen. Otherwise it stays in the author's stylesheet.
+
+1. **[Secondary text and opposite ends](#before-the-handover).** The guide and the dashboard both need a quieter text colour. The guide and both screens need two groups at opposite ends of a row. A simple dashboard lacks these first.
+2. **[The menu](#before-the-handover)**, with icons in buttons. The guide's sidebar uses it first.
+3. **[Form controls](#form-controls).** Start with a select and the label, help and error of a field, then the rest.
+4. **[Settle what the guide's chrome shows](#what-the-guides-chrome-teaches).** Rebuild the parts an ordinary site would also need and record why the rest stays guide-only.
+5. **[Skill installation](#release-preparation).** Tell an author where to put the skill, and teach it each new control as it lands.
+6. **[The handover run](#release-preparation).** Build two different screens in disposable projects from an unversioned candidate. Return what fails to this list.
+7. **[Tag and publish](#release-preparation)** once the run needs no framework fix.
+
+Spacing steps, a tinted link on a coloured card, the grid's minimum, the open experiments and continuous integration do not block the handover.
 
 ## Open decisions
 
 ### Element coverage
 
 The [implementation notes](implementations.md#element-coverage) account for all 13 entries in the [Bulma inventory](../research/review/element-inventory.md). Recheck [element-coverage](tests.yaml) when the upstream reference changes.
+
+### Form controls
+
+In scope for the first release. Each control needs an example in the guide, then its expectations, its checks and a line in the skill.
+
+- [ ] **Select.** With the input class a select loses its arrow in all three engines and looks like a text field. Without the class it keeps the arrow and the browser's own size. Decide whether input covers a select or Bulma's select wrapper returns.
+- [ ] **Textarea, date and file fields.** The input class works on a textarea, but the guide shows only a plain one. Beside a 40px text field, a date field measured 42px in Chromium, 44px in WebKit and 40px in Firefox. A file field measured 41, 40 and 42px and keeps the browser's own button.
+- [ ] **Label, help and error.** Nothing shows how a label, a field, its help and its error sit together. A field with aria-invalid looks the same as a valid one. Tie the look to that attribute rather than a class, and keep a cue in words and in forced colours.
+- [ ] **Fields in a table.** At 390px three fields in one row shrank to between 29 and 48px in all three engines and hid their values, although the region could scroll. A field's width of 100% asks the cell for nothing. At 900px they fitted. Decide on a minimum for a field inside a table-container.
+- [ ] **Checkboxes, radios and fieldsets.** They keep the browser's size and colour, 12 to 14px at a 16px root. Decide on an accent-color default together with the [colour and range inputs](#before-the-handover), and show a group with its legend.
 
 ### Native interactions and states
 
@@ -32,6 +51,7 @@ The [implementation notes](implementations.md#element-coverage) account for all 
 - [ ] **A public spacing scale.** The three roles of spacing have independent defaults and one shared token, --alma-space. Whether Alma publishes steps of a scale is undecided. The [spacing study](../research/layout/spacing.md#recommendation-and-alternatives) has the alternatives.
 - [ ] **When several parts of a component change together.** Decide whether to prefer natural wrapping and reserve local size queries for coordinated changes. Exact transitions belong to the example until a need recurs. The [card study](../research/layout/card.md) is the starting point.
 - [ ] **A tinted link on a coloured card.** A link there takes the card's text colour, so only its underline sets it apart. A link that keeps some of the page's link colour was not tried.
+- [ ] **Headings in a dense interface.** The first two levels measure 48 and 40px at a 16px root, which dominated both trial screens. An author can restyle them or lower the root. At a 13px root the dashboard fitted in all three engines, but a tag and a small button fell to 9.75px text. Decide whether to publish sizes for headings or show a recipe.
 - [ ] **The grid's minimum.** 14rem is a provisional starting point, kept because nothing measured argued for another value. The row's 12rem and the page's 72rem were chosen against it.
 
 ### What the guide's chrome teaches
@@ -42,17 +62,28 @@ The guide's first style element holds about 240 lines for its bar, navigation, i
 - **Recipe.** The rule is author CSS shown in a chapter, and the guide applies it through a data-recipe style element like the examples.
 - **Guide-only.** Documentation tooling that stays in the first style element with a one-line reason.
 
-The first style element should shrink to what no site would need. A short note on how the guide is built, perhaps in the Reference part, lists each part of the chrome and where it went. The decisions:
+The examples and the chrome have different jobs. The examples show the whole framework, and every class in alma.css already appears in at least one. The chrome shows Alma at work on a real page, yet today it uses only the page region, a full child, a stack and prose. Use a class there when an ordinary site would need the same part. Do not add a card, a table or an accordion to the chrome just to display it.
 
-- [ ] **A navigation list with a current page.** The sidebar is Bulma's menu: group labels and links marked with aria-current. It is the strongest candidate for a new component. Decide it together with [the current chapter in forced colours](#guide-layout-and-navigation), which already proposes the [state line](implementations.md#pressed-and-current). The strip it becomes in a narrow window stays the guide's layout.
+The first style element should shrink to what no site would need. A short note on how the guide is built, perhaps in the Reference part, lists each part of the chrome and where it went.
+
+#### Before the handover
+
+These cover parts an internal tool also needs.
+
+- [ ] **A colour for secondary text.** The guide mutes its notes, labels and descriptions, a dashboard mutes details, counts and ages, and Bulma has a weak text colour. Alma has none. Decide on a public property and whether anything uses it by default. It needs 4.5:1 on the page and the surface in both schemes, and an answer for a coloured card.
+- [ ] **Two groups at opposite ends.** A cluster packs its items at the start. The guide's bar, a page title beside its main action and a dashboard row with its status all want the last group at the end. Compare a cluster modifier with a recipe, including what happens when the row wraps.
+- [ ] **A menu with a current page.** The owner chose a component under Bulma's name menu. The guide's sidebar is one already: group labels and links marked with aria-current. Design it together with [the current chapter in forced colours](#guide-layout-and-navigation), which already proposes the [state line](implementations.md#pressed-and-current). The strip it becomes in a narrow window stays the guide's layout.
 - [ ] **Icons in buttons.** The [element inventory](../research/review/element-inventory.md#omit-or-defer-with-a-recorded-reason) deferred icon until a component needs one. The guide now needs icons in the scheme switch, the copy button, the navigation and the View CSS link. Decide whether Alma sizes an SVG inside a button without a class or leaves icon sizing to the author. Either way the guide's unlayered .icon rule goes, since it would override an Alma .icon inside examples.
 - [ ] **Native colour and range inputs.** Alma styles text fields only. Try an accent-color default tied to Alma's colours, with no class, against the guide's sliders and colour picker. The label, control and output in a row can be a cluster.
-- [ ] **Description lists.** The [ordinary elements study](../research/typography/ordinary.md#still-uncertain) did not measure them. Decide how a dl renders in prose. The property reference's two columns, with each name above its description when narrow, can then be a recipe on top.
-- [ ] **The guide's palette as overrides.** The guide's paper, ink and line largely repeat --alma-page, --alma-text and --alma-border. Decide whether Alma publishes a muted text colour, as the guide's muted and Bulma's weak text suggest, and whether wash and tint are needed beyond the guide. If the guide overrides Alma's colours instead of keeping its own, each preview must reset them as it already resets the page inset and limit.
-- [ ] **A sticky bar.** The bar is a full child of the page region with the brand and actions at opposite ends. Rebuild it as a band holding a cluster and keep the sticky position in a recipe beside the [dark masthead](../styleguide.html#page-dark-band). Check whether the cluster can place the two groups apart without a new rule.
-- [ ] **A sidebar layout.** The guide's shell is the use case the [Switcher and Sidebar experiment](#open-experiments) was waiting for. The navigation and the layout change together at 51em, which [several parts changing together](#layout-and-colour-defaults) suggests leaving to a recipe rather than a class.
-- [ ] **The example frame.** Try a card as the frame around each preview and its source. The source listing, its label and its copy button stay guide-only because they need the guide's script.
 - [ ] **What stays guide-only.** Record the reason for each rule left behind: the source listing and copying, which need the script; the scroll padding and focus room, which exist for this page's sticky parts; and the intro's arrangement and the small uppercase labels, which are this page's design rather than a pattern to publish.
+- [ ] **A sidebar layout.** The guide's shell is the use case the [Switcher and Sidebar experiment](#open-experiments) was waiting for. The navigation and the layout change together at 51em, which [several parts changing together](#layout-and-colour-defaults) suggests leaving to a recipe rather than a class.
+
+#### After the handover
+
+- [ ] **Description lists.** The [ordinary elements study](../research/typography/ordinary.md#still-uncertain) did not measure them. Decide how a dl renders in prose. The property reference's two columns, with each name above its description when narrow, can then be a recipe on top.
+- [ ] **The guide's palette as overrides.** The guide's paper, ink and line largely repeat --alma-page, --alma-text and --alma-border. Decide whether wash and tint are needed beyond the guide. If the guide overrides Alma's colours instead of keeping its own, each preview must reset them as it already resets the page inset and limit.
+- [ ] **A sticky bar.** The bar is a full child of the page region with the brand and actions at opposite ends. Rebuild it as a band holding a cluster and keep the sticky position in a recipe beside the [dark masthead](../styleguide.html#page-dark-band). It depends on [two groups at opposite ends](#before-the-handover).
+- [ ] **The example frame.** Try a card as the frame around each preview and its source. The source listing, its label and its copy button stay guide-only because they need the guide's script.
 
 ## Owed to the guide
 
@@ -87,7 +118,7 @@ Candidate experiments from the review that nothing has needed yet. None is a com
 
 ## Still to verify
 
-What the review's evidence does not cover. The [notes](implementations.md#accessibility-review) keep the full list.
+These limit what a public release can claim. They do not block an internal handover to people on current browsers. What the review's evidence does not cover. The [notes](implementations.md#accessibility-review) keep the full list.
 
 - A screen reader, a Windows contrast theme, text-only zoom and Safari's text settings.
 - Print outside Chromium's PDF output, and page regions across sheet breaks. The [masthead recipe](implementations.md#a-band-with-its-own-scheme) was checked on one sheet in Chromium.
@@ -97,6 +128,7 @@ What the review's evidence does not cover. The [notes](implementations.md#access
 ## Release preparation
 
 - [ ] **Release links.** The [two ZIPs](implementations.md#release-files) can be [built and verified locally](development.md#preparing-release-candidates). Add the [repository](https://github.com/t-var-s/almacss) and asset links to the README, the skill and the archives’ source records as the release steps describe. Repeat the offline extraction check on the tagged candidate. Upgrades remain manual.
-- [ ] **Consumer skill discovery.** Install the shipped skill in a separate project, start a fresh client there and verify that a matching request loads it without naming the file. The [consumer trial](implementations.md#consumer-trial) used an explicit read.
+- [ ] **Skill installation.** Claude Code and Codex both [found the skill](implementations.md#skill-discovery) once it was in their project folders, but neither the README nor the skill says where to put it. Name .claude/skills/alma for Claude Code and .agents/skills/alma for Codex. A strict content security policy, such as style-src with only self, blocks the style attributes that Alma's examples use to set custom properties. A class in the author's stylesheet and setProperty from a script still work, so say that too. The skill also says Alma has no published location, which the release steps replace.
+- [ ] **The handover run.** [Build a candidate](development.md#preparing-release-candidates) from a commit, which needs no tag or publication. In two disposable projects, ask an agent for a dashboard with a filter and rows that need attention, and for a longer form with errors and a confirmation. Record every rule of page CSS it writes and every change it proposes to Alma. Pass when the page CSS covers only what belongs to that site.
 - [ ] **Release checks.** Review the complete guide, compare against Bulma, recheck the [compatibility warnings](implementations.md#browser-support) against the release targets and measure the minified core against the provisional 50 KB budget before compression. With popover cards the compact stylesheet measured 13,201 bytes including both licence notices.
 - [ ] **Automated checks.** Choose a provider for continuous integration once the checks are useful on every change. The [repository notes](implementations.md#repository-and-contributions) record the other [maintenance goals](../research/review/exploration.md#maintenance-goals): one maintainer, issues only and private security reports.
