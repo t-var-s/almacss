@@ -590,7 +590,7 @@ The [specification](specifications.md#using-and-customising-alma) accepts issues
 
 ## Release files
 
-The owner chose two ZIP archives for each version on GitHub Releases. Prepare both from one committed revision. The repository is named almacss, while the framework, its files and both archives keep the alma name. There is no published version or repository URL yet.
+The owner chose two ZIP archives for each version on GitHub Releases. Prepare both from one committed revision. The repository is named almacss, while the framework, its files and both archives keep the alma name. The repository is public at https://github.com/t-var-s/almacss, with no published version yet.
 
 - **Core.** The alma folder contains alma.css, styleguide.html, LICENSE and skill/alma/SKILL.md. The guide opens beside the stylesheet without network access. The skill stays outside client discovery folders until the site author installs it.
 - **Optional fonts.** The alma-allo folder carries the complete [allo folder](#allo-font-delivery), ready to put beside alma.css. The licence stays beside the fonts. Extract both archives separately to avoid collisions between their records.

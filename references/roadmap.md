@@ -96,7 +96,7 @@ What the review's evidence does not cover. The [notes](implementations.md#access
 
 ## Release preparation
 
-- [ ] **Release links.** The [two ZIPs](implementations.md#release-files) can be [built and verified locally](development.md#preparing-release-candidates). Add the actual repository and asset links once available. Repeat the offline extraction check on the tagged candidate. Upgrades remain manual.
+- [ ] **Release links.** The [two ZIPs](implementations.md#release-files) can be [built and verified locally](development.md#preparing-release-candidates). Add the [repository](https://github.com/t-var-s/almacss) and asset links to the README, the skill and the archives’ source records as the release steps describe. Repeat the offline extraction check on the tagged candidate. Upgrades remain manual.
 - [ ] **Consumer skill discovery.** Install the shipped skill in a separate project, start a fresh client there and verify that a matching request loads it without naming the file. The [consumer trial](implementations.md#consumer-trial) used an explicit read.
 - [ ] **Release checks.** Review the complete guide, compare against Bulma, recheck the [compatibility warnings](implementations.md#browser-support) against the release targets and measure the minified core against the provisional 50 KB budget before compression. With popover cards the compact stylesheet measured 13,201 bytes including both licence notices.
 - [ ] **Automated checks.** Choose a provider for continuous integration once the checks are useful on every change. The [repository notes](implementations.md#repository-and-contributions) record the other [maintenance goals](../research/review/exploration.md#maintenance-goals): one maintainer, issues only and private security reports.
